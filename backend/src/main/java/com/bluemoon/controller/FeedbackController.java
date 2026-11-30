@@ -1,0 +1,55 @@
+package com.bluemoon.controller;
+
+import com.bluemoon.dto.FeedbackRequest;
+import com.bluemoon.dto.FeedbackResponse;
+import com.bluemoon.dto.PageResponse;
+import com.bluemoon.entity.FeedbackEntity;
+import com.bluemoon.enums.FeedbackCategory;
+import com.bluemoon.service.FeedbackService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.LocalDate;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/feedbacks")
+public class FeedbackController {
+
+    private final FeedbackService feedbackService;
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','TECHNICIAN')")
+    public PageResponse<FeedbackResponse> list(
+            @RequestParam(required = false) FeedbackEntity.Status status,
+            @RequestParam(required = false) FeedbackCategory category,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return feedbackService.list(status, category, from, to, page, size);
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','TECHNICIAN')")
+    public FeedbackResponse get(@PathVariable Integer id) {
+        return feedbackService.get(id);
+    }
+
+    @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public ResponseEntity<FeedbackResponse> create(@Valid @RequestBody FeedbackRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(feedbackService.create(request));
+    }
+}
