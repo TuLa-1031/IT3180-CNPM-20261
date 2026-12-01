@@ -1,12 +1,21 @@
 package com.bluemoon.controller;
 
-import com.bluemoon.entity.PaymentEntity;
+import com.bluemoon.dto.payment.PaymentResponse;
+import com.bluemoon.dto.payment.PaymentTransactionRequest;
+import com.bluemoon.dto.payment.PaymentTransactionResponse;
 import com.bluemoon.service.PaymentService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -20,8 +29,29 @@ public class PaymentController {
     private final PaymentService paymentService;
 
     @GetMapping
-    public ResponseEntity<List<PaymentEntity>> getAll() {
-        return ResponseEntity.ok(paymentService.findAll());
+    public ResponseEntity<List<PaymentResponse>> getAll(
+            @RequestParam(required = false) Integer feeId,
+            @RequestParam(required = false) Integer householdId,
+            @RequestParam(required = false) String status) {
+        return ResponseEntity.ok(paymentService.findAll(feeId, householdId, status));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<PaymentResponse> get(@PathVariable Integer id) {
+        return ResponseEntity.ok(paymentService.findById(id));
+    }
+
+    @GetMapping("/{id}/transactions")
+    public ResponseEntity<List<PaymentTransactionResponse>> transactions(@PathVariable Integer id) {
+        return ResponseEntity.ok(paymentService.findTransactions(id));
+    }
+
+    @PostMapping("/{id}/transactions")
+    public ResponseEntity<PaymentTransactionResponse> createTransaction(
+            @PathVariable Integer id,
+            @Valid @RequestBody PaymentTransactionRequest request,
+            Authentication authentication) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(paymentService.createTransaction(id, request, authentication.getName()));
     }
 }
-
