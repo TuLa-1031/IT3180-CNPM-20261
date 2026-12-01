@@ -16,6 +16,7 @@ export default function TaskList() {
   const [equipments, setEquipments] = useState([])
   const [status, setStatus] = useState('')
   const [search, setSearch] = useState('')
+  const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -23,16 +24,22 @@ export default function TaskList() {
     setLoading(true)
     setError(null)
     try {
-      const [taskItems, equipmentItems] = await Promise.all([
+      const [taskItems, allTasks, equipmentItems] = await Promise.all([
         taskApi.list({ status }),
+        taskApi.list({}),
         equipmentApi.list()
       ])
       if (!signal?.aborted) {
         setRows(taskItems)
+        setTotal(allTasks.length)
         setEquipments(equipmentItems)
       }
     } catch (err) {
-      if (!signal?.aborted) setError(err.message || 'Không tải được danh sách công việc bảo trì')
+      if (!signal?.aborted) {
+        setRows([])
+        setTotal(0)
+        setError(err.message || 'Không tải được danh sách công việc bảo trì')
+      }
     } finally {
       if (!signal?.aborted) setLoading(false)
     }
@@ -140,7 +147,7 @@ export default function TaskList() {
                 </tbody>
               </table>
             </div>
-            <TableFoot shown={filtered.length} total={rows.length} />
+            <TableFoot shown={filtered.length} total={total} />
           </>
         )}
       </section>

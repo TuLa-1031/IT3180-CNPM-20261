@@ -2,7 +2,7 @@
   "info": {
     "name": "BlueMoon UC04 - Bảo trì & Thiết bị",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Collection kiểm thử API đọc danh sách UC04 (G1-S2 / G1-S3)."
+    "description": "Kiểm thử API đọc danh sách, bộ lọc và phân quyền UC04."
   },
   "variable": [
     {
@@ -12,28 +12,19 @@
     {
       "key": "token",
       "value": ""
+    },
+    {
+      "key": "technicianToken",
+      "value": ""
+    },
+    {
+      "key": "accountantToken",
+      "value": ""
     }
   ],
   "item": [
     {
-      "name": "Auth - Login (admin)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Login returns 200', function () {",
-              "  pm.response.to.have.status(200);",
-              "});",
-              "const json = pm.response.json();",
-              "if (json && json.token) {",
-              "  pm.collectionVariables.set('token', json.token);",
-              "}"
-            ]
-          }
-        }
-      ],
+      "name": "Login admin",
       "request": {
         "method": "POST",
         "header": [
@@ -46,35 +37,28 @@
           "mode": "raw",
           "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"123456\"\n}"
         },
-        "url": {
-          "raw": "{{baseUrl}}/api/auth/login",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "auth",
-            "login"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Equipment - List",
+        "url": "{{baseUrl}}/api/auth/login"
+      },
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('GET /api/equipment returns 200 array', function () {",
-              "  pm.response.to.have.status(200);",
-              "  pm.expect(pm.response.json()).to.be.an('array');",
-              "});"
+              "pm.test('login admin returns 200', () => {",
+              "  pm.response.to.have.status(200)",
+              "})",
+              "const body = pm.response.json()",
+              "if (body.token) {",
+              "  pm.collectionVariables.set('token', body.token)",
+              "}"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "Equipment - All",
       "request": {
         "method": "GET",
         "header": [
@@ -83,46 +67,25 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "url": {
-          "raw": "{{baseUrl}}/api/equipment",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "equipment"
-          ],
-          "query": [
-            {
-              "key": "status",
-              "value": "ACTIVE",
-              "disabled": true
-            },
-            {
-              "key": "q",
-              "value": "",
-              "disabled": true
-            }
-          ]
-        }
-      }
-    },
-    {
-      "name": "Maintenance Schedules - List",
+        "url": "{{baseUrl}}/api/equipment"
+      },
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('GET /api/maintenance-schedules returns 200 array', function () {",
-              "  pm.response.to.have.status(200);",
-              "  pm.expect(pm.response.json()).to.be.an('array');",
-              "});"
+              "pm.test('equipment returns 4 items', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json()).to.be.an('array').with.lengthOf(4)",
+              "})"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "Equipment - Status ACTIVE",
       "request": {
         "method": "GET",
         "header": [
@@ -131,51 +94,27 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "url": {
-          "raw": "{{baseUrl}}/api/maintenance-schedules",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "maintenance-schedules"
-          ],
-          "query": [
-            {
-              "key": "equipmentId",
-              "value": "1",
-              "disabled": true
-            },
-            {
-              "key": "from",
-              "value": "2026-01-01",
-              "disabled": true
-            },
-            {
-              "key": "to",
-              "value": "2026-12-31",
-              "disabled": true
-            }
-          ]
-        }
-      }
-    },
-    {
-      "name": "Maintenance Tasks - List",
+        "url": "{{baseUrl}}/api/equipment?status=ACTIVE"
+      },
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('GET /api/maintenance-tasks returns 200 array', function () {",
-              "  pm.response.to.have.status(200);",
-              "  pm.expect(pm.response.json()).to.be.an('array');",
-              "});"
+              "pm.test('equipment status filter returns 2 items', () => {",
+              "  pm.response.to.have.status(200)",
+              "  const items = pm.response.json()",
+              "  pm.expect(items).to.be.an('array').with.lengthOf(2)",
+              "  pm.expect(items.every((item) => item.status === 'ACTIVE')).to.be.true",
+              "})"
             ]
           }
         }
-      ],
+      ]
+    },
+    {
+      "name": "Equipment - Keyword Thang",
       "request": {
         "method": "GET",
         "header": [
@@ -184,29 +123,329 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "url": {
-          "raw": "{{baseUrl}}/api/maintenance-tasks",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "maintenance-tasks"
-          ],
-          "query": [
-            {
-              "key": "technicianId",
-              "value": "1",
-              "disabled": true
-            },
-            {
-              "key": "status",
-              "value": "PENDING",
-              "disabled": true
-            }
-          ]
+        "url": "{{baseUrl}}/api/equipment?q=Thang"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('equipment keyword filter returns 1 item', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json()).to.be.an('array').with.lengthOf(1)",
+              "})"
+            ]
+          }
         }
-      }
+      ]
+    },
+    {
+      "name": "Maintenance Schedules - All",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/maintenance-schedules"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('schedules return 3 items', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json()).to.be.an('array').with.lengthOf(3)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Maintenance Schedules - Equipment 2",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/maintenance-schedules?equipmentId=2"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('schedules equipment filter returns 1 item', () => {",
+              "  pm.response.to.have.status(200)",
+              "  const items = pm.response.json()",
+              "  pm.expect(items).to.be.an('array').with.lengthOf(1)",
+              "  pm.expect(items[0].equipmentId).to.eql(2)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Maintenance Schedules - December 2026",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/maintenance-schedules?from=2026-12-01&to=2026-12-31"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('schedules date filter returns 1 item', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json()).to.be.an('array').with.lengthOf(1)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Maintenance Tasks - All",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/maintenance-tasks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('tasks return 3 items', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json()).to.be.an('array').with.lengthOf(3)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Maintenance Tasks - Status PENDING",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/maintenance-tasks?status=PENDING"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('tasks status filter returns 1 item', () => {",
+              "  pm.response.to.have.status(200)",
+              "  const items = pm.response.json()",
+              "  pm.expect(items).to.be.an('array').with.lengthOf(1)",
+              "  pm.expect(items[0].status).to.eql('PENDING')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login technician",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"kythuat\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('login technician returns 200', () => {",
+              "  pm.response.to.have.status(200)",
+              "})",
+              "const body = pm.response.json()",
+              "if (body.token) {",
+              "  pm.collectionVariables.set('technicianToken', body.token)",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Maintenance Tasks - Technician Own",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{technicianToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/maintenance-tasks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('technician sees own 2 tasks', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json()).to.be.an('array').with.lengthOf(2)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Maintenance Tasks - Technician Other",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{technicianToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/maintenance-tasks?technicianId=2"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('technician cannot read other technician tasks', () => {",
+              "  pm.response.to.have.status(403)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login accountant",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"ketoan\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('login accountant returns 200', () => {",
+              "  pm.response.to.have.status(200)",
+              "})",
+              "const body = pm.response.json()",
+              "if (body.token) {",
+              "  pm.collectionVariables.set('accountantToken', body.token)",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Equipment - Accountant Forbidden",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accountantToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/equipment"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('accountant cannot read equipment', () => {",
+              "  pm.response.to.have.status(403)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Equipment - Anonymous Unauthorized",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/equipment"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('anonymous cannot read equipment', () => {",
+              "  pm.response.to.have.status(401)",
+              "})"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

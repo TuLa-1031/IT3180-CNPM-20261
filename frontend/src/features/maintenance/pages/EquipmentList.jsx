@@ -14,6 +14,7 @@ export default function EquipmentList() {
   const [rows, setRows] = useState([])
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
+  const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -21,10 +22,20 @@ export default function EquipmentList() {
     setLoading(true)
     setError(null)
     try {
-      const items = await equipmentApi.list({ status, q: search.trim() })
-      if (!signal?.aborted) setRows(items)
+      const [items, allItems] = await Promise.all([
+        equipmentApi.list({ status, q: search.trim() }),
+        equipmentApi.list({})
+      ])
+      if (!signal?.aborted) {
+        setRows(items)
+        setTotal(allItems.length)
+      }
     } catch (err) {
-      if (!signal?.aborted) setError(err.message || 'Không tải được danh sách thiết bị')
+      if (!signal?.aborted) {
+        setRows([])
+        setTotal(0)
+        setError(err.message || 'Không tải được danh sách thiết bị')
+      }
     } finally {
       if (!signal?.aborted) setLoading(false)
     }
@@ -108,7 +119,7 @@ export default function EquipmentList() {
                 </tbody>
               </table>
             </div>
-            <TableFoot shown={rows.length} total={rows.length} />
+            <TableFoot shown={rows.length} total={total} />
           </>
         )}
       </section>

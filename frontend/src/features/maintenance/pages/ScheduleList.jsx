@@ -15,6 +15,7 @@ export default function ScheduleList() {
   const [equipments, setEquipments] = useState([])
   const [equipmentId, setEquipmentId] = useState('')
   const [search, setSearch] = useState('')
+  const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -22,16 +23,22 @@ export default function ScheduleList() {
     setLoading(true)
     setError(null)
     try {
-      const [scheduleItems, equipmentItems] = await Promise.all([
+      const [scheduleItems, allSchedules, equipmentItems] = await Promise.all([
         scheduleApi.list({ equipmentId }),
+        scheduleApi.list({}),
         equipmentApi.list()
       ])
       if (!signal?.aborted) {
         setRows(scheduleItems)
+        setTotal(allSchedules.length)
         setEquipments(equipmentItems)
       }
     } catch (err) {
-      if (!signal?.aborted) setError(err.message || 'Không tải được danh sách lịch bảo trì')
+      if (!signal?.aborted) {
+        setRows([])
+        setTotal(0)
+        setError(err.message || 'Không tải được danh sách lịch bảo trì')
+      }
     } finally {
       if (!signal?.aborted) setLoading(false)
     }
@@ -142,7 +149,7 @@ export default function ScheduleList() {
                 </tbody>
               </table>
             </div>
-            <TableFoot shown={filtered.length} total={rows.length} />
+            <TableFoot shown={filtered.length} total={total} />
           </>
         )}
       </section>
