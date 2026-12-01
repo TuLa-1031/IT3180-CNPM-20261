@@ -1,0 +1,565 @@
+{
+  "info": {
+    "name": "BlueMoon UC02",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Login admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('login returns 200', () => {",
+              "  pm.response.to.have.status(200)",
+              "})",
+              "const body = pm.response.json()",
+              "if (body.token) {",
+              "  pm.collectionVariables.set('token', body.token)",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List fees",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/fees"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns fee list', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json()).to.be.an('array')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create fee",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('feeCode', 'UC02-' + Date.now())"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('creates fee with 201', () => {",
+              "  pm.response.to.have.status(201)",
+              "})",
+              "const body = pm.response.json()",
+              "pm.collectionVariables.set('feeId', body.id)",
+              "pm.expect(body.status).to.eql('OPEN')"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"feeCode\": \"{{feeCode}}\",\n  \"name\": \"Phí dịch vụ tháng 12\",\n  \"feeType\": \"SERVICE\",\n  \"isMandatory\": true,\n  \"calculationMethod\": \"FIXED\",\n  \"unitPrice\": 250000,\n  \"billingMonth\": 12,\n  \"billingYear\": 2026,\n  \"dueDate\": \"2026-12-31\",\n  \"status\": \"OPEN\",\n  \"description\": \"Khoản thu thử nghiệm UC02\"\n}"
+        },
+        "url": "{{baseUrl}}/fees"
+      }
+    },
+    {
+      "name": "Create fee with blank name (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"feeCode\": \"UC02-INVALID\",\n  \"name\": \"\",\n  \"feeType\": \"SERVICE\",\n  \"isMandatory\": true,\n  \"calculationMethod\": \"FIXED\",\n  \"unitPrice\": 1000,\n  \"status\": \"OPEN\"\n}"
+        },
+        "url": "{{baseUrl}}/fees"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('rejects blank name with 400', () => {",
+              "  pm.response.to.have.status(400)",
+              "  pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Generate invoices for fee",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/fees/{{feeId}}/generate"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('generates invoices with 201', () => {",
+              "  pm.response.to.have.status(201)",
+              "  pm.expect(pm.response.json()).to.be.an('array')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List debts of fee",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/fees/{{feeId}}/debts"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns debts', () => {",
+              "  pm.response.to.have.status(200)",
+              "  const debts = pm.response.json()",
+              "  pm.expect(debts).to.be.an('array')",
+              "  pm.collectionVariables.set('paymentId', debts[0].paymentId)",
+              "  pm.collectionVariables.set('debtAmount', debts[0].debt)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create partial transaction",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 100000,\n  \"method\": \"CASH\",\n  \"note\": \"Nộp một phần\"\n}"
+        },
+        "url": "{{baseUrl}}/payments/{{paymentId}}/transactions"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('creates pending transaction', () => {",
+              "  pm.response.to.have.status(201)",
+              "  const body = pm.response.json()",
+              "  pm.collectionVariables.set('transactionId', body.id)",
+              "  pm.expect(body.status).to.eql('PENDING')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Approve transaction",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "{{baseUrl}}/transactions/{{transactionId}}/approve"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('approves transaction', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json().status).to.eql('APPROVED')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Approve the same transaction again (409)",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "{{baseUrl}}/transactions/{{transactionId}}/approve"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('rejects double approval with 409', () => {",
+              "  pm.response.to.have.status(409)",
+              "  pm.expect(pm.response.json().code).to.eql('TRANSACTION_ALREADY_APPROVED')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pay more than the outstanding debt (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 99999999,\n  \"method\": \"BANK_TRANSFER\",\n  \"note\": \"Vượt dư nợ\"\n}"
+        },
+        "url": "{{baseUrl}}/payments/{{paymentId}}/transactions"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('rejects overpayment with 409', () => {",
+              "  pm.response.to.have.status(409)",
+              "  pm.expect(pm.response.json().code).to.eql('PAYMENT_OVERPAY')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Close fee",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/fees/{{feeId}}/close"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('closes fee', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json().status).to.eql('CLOSED')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Generate invoices for closed fee (409)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/fees/{{feeId}}/generate"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('rejects generate on closed fee', () => {",
+              "  pm.response.to.have.status(409)",
+              "  pm.expect(pm.response.json().code).to.eql('FEE_CLOSED')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete fee that already has invoices (409)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/fees/{{feeId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('rejects delete with invoices', () => {",
+              "  pm.response.to.have.status(409)",
+              "  pm.expect(pm.response.json().code).to.eql('FEE_IN_USE')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create utility bill",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('creates utility bill', () => {",
+              "  pm.response.to.have.status(201)",
+              "  const body = pm.response.json()",
+              "  pm.collectionVariables.set('billId', body.id)",
+              "  pm.expect(body.usageAmount).to.eql(150)",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"householdId\": 1,\n  \"serviceType\": \"ELECTRICITY\",\n  \"billingMonth\": 12,\n  \"billingYear\": 2026,\n  \"previousIndex\": 1000,\n  \"currentIndex\": 1150,\n  \"totalAmount\": 450000,\n  \"providerName\": \"EVN\"\n}"
+        },
+        "url": "{{baseUrl}}/utility-bills"
+      }
+    },
+    {
+      "name": "Pay utility bill",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "{{baseUrl}}/utility-bills/{{billId}}/pay"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('marks utility bill paid', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json().paymentStatus).to.eql('PAID')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete utility bill",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/utility-bills/{{billId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('deletes utility bill', () => {",
+              "  pm.response.to.have.status(204)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List fees without token (401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/fees"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('requires token', () => {",
+              "  pm.response.to.have.status(401)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login technician",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"kythuat\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('login technician', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.collectionVariables.set('technicianToken', pm.response.json().token)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Technician reads fees (403)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{technicianToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/fees"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('forbids technician', () => {",
+              "  pm.response.to.have.status(403)",
+              "  pm.expect(pm.response.json().code).to.eql('FORBIDDEN')",
+              "})"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "technicianToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "feeCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "feeId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "paymentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "transactionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "billId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
