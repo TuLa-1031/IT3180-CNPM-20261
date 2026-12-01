@@ -16,8 +16,8 @@ public class ResidenceChangeService {
     private final ResidenceChangeRepository residenceChangeRepository;
 
     @Transactional(readOnly = true)
-    public List<ResidenceChangeResponse> findAll(Integer householdId, String changeType) {
-        return residenceChangeRepository.search(householdId, normalize(changeType)).stream()
+    public List<ResidenceChangeResponse> findAll(Integer householdId, String changeType, String query) {
+        return residenceChangeRepository.search(householdId, normalize(changeType), normalize(query)).stream()
                 .map(this::toResponse)
                 .toList();
     }

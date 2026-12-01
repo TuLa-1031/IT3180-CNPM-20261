@@ -23,9 +23,10 @@ public class ResidenceChangeController {
     @GetMapping
     public ResponseEntity<List<ResidenceChangeResponse>> getAll(
             @RequestParam(required = false) Integer householdId,
-            @RequestParam(required = false) String changeType
+            @RequestParam(required = false) String changeType,
+            @RequestParam(required = false) String q
     ) {
-        return ResponseEntity.ok(residenceChangeService.findAll(householdId, changeType));
+        return ResponseEntity.ok(residenceChangeService.findAll(householdId, changeType, q));
     }
 }
 

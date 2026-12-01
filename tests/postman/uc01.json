@@ -15,6 +15,40 @@
   },
   "item": [
     {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('login returns 200', () => {",
+              "  pm.response.to.have.status(200)",
+              "})",
+              "const body = pm.response.json()",
+              "if (body.token) {",
+              "  pm.collectionVariables.set('token', body.token)",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "List households by keyword and status",
       "request": {
         "method": "GET",
@@ -83,6 +117,31 @@
               "  pm.expect(changes).to.be.an('array')",
               "  pm.expect(changes).to.have.lengthOf(1)",
               "  pm.expect(changes.every((change) => change.householdId === 2 && change.changeType === 'TEMPORARY_ABSENCE')).to.be.true",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List residence changes by keyword",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/residence-changes?q=BM-1002"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns residence changes by keyword', () => {",
+              "  pm.response.to.have.status(200)",
+              "  const changes = pm.response.json()",
+              "  pm.expect(changes).to.be.an('array')",
+              "  pm.expect(changes).to.have.lengthOf(1)",
+              "  pm.expect(changes.every((change) => change.householdId === 2)).to.be.true",
               "})"
             ]
           }

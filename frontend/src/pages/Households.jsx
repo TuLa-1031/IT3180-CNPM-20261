@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useApp } from '../App'
-import { Icon } from '../components/Icons'
 import { Modal } from '../components/Modal'
-import { Empty, Field, FilterSelect, FormGrid, KV, PageHead, SelectField, StatusBadge, TableFoot, Toolbar } from '../components/ui'
+import { Empty, FilterSelect, KV, PageHead, StatusBadge, TableFoot, Toolbar } from '../components/ui'
 import { householdsApi, residentsApi } from '../features/households/api'
 import { HOUSEHOLD_STATUS_OPTIONS } from '../features/households/constants'
 import { date } from '../lib/format'
 
 export default function Households() {
-  const { data, commit, nextId, notify, globalSearch, setGlobalSearch } = useApp()
+  const { globalSearch, setGlobalSearch } = useApp()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
   const [rows, setRows] = useState([])
@@ -51,32 +50,12 @@ export default function Households() {
     return () => { active = false }
   }, [search, status, retry])
 
-  const current = modal && modal.id ? data.households.find((h) => h.id === modal.id) : null
   const selected = modal?.id ? rows.find((h) => h.id === modal.id) : null
   const close = () => setModal(null)
 
-  const save = (form) => {
-    const obj = {
-      householdCode: String(form.householdCode || '').trim(),
-      apartmentNumber: String(form.apartmentNumber || '').trim(),
-      floor: Number(form.floor), area: Number(form.area),
-      ownerName: String(form.ownerName || '').trim(),
-      phone: String(form.phone || '').trim(), moveInDate: form.moveInDate,
-      status: form.status
-    }
-    if (data.households.some((h) => h.householdCode === obj.householdCode && (!current || h.id !== current.id))) {
-      notify('Mã hộ đã tồn tại', 'err'); return false
-    }
-    if (current) commit('households', { type: 'update', id: current.id, patch: obj })
-    else commit('households', { type: 'create', entity: { id: nextId(data.households), ...obj } })
-    notify(current ? 'Đã cập nhật hộ gia đình' : 'Đã thêm hộ gia đình')
-  }
-
   return (
     <>
-      <PageHead title="Hộ gia đình" sub="Danh sách hộ khẩu và căn hộ đang quản lý">
-        <button className="btn btn-primary" onClick={() => setModal({ type: 'edit' })}><Icon name="plus" size={16} />Thêm hộ gia đình</button>
-      </PageHead>
+      <PageHead title="Hộ gia đình" sub="Danh sách hộ khẩu và căn hộ đang quản lý" />
       <section className="card">
         <Toolbar value={search} onChange={setSearch} placeholder="Tìm chủ hộ, mã hộ, căn hộ…"
           filter={<FilterSelect label="Lọc trạng thái" value={status} onChange={setStatus}
@@ -102,7 +81,6 @@ export default function Households() {
                   <td><StatusBadge value={h.status} /></td>
                   <td><div className="row-actions">
                     <button className="mini-btn" onClick={() => setModal({ type: 'view', id: h.id })}>Xem</button>
-                    <button className="mini-btn" onClick={() => setModal({ type: 'edit', id: h.id })}>Sửa</button>
                   </div></td>
                 </tr>
               )) : <tr><td colSpan={9}><Empty title="Không tìm thấy hộ gia đình" hint="Thử thay đổi từ khóa hoặc bộ lọc." /></td></tr>}
@@ -111,22 +89,6 @@ export default function Households() {
         </div>
         <TableFoot shown={rows.length} total={total} />
       </section>
-
-      {modal?.type === 'edit' && (
-        <Modal title={current ? 'Sửa thông tin hộ gia đình' : 'Thêm hộ gia đình'} onClose={close} onConfirm={save}>
-          <FormGrid>
-            <Field label="Mã hộ" name="householdCode" value={current?.householdCode} placeholder="BM-2901" required />
-            <Field label="Số căn hộ" name="apartmentNumber" value={current?.apartmentNumber} required />
-            <Field label="Tầng" name="floor" type="number" value={current?.floor} min={1} max={30} required />
-            <Field label="Diện tích (m²)" name="area" type="number" step="0.01" value={current?.area} required />
-            <Field label="Chủ hộ" name="ownerName" value={current?.ownerName} required />
-            <Field label="Điện thoại" name="phone" value={current?.phone} />
-            <Field label="Ngày vào ở" name="moveInDate" type="date" value={current?.moveInDate} />
-            <SelectField label="Trạng thái" name="status" value={current?.status || 'ACTIVE'}
-              options={[['ACTIVE', 'Đang hoạt động'], ['MOVED_OUT', 'Đã chuyển đi']]} />
-          </FormGrid>
-        </Modal>
-      )}
 
       {modal?.type === 'view' && selected && (
         <Modal title="Chi tiết hộ gia đình" confirmText="Đóng" onClose={close}>
