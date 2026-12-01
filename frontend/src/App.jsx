@@ -245,6 +245,7 @@ function AppRoutes() {
           <Route path="feedbacks" element={<Placeholder title="Phản ánh" sub="Gửi và theo dõi phản ánh của bạn" />} />
           <Route path="vehicles" element={<Placeholder title="Gửi xe" sub="Đăng ký gửi xe và xem thẻ gửi xe" />} />
           <Route path="notifications" element={<Placeholder title="Thông báo" sub="Thông báo từ Ban quản trị" />} />
+          <Route path="account" element={<Account />} />
         </Route>
 
         <Route path="*" element={<HomeRedirect />} />

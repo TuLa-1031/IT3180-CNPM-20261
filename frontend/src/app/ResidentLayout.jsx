@@ -4,6 +4,7 @@ import { useApp } from '../App'
 import { Icon, MoonMark } from '../components/Icons'
 import { statusMeta } from '../lib/format'
 
+// Menu nghiệp vụ của cư dân: đúng 4 mục theo kế hoạch GĐ2.
 const NAV = [
   ['/resident/bills', 'Hóa đơn', 'receipt'],
   ['/resident/feedbacks', 'Phản ánh', 'info'],
@@ -11,15 +12,18 @@ const NAV = [
   ['/resident/notifications', 'Thông báo', 'alert']
 ]
 
+// Trang tài khoản nằm ở chân sidebar, không tính vào 4 mục nghiệp vụ.
+const ACCOUNT = ['/resident/account', 'Tài khoản', 'user']
+
 export default function ResidentLayout() {
   const { user, logout } = useApp()
   const [open, setOpen] = useState(false)
   const location = useLocation()
 
-  const current = useMemo(
-    () => NAV.find(([to]) => location.pathname === to || location.pathname.startsWith(`${to}/`)),
-    [location.pathname]
-  )
+  const current = useMemo(() => {
+    const match = NAV.find(([to]) => location.pathname === to || location.pathname.startsWith(`${to}/`))
+    return match || (location.pathname === ACCOUNT[0] ? ACCOUNT : undefined)
+  }, [location.pathname])
   const initials = (user?.fullName || user?.username || '?')
     .split(' ').filter(Boolean).slice(-2).map((word) => word[0]).join('').toUpperCase()
 
@@ -45,6 +49,12 @@ export default function ResidentLayout() {
           </div>
         </nav>
         <div className="sidebar-foot">
+          <NavLink to={ACCOUNT[0]}
+            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+            onClick={() => setOpen(false)} style={{ marginBottom: 10 }}>
+            <Icon name="user" size={17} />
+            <span>{ACCOUNT[1]}</span>
+          </NavLink>
           <div className="user-chip">
             <div className="avatar">{initials}</div>
             <div style={{ flex: 1, minWidth: 0 }}>

@@ -99,8 +99,10 @@ Ký hiệu: **F** toàn quyền, **R** chỉ đọc, **O** dữ liệu của mì
 Kỹ thuật không đọc được dữ liệu tài chính/nhân khẩu; kế toán không đọc phản ánh/bảo trì. Vi phạm
 trả `403 FORBIDDEN`.
 
-Ở GĐ1, cổng cư dân mới có khung trang nên các dòng cư dân để `—`; khi UC tương ứng có endpoint
-lọc theo hộ, backend sẽ mở `O`/`R` và lấy `householdId` từ token, không tin client gửi lên.
+Ở GĐ2, cổng cư dân đã có khung trang và đổi mật khẩu (`PUT /api/auth/password`, mọi vai trò đã
+đăng nhập) nhưng các màn hình nghiệp vụ còn là trang chờ, nên cột RESIDENT của các dòng dữ liệu
+hộ/tài chính/nhân khẩu vẫn để `—`. Khi UC tương ứng có endpoint lọc theo hộ, backend sẽ mở `O`/`R`
+và lấy `householdId` từ token, không tin client gửi lên. Trang chờ không gọi endpoint của nhân viên.
 
 ## 3. Định dạng phản hồi
 
@@ -197,6 +199,10 @@ Không tự đặt mã mới nếu chưa cập nhật spec và bảng này.
 | `stats` | `/stats` | `overview`, `revenue`, `debts`, `feedbacks`, `maintenance`, `residents` | ADMIN, MANAGER, ACCOUNTANT |
 | `health` | `/health` | — | Công khai |
 
+Đã đối chiếu ngày 01/12 (G2-L1): cả **86 endpoint** trong spec §7.4 đều có đường dẫn tương ứng
+trong `resources.js` (20 key); không thiếu endpoint nào. Hai endpoint cùng path
+`/payments/{id}/transactions` dùng hai action: `transactions` (GET) và `createTransaction` (POST).
+
 Helper đi kèm:
 
 ```js
@@ -230,6 +236,7 @@ Nhân viên dùng chung khung `AdminLayout`, cư dân dùng `ResidentLayout`. Ro
 | Vai trò | Path | Màn hình |
 |---|---|---|
 | Công khai | `/login` | Đăng nhập |
+| Công khai | `/register` | Đăng ký tài khoản cư dân |
 | Nhân viên | `/admin` | Tổng quan |
 | Nhân viên | `/statistics` | Thống kê |
 | Nhân viên | `/households`, `/residents`, `/changes` | UC01 |
@@ -238,7 +245,12 @@ Nhân viên dùng chung khung `AdminLayout`, cư dân dùng `ResidentLayout`. Ro
 | Nhân viên | `/equipment`, `/maintenance`, `/maintenance-schedules`, `/maintenance-tasks` | UC04 |
 | Nhân viên | `/vehicles`, `/vehicles/registrations`, `/vehicles/cards` | UC05 |
 | Nhân viên | `/account`, `/template` | Tài khoản, trang mẫu |
-| Cư dân | `/resident/bills`, `/resident/feedbacks`, `/resident/vehicles`, `/resident/notifications` | Cổng cư dân |
+| Cư dân | `/resident/bills`, `/resident/feedbacks`, `/resident/vehicles`, `/resident/notifications` | Cổng cư dân (4 mục menu) |
+| Cư dân | `/resident/account` | Tài khoản, đổi mật khẩu |
+
+Menu cư dân giữ đúng 4 mục nghiệp vụ (Hóa đơn, Phản ánh, Gửi xe, Thông báo); mục **Tài khoản** nằm
+ở chân sidebar nên không bị tính vào menu nghiệp vụ. Trang chờ của cổng cư dân không gọi API nhân
+viên; chỉ trang Tài khoản gọi `PUT /api/auth/password`.
 
 Route guard chỉ điều hướng; quyền thật vẫn kiểm ở backend. Menu nhân viên được lọc theo vai trò: kỹ thuật chỉ thấy Phản ánh/Bảo trì, kế toán không thấy Phản ánh/Bảo trì.
 
