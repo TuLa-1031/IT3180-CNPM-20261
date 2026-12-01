@@ -19,4 +19,6 @@ public interface MaintenanceTaskRepository extends JpaRepository<MaintenanceTask
             """)
     List<MaintenanceTaskEntity> search(@Param("technicianId") Integer technicianId,
                                        @Param("status") String status);
+
+    boolean existsByEquipmentId(Integer equipmentId);
 }

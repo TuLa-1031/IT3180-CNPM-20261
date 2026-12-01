@@ -22,4 +22,6 @@ public interface MaintenanceScheduleRepository extends JpaRepository<Maintenance
     List<MaintenanceScheduleEntity> search(@Param("equipmentId") Integer equipmentId,
                                            @Param("fromDate") LocalDate fromDate,
                                            @Param("toDate") LocalDate toDate);
+
+    boolean existsByEquipmentId(Integer equipmentId);
 }
