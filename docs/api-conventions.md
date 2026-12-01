@@ -291,6 +291,60 @@ curl -s http://localhost:8080/api/auth/me -H "Authorization: Bearer <token>"
 Tài khoản demo (mật khẩu `123456`): `admin` (ADMIN), `quanly` (MANAGER), `ketoan` (ACCOUNTANT),
 `kythuat` (TECHNICIAN), `cudan` (RESIDENT, gắn nhân khẩu 1).
 
+### 7.1 Nạp dữ liệu — bắt buộc UTF-8
+
+`init_database.sql`, migration và seed đều chứa tiếng Việt. Khi nạp phải chỉ định bộ ký tự:
+
+```bash
+mysql --default-character-set=utf8mb4 -u root -p < database/init_database.sql
+mysql --default-character-set=utf8mb4 -u root -p bluemoon_db < database/migrations/20261127-uc04-maintenance.sql
+mysql --default-character-set=utf8mb4 -u root -p bluemoon_db < database/seed/uc04.sql
+```
+
+Thiếu tùy chọn này, tên tiếng Việt bị lưu mojibake (`Phạm Văn Thái` → `Pháº¡m VÄƒn ThÃ¡i`) dù API
+vẫn trả `200`; đã gặp khi nạp bằng `docker exec … mysql` (client mặc định latin1).
+
+Trên **DB sạch**, `init_database.sql` v2.0 đã gồm thay đổi của `20261127-uc00-auth.sql` (cột
+`resident_id`, 5 tài khoản mẫu), nên bỏ qua migration đó; chạy tiếp migration của từng UC.
+
+### 7.2 Đã kiểm tra ngày 01/12 (G2-L1/L2)
+
+| Tình huống | Kết quả thực tế |
+|---|---|
+| Token hỏng hoặc đã hết hạn (`exp` trong quá khứ) | `401 INVALID_CREDENTIALS`, `fieldErrors: []` |
+| RESIDENT gọi `/api/households` | `403 FORBIDDEN` |
+| ACCOUNTANT gọi `/api/feedbacks` | `403 FORBIDDEN` |
+| TECHNICIAN gọi `/api/fees`, `/api/households` | `403 FORBIDDEN` |
+| `PUT /api/auth/password` sai mật khẩu cũ | `400 VALIDATION_ERROR`, `fieldErrors[0].field = oldPassword` |
+| `PUT /api/auth/password` đúng (cư dân) | `204`, đăng nhập lại bằng mật khẩu mới `200` |
+| `cudan` đăng nhập giao diện | vào `/resident/bills`, menu 4 mục + mục Tài khoản ở chân sidebar |
+| ADMIN mở `/resident` | chuyển về `/admin` (route guard) |
+| Mở `/resident/bills` khi chưa có token | chuyển về `/login` |
+| Token bị hỏng trong lúc đang dùng (gọi API → `401`) | xóa `bluemoon_token`, chuyển về `/login` |
+| Đổi mật khẩu với "xác nhận" lệch | báo "Mật khẩu xác nhận không khớp", không gọi API |
+
+### 7.3 API ghi còn thiếu để chạy 6 luồng GĐ2
+
+Tính đến 01/12, backend mới có API `GET`; các endpoint ghi dưới đây **chưa có controller**, nên
+chưa chạy được luồng "thêm hộ → thêm nhân khẩu → tạo khoản thu → sinh hóa đơn → nộp tiền → duyệt tiền".
+Đây là việc của Kiên (UC01) và Đức Anh (UC02); Lâm chạy lại luồng khi các nhánh G2 được merge.
+
+| UC | Endpoint còn thiếu | Trạng thái |
+|---|---|---|
+| UC01 | `POST/PUT/DELETE /api/households`, `POST/PUT/DELETE /api/residents`, `POST/PUT/DELETE /api/residence-changes` | Chưa có |
+| UC02 | `POST/PUT/DELETE /api/fees`, `POST /api/fees/{id}/generate`, `POST /api/fees/{id}/close` | Chưa có |
+| UC02 | `POST/GET /api/payments/{id}/transactions`, `PATCH /api/transactions/{id}/approve`, `PATCH /api/transactions/{id}/reject` | Chưa có |
+| UC02 | `POST/PUT/DELETE /api/utility-bills`, `PATCH /api/utility-bills/{id}/pay` | Chưa có |
+
+`lib/resources.js` đã khai báo sẵn các action này nên khi controller xuất hiện, frontend chỉ cần gọi
+`entityPath`/`actionPath`, không phải sửa registry. Kiểm tra lại bằng `GET` hiện có (đã chạy 01/12):
+`/api/households` 4 hộ, `/api/residents` 7 nhân khẩu, `/api/fees` 4 khoản thu, `/api/payments` 4 phiếu.
+
+Lỗi đã gặp khi thử: `POST /api/households`, `/api/residents`, `/api/fees` (chưa có handler) trả
+`500 INTERNAL_ERROR` thay vì `405` — `HttpRequestMethodNotSupportedException` đang rơi vào handler
+`Exception` chung. Spec §7.3 chưa có mã `405` nên **không tự sửa** ở GĐ2; khi UC01/UC02 bổ sung
+controller các lời gọi này sẽ hết 500, còn việc map 405 để GĐ3 chốt cùng spec.
+
 ## 8. Khi thay đổi API
 
 1. Cập nhật spec §7 và bảng mã lỗi trước.
