@@ -215,7 +215,7 @@ normalizeMany('fees', response)                        // mảng row đã chuẩ
 - **Ngày**: `YYYY-MM-DD`; **thời gian**: `YYYY-MM-DDTHH:mm:ss` (múi giờ `Asia/Ho_Chi_Minh`).
 - **Trạng thái**: chữ HOA, đúng enum trong spec §3.3; thêm giá trị phải sửa cả SQL và Java.
 - **Phân trang**: `page` bắt đầu từ 0; service không tự ghép `LIMIT`.
-- **Lọc**: đặt trong query string (`status`, `householdId`, `from`, `to`…), không dùng body cho `GET`.
+- **Lọc**: đặt trong query string (`status`, `householdId`, `from`, `to`, `q`…), không dùng body cho `GET`. `q` là tìm kiếm từ khóa cho households, residents, residence-changes và equipment.
 - **Sở hữu dữ liệu**: cư dân không gửi `householdId` cho hành động của mình; backend lấy từ token.
 - **Audit**: `createdAt`, `updatedAt` do Hibernate gán; hành động quan trọng ghi `processedBy`,
   `approvedBy`, `collectedBy`.
