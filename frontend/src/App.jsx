@@ -8,6 +8,7 @@ import { ToastHost } from './components/Toast'
 import AdminLayout from './app/AdminLayout'
 import ResidentLayout from './app/ResidentLayout'
 import Login from './pages/Login'
+import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
 import Households from './pages/Households'
 import Residents from './pages/Residents'
@@ -18,6 +19,9 @@ import Vehicles from './pages/Vehicles'
 import Bills from './pages/Bills'
 import Statistics from './pages/Statistics'
 import Account from './pages/Account'
+import EquipmentList from './features/maintenance/pages/EquipmentList'
+import ScheduleList from './features/maintenance/pages/ScheduleList'
+import TaskList from './features/maintenance/pages/TaskList'
 import TemplatePage from './features/_template/pages/TemplatePage'
 import { resourceKeys } from './lib/resources'
 
@@ -210,6 +214,7 @@ function AppRoutes() {
     <>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
         <Route path="/" element={<HomeRedirect />} />
 
         {/* Khung nhân viên: route phẳng theo path đã chốt cho từng UC. */}
@@ -223,10 +228,10 @@ function AppRoutes() {
           <Route path="/payments" element={<Payments />} />
           <Route path="/bills" element={<Bills />} />
           <Route path="/feedbacks" element={<Placeholder title="Phản ánh" sub="Tiếp nhận, phân loại và phản hồi yêu cầu của cư dân" />} />
-          <Route path="/equipment" element={<Placeholder title="Thiết bị" sub="Danh mục thiết bị cần bảo trì trong chung cư" />} />
+          <Route path="/equipment" element={<EquipmentList />} />
           <Route path="/maintenance" element={<Navigate to="/maintenance-tasks" replace />} />
-          <Route path="/maintenance-schedules" element={<Placeholder title="Lịch bảo trì" sub="Lịch bảo trì định kỳ theo thiết bị" />} />
-          <Route path="/maintenance-tasks" element={<Placeholder title="Công việc bảo trì" sub="Phân công và theo dõi tiến độ công việc" />} />
+          <Route path="/maintenance-schedules" element={<ScheduleList />} />
+          <Route path="/maintenance-tasks" element={<TaskList />} />
           <Route path="/vehicles" element={<Vehicles />} />
           <Route path="/vehicles/registrations" element={<Placeholder title="Đăng ký gửi xe" sub="Duyệt yêu cầu đăng ký gửi xe của cư dân" />} />
           <Route path="/vehicles/cards" element={<Placeholder title="Thẻ gửi xe" sub="Cấp, khóa và cấp lại thẻ gửi xe" />} />

@@ -505,7 +505,7 @@ Mã HTTP: `200` đọc/cập nhật, `201` tạo, `204` xóa, `400` dữ liệu 
 | Người dùng | `GET/POST /api/users`, `PUT /api/users/{id}`, `PATCH /api/users/{id}/status` | ADMIN |
 | Hộ gia đình | `GET /api/households` (q, status, page), `GET/PUT/DELETE /api/households/{id}`, `POST /api/households`, `GET /api/households/{id}/residents` | ADMIN, MANAGER; ACCOUNTANT đọc; cư dân xem hộ mình |
 | Nhân khẩu | `GET /api/residents` (householdId, q, status), `POST /api/residents`, `PUT/DELETE /api/residents/{id}`, `GET /api/residents/{id}/changes` | ADMIN, MANAGER; ACCOUNTANT đọc |
-| Biến động | `GET/POST /api/residence-changes`, `PUT/DELETE /api/residence-changes/{id}` | ADMIN, MANAGER; ACCOUNTANT đọc |
+| Biến động | `GET /api/residence-changes` (householdId, changeType, q), `POST /api/residence-changes`, `PUT/DELETE /api/residence-changes/{id}` | ADMIN, MANAGER; ACCOUNTANT đọc |
 | Khoản thu | `GET /api/fees` (year, month, status), `POST /api/fees`, `PUT/DELETE /api/fees/{id}`, `POST /api/fees/{id}/generate`, `POST /api/fees/{id}/close`, `GET /api/fees/{id}/debts` | ADMIN, ACCOUNTANT; MANAGER, cư dân đọc |
 | Thu phí | `GET /api/payments` (feeId, householdId, status), `GET /api/payments/{id}`, `POST /api/payments/{id}/transactions`, `GET /api/payments/{id}/transactions` | ACCOUNTANT; MANAGER đọc; cư dân xem/tạo của mình |
 | Duyệt giao dịch | `PATCH /api/transactions/{id}/approve`, `PATCH /api/transactions/{id}/reject` | ACCOUNTANT |
