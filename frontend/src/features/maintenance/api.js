@@ -1,10 +1,20 @@
 import { apiClient } from '../../lib/apiClient'
-import { listPath, normalizeMany } from '../../lib/resources'
+import { actionMethod, actionPath, entityPath, listPath, normalizeMany, normalizeOne } from '../../lib/resources'
 
-const createListApi = (resource) => ({
-  list: (params) => apiClient.request(listPath(resource, params)).then((payload) => normalizeMany(resource, payload))
+const createResourceApi = (resource) => ({
+  list: (params) => apiClient.request(listPath(resource, params)).then((payload) => normalizeMany(resource, payload)),
+  create: (body) => apiClient.request(entityPath(resource), { method: 'POST', body })
+    .then((payload) => normalizeOne(resource, payload)),
+  update: (id, body) => apiClient.request(entityPath(resource, id), { method: 'PUT', body })
+    .then((payload) => normalizeOne(resource, payload)),
+  remove: (id) => apiClient.request(entityPath(resource, id), { method: 'DELETE' }),
+  action: (action, id, body) => apiClient.request(actionPath(resource, action, id), {
+    method: actionMethod(resource, action),
+    body
+  }).then((payload) => normalizeOne(resource, payload))
 })
 
-export const equipmentApi = createListApi('equipment')
-export const scheduleApi = createListApi('maintenanceSchedules')
-export const taskApi = createListApi('maintenanceTasks')
+export const equipmentApi = createResourceApi('equipment')
+export const scheduleApi = createResourceApi('maintenanceSchedules')
+export const taskApi = createResourceApi('maintenanceTasks')
+export const technicianApi = createResourceApi('technicians')
