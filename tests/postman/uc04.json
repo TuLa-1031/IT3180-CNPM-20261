@@ -20,6 +20,22 @@
     {
       "key": "accountantToken",
       "value": ""
+    },
+    {
+      "key": "createdEquipmentId",
+      "value": ""
+    },
+    {
+      "key": "createdScheduleId",
+      "value": ""
+    },
+    {
+      "key": "createdTaskId",
+      "value": ""
+    },
+    {
+      "key": "createdTechnicianId",
+      "value": ""
     }
   ],
   "item": [
@@ -441,6 +457,393 @@
             "exec": [
               "pm.test('anonymous cannot read equipment', () => {",
               "  pm.response.to.have.status(401)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Equipment Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Quạt hút gió tầng hầm Postman\",\n  \"location\": \"Tầng hầm B1\",\n  \"status\": \"ACTIVE\",\n  \"installedAt\": \"2026-12-01\",\n  \"note\": \"Tạo từ Postman\"\n}"
+        },
+        "url": "{{baseUrl}}/api/equipment"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('create equipment returns 201', () => {",
+              "  pm.response.to.have.status(201)",
+              "})",
+              "const body = pm.response.json()",
+              "if (body.id) pm.collectionVariables.set('createdEquipmentId', body.id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Equipment Update",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Quạt hút gió tầng hầm Postman (Updated)\",\n  \"location\": \"Tầng hầm B2\",\n  \"status\": \"MAINTENANCE\",\n  \"installedAt\": \"2026-12-01\"\n}"
+        },
+        "url": "{{baseUrl}}/api/equipment/{{createdEquipmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('update equipment returns 200', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json().status).to.eql('MAINTENANCE')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Schedule Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"equipmentId\": {{createdEquipmentId}},\n  \"plannedDate\": \"2026-12-20\",\n  \"frequency\": \"QUARTERLY\",\n  \"note\": \"Lịch test Postman\"\n}"
+        },
+        "url": "{{baseUrl}}/api/maintenance-schedules"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('create schedule returns 201', () => {",
+              "  pm.response.to.have.status(201)",
+              "})",
+              "const body = pm.response.json()",
+              "if (body.id) pm.collectionVariables.set('createdScheduleId', body.id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Schedule Update",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"equipmentId\": {{createdEquipmentId}},\n  \"plannedDate\": \"2026-12-25\",\n  \"frequency\": \"MONTHLY\",\n  \"status\": \"DONE\"\n}"
+        },
+        "url": "{{baseUrl}}/api/maintenance-schedules/{{createdScheduleId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('update schedule returns 200', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json().status).to.eql('DONE')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Technicians List",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/technicians"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('list technicians returns 200', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json()).to.be.an('array')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Technician Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"KTV Test Postman\",\n  \"specialty\": \"Điện lạnh\",\n  \"phone\": \"0909123456\",\n  \"status\": \"ACTIVE\"\n}"
+        },
+        "url": "{{baseUrl}}/api/technicians"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('create technician returns 201', () => {",
+              "  pm.response.to.have.status(201)",
+              "})",
+              "const body = pm.response.json()",
+              "if (body.id) pm.collectionVariables.set('createdTechnicianId', body.id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Technician Update INACTIVE",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"KTV Test Postman\",\n  \"specialty\": \"Điện lạnh\",\n  \"phone\": \"0909123456\",\n  \"status\": \"INACTIVE\"\n}"
+        },
+        "url": "{{baseUrl}}/api/technicians/{{createdTechnicianId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('update technician returns 200 INACTIVE', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json().status).to.eql('INACTIVE')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Task Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"equipmentId\": {{createdEquipmentId}},\n  \"scheduleId\": {{createdScheduleId}},\n  \"title\": \"Bảo trì quạt hút Postman\",\n  \"description\": \"Kiểm tra độ ồn và vòng bi\",\n  \"priority\": \"HIGH\"\n}"
+        },
+        "url": "{{baseUrl}}/api/maintenance-tasks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('create task returns 201', () => {",
+              "  pm.response.to.have.status(201)",
+              "})",
+              "const body = pm.response.json()",
+              "if (body.id) pm.collectionVariables.set('createdTaskId', body.id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Task Assign Inactive Technician (409)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"technicianId\": {{createdTechnicianId}}\n}"
+        },
+        "url": "{{baseUrl}}/api/maintenance-tasks/{{createdTaskId}}/assign"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('assign inactive technician returns 409 TECHNICIAN_INACTIVE', () => {",
+              "  pm.response.to.have.status(409)",
+              "  pm.expect(pm.response.json().code).to.eql('TECHNICIAN_INACTIVE')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Task Assign Active Technician",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"technicianId\": 1\n}"
+        },
+        "url": "{{baseUrl}}/api/maintenance-tasks/{{createdTaskId}}/assign"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('assign active technician returns 200', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json().technicianId).to.eql(1)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Task Update Status DONE",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"DONE\",\n  \"result\": \"Đã thay vòng bi mới\"\n}"
+        },
+        "url": "{{baseUrl}}/api/maintenance-tasks/{{createdTaskId}}/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('update task status returns 200 DONE', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json().status).to.eql('DONE')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Task Delete (Cleanup)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/maintenance-tasks/{{createdTaskId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('delete task returns 204', () => {",
+              "  pm.response.to.have.status(204)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Schedule Delete (Cleanup)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/maintenance-schedules/{{createdScheduleId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('delete schedule returns 204', () => {",
+              "  pm.response.to.have.status(204)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Equipment Delete (Cleanup)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/equipment/{{createdEquipmentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('delete equipment returns 204', () => {",
+              "  pm.response.to.have.status(204)",
               "})"
             ]
           }
