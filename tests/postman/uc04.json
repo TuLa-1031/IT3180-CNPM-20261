@@ -2,7 +2,7 @@
   "info": {
     "name": "BlueMoon UC04 - Bảo trì & Thiết bị",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Kiểm thử API đọc danh sách, bộ lọc và phân quyền UC04."
+    "description": "Kiểm thử API đọc danh sách, bộ lọc, CRUD thiết bị/lịch/công việc, giao việc, chuyển trạng thái và phân quyền UC04."
   },
   "variable": [
     {
@@ -753,6 +753,35 @@
       ]
     },
     {
+      "name": "G2 - Task Set IN_PROGRESS",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+        },
+        "url": "{{baseUrl}}/api/maintenance-tasks/{{createdTaskId}}/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('task PENDING -> IN_PROGRESS returns 200', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json().status).to.eql('IN_PROGRESS')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "G2 - Task Update Status DONE",
       "request": {
         "method": "PATCH",
@@ -843,6 +872,337 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('delete equipment returns 204', () => {",
+              "  pm.response.to.have.status(204)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Technician Cannot Create Equipment (403)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{technicianToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Thiết bị tạo trái quyền\",\n  \"status\": \"ACTIVE\"\n}"
+        },
+        "url": "{{baseUrl}}/api/equipment"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('technician cannot create equipment returns 403', () => {",
+              "  pm.response.to.have.status(403)",
+              "  pm.expect(pm.response.json().code).to.eql('FORBIDDEN')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Task Create For Ownership Test",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"equipmentId\": 1,\n  \"technicianId\": 1,\n  \"title\": \"Kiểm tra ownership kỹ thuật viên\",\n  \"priority\": \"LOW\"\n}"
+        },
+        "url": "{{baseUrl}}/api/maintenance-tasks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('create ownership task returns 201', () => {",
+              "  pm.response.to.have.status(201)",
+              "})",
+              "const body = pm.response.json()",
+              "if (body.id) pm.collectionVariables.set('createdTaskId', body.id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Technician Updates Own Task",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{technicianToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+        },
+        "url": "{{baseUrl}}/api/maintenance-tasks/{{createdTaskId}}/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('technician updates own task returns 200', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json().status).to.eql('IN_PROGRESS')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Admin Deletes Ownership Task",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/maintenance-tasks/{{createdTaskId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('delete ownership task returns 204', () => {",
+              "  pm.response.to.have.status(204)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Task Create For Other Technician",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"equipmentId\": 1,\n  \"technicianId\": 2,\n  \"title\": \"Việc của kỹ thuật viên khác\",\n  \"priority\": \"LOW\"\n}"
+        },
+        "url": "{{baseUrl}}/api/maintenance-tasks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('create other technician task returns 201', () => {",
+              "  pm.response.to.have.status(201)",
+              "})",
+              "const body = pm.response.json()",
+              "if (body.id) pm.collectionVariables.set('createdTaskId', body.id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Technician Updates Other Task (403)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{technicianToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+        },
+        "url": "{{baseUrl}}/api/maintenance-tasks/{{createdTaskId}}/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('technician cannot update other task returns 403', () => {",
+              "  pm.response.to.have.status(403)",
+              "  pm.expect(pm.response.json().code).to.eql('FORBIDDEN')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Admin Deletes Other Task",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/maintenance-tasks/{{createdTaskId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('delete other task returns 204', () => {",
+              "  pm.response.to.have.status(204)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Task Create For Transition Test",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"equipmentId\": 1,\n  \"technicianId\": 1,\n  \"title\": \"Kiểm tra chuyển trạng thái\",\n  \"priority\": \"LOW\"\n}"
+        },
+        "url": "{{baseUrl}}/api/maintenance-tasks"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('create transition task returns 201', () => {",
+              "  pm.response.to.have.status(201)",
+              "})",
+              "const body = pm.response.json()",
+              "if (body.id) pm.collectionVariables.set('createdTaskId', body.id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Admin Task Set IN_PROGRESS",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+        },
+        "url": "{{baseUrl}}/api/maintenance-tasks/{{createdTaskId}}/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('set IN_PROGRESS returns 200', () => {",
+              "  pm.response.to.have.status(200)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Admin Task Set DONE",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"DONE\",\n  \"result\": \"Đã kiểm tra xong\"\n}"
+        },
+        "url": "{{baseUrl}}/api/maintenance-tasks/{{createdTaskId}}/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('set DONE returns 200', () => {",
+              "  pm.response.to.have.status(200)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Admin Task Invalid Transition (409)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+        },
+        "url": "{{baseUrl}}/api/maintenance-tasks/{{createdTaskId}}/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('DONE -> IN_PROGRESS returns 409 TASK_INVALID_STATE', () => {",
+              "  pm.response.to.have.status(409)",
+              "  pm.expect(pm.response.json().code).to.eql('TASK_INVALID_STATE')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G2 - Admin Deletes Transition Task",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/maintenance-tasks/{{createdTaskId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('delete transition task returns 204', () => {",
               "  pm.response.to.have.status(204)",
               "})"
             ]
