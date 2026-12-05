@@ -542,8 +542,10 @@ Cột quyền tóm tắt; ma trận đầy đủ ở §2.2. Quyền sở hữu d
 | `TRANSACTION_ALREADY_APPROVED` | 409 | Duyệt lại giao dịch đã duyệt |
 | `REGISTRATION_NOT_PENDING` | 409 | Duyệt/từ chối yêu cầu không ở trạng thái chờ |
 | `CARD_ALREADY_LOCKED` | 409 | Khóa thẻ đã khóa |
-| `TASK_INVALID_STATE` | 409 | Chuyển trạng thái công việc không hợp lệ |
+| `TASK_INVALID_STATE` | 409 | Chuyển trạng thái hoặc giao việc không hợp lệ với trạng thái công việc |
 | `TECHNICIAN_INACTIVE` | 409 | Giao việc cho kỹ thuật viên đã ngừng hoạt động |
+| `EQUIPMENT_IN_USE` | 409 | Xóa thiết bị đang có lịch hoặc công việc bảo trì |
+| `DUPLICATE_TECHNICIAN_USER` | 409 | Tài khoản người dùng đã liên kết với kỹ thuật viên khác |
 | `INTERNAL_ERROR` | 500 | Lỗi không mong đợi (không lộ chi tiết ra client) |
 
 ---
