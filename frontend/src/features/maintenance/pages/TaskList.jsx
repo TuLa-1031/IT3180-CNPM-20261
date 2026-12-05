@@ -16,6 +16,11 @@ const STATUS_OPTIONS = [
 
 const FORM_STATUS_OPTIONS = STATUS_OPTIONS.slice(1)
 
+// Kỹ thuật chỉ cập nhật tiến độ; hủy việc là quyền của quản lý (spec §2.2).
+const statusOptionsFor = (role) => (role === 'TECHNICIAN'
+  ? FORM_STATUS_OPTIONS.filter(([value]) => value !== 'CANCELLED')
+  : FORM_STATUS_OPTIONS)
+
 const PRIORITY_OPTIONS = [
   ['LOW', 'Thấp'],
   ['MEDIUM', 'Trung bình'],
@@ -383,7 +388,7 @@ export default function TaskList() {
               label="Trạng thái *"
               name="status"
               value={statusModal.status || 'PENDING'}
-              options={FORM_STATUS_OPTIONS}
+              options={statusOptionsFor(user?.role)}
               full
             />
             <TextArea label="Kết quả / Ghi chú xử lý" name="result" value={statusModal.result || ''} />
