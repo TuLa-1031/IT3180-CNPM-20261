@@ -212,6 +212,52 @@ actionMethod('fees', 'close')                          // POST
 normalizeMany('fees', response)                        // mảng row đã chuẩn hóa
 ```
 
+### 4.1 Thông báo
+
+`GET /api/notifications` trả danh sách của chính người đang đăng nhập, mới nhất trước:
+
+```json
+[
+  {
+    "id": 12,
+    "type": "INVOICE",
+    "title": "Hóa đơn mới",
+    "content": "Hóa đơn Phí dịch vụ chung cư tháng 10/2026 còn 377.500₫ chưa nộp.",
+    "link": "/resident/bills?payment=3",
+    "isRead": false,
+    "createdAt": "2026-10-01T09:00:00"
+  }
+]
+```
+
+| Endpoint | Việc | Trả |
+|---|---|---|
+| `GET /api/notifications` | Hộp thư của mình | Mảng thông báo |
+| `PATCH /api/notifications/{id}/read` | Đánh dấu một thông báo đã đọc | Object sau khi cập nhật |
+| `PATCH /api/notifications/read-all` | Đánh dấu tất cả đã đọc | `204` |
+
+`type` hiện có: `INVOICE`, `UTILITY_BILL`, `FEEDBACK_RESPONSE`, `VEHICLE_REGISTRATION`,
+`TASK_ASSIGNED`, `FEEDBACK_OPEN`, `FEEDBACK_NEW`, `REGISTRATION_NEW`,
+`VEHICLE_REGISTRATION_PENDING`, `TRANSACTION_PENDING`.
+Sai id hoặc thông báo của người khác trả `404 NOT_FOUND`.
+
+### 4.2 Thống kê
+
+Các endpoint `GET /api/stats/**` chỉ cho ADMIN/MANAGER/ACCOUNTANT. Tham số `year` mặc định là
+năm có dữ liệu gần nhất; `feedbacks` nhận thêm `quarter` (1–4, sai trả `400 VALIDATION_ERROR`).
+
+| Endpoint | Dữ liệu chính |
+|---|---|
+| `/overview` | `year`, `month` (kỳ gần nhất có hóa đơn), `households`, `residents`, `totalDue`, `totalPaid`, `totalDebt`, `unpaidPayments`, `newFeedbacks`, `openFeedbacks`, `pendingTasks`, `currentMonthDue`, `currentMonthPaid` |
+| `/revenue` | `year`, `totalDue`, `totalPaid`, `months[]` gồm `month`, `due`, `paid` (đủ 12 tháng) |
+| `/debts` | `totalDebt`, `items[]` gồm `feeId`, `feeCode`, `feeName`, `due`, `paid`, `debt`, xếp giảm dần |
+| `/feedbacks` | `year`, `quarter`, `total`, `byStatus[]` (`status`, `count`), `byQuarter[]` (`quarter`, `count`) |
+| `/maintenance` | `pending`, `inProgress`, `done`, `cancelled`, `equipmentActive`, `equipmentBroken`, `equipmentMaintenance` |
+| `/residents` | `households`, `activeHouseholds`, `movedOutHouseholds`, `residents`, `permanent`, `temporaryResidence`, `temporaryAbsence`, `movedOutResidents` |
+
+Tiền trả bằng số (VND). `overview.month`/`year` là **kỳ có hóa đơn gần nhất** để Dashboard có số
+liệu khi dữ liệu mẫu không rơi đúng tháng hiện tại; khi chưa có hóa đơn nào thì dùng tháng hiện tại.
+
 ## 5. Quy ước dữ liệu
 
 - **Tiền**: số (VND), ví dụ `377500`, không kèm ký hiệu trong JSON.
@@ -240,6 +286,7 @@ Nhân viên dùng chung khung `AdminLayout`, cư dân dùng `ResidentLayout`. Ro
 | Nhân viên | `/feedbacks` | UC03 |
 | Nhân viên | `/equipment`, `/maintenance`, `/maintenance-schedules`, `/maintenance-tasks` | UC04 |
 | Nhân viên | `/vehicles`, `/vehicles/registrations`, `/vehicles/cards` | UC05 |
+| Nhân viên | `/notifications` | Hộp thư thông báo |
 | Nhân viên | `/account`, `/template` | Tài khoản, trang mẫu |
 | Cư dân | `/resident/bills`, `/resident/feedbacks`, `/resident/vehicles`, `/resident/notifications` | Cổng cư dân |
 
@@ -266,8 +313,13 @@ export const feesApi = {
 ## 7. Chạy thử nhanh
 
 ```bash
-# Backend + MySQL
-mysql -u root -p < database/init_database.sql
+# Backend + MySQL (nạp xong init rồi chạy lần lượt migration của từng UC)
+mysql --default-character-set=utf8mb4 -u root -p < database/init_database.sql
+# init v2.0 đã gồm thay đổi của migration auth, nên bỏ qua file đó trên DB sạch
+for f in database/migrations/*.sql; do
+  case "$f" in *uc00-auth*) continue;; esac
+  mysql --default-character-set=utf8mb4 -u root -p bluemoon_db < "$f"
+done
 mvn -f backend/pom.xml spring-boot:run
 
 # Đăng nhập
@@ -281,6 +333,25 @@ curl -s http://localhost:8080/api/auth/me -H "Authorization: Bearer <token>"
 
 Tài khoản demo (mật khẩu `123456`): `admin` (ADMIN), `quanly` (MANAGER), `ketoan` (ACCOUNTANT),
 `kythuat` (TECHNICIAN), `cudan` (RESIDENT, gắn nhân khẩu 1).
+
+### 7.1 Trạng thái kiểm tra G3 (05/12)
+
+| Hạng mục | Kết quả |
+|---|---|
+| `frontend && npm run build` | Pass (Vite, 61 module) |
+| `mvn -f backend/pom.xml -DskipTests compile` (JDK 21) | Pass, 135 file nguồn |
+| `mvn -f backend/pom.xml test` trên MySQL 8.0.46 + JDK 21 | **49/49 test pass** |
+| `init_database.sql` + migration (trừ `uc00-auth` vì init đã gồm) trên MySQL sạch | Pass; có bảng `notifications` |
+| Backend chạy thật + `GET /api/health` | `UP`, `dbConnected: true` |
+| `/api/notifications` (cư dân) | Hóa đơn nước, phản ánh đang xử lý, đăng ký xe chờ duyệt; gọi lại không nhân đôi; `read-all` → `204` |
+| `/api/notifications` (quản lý) | Nhận `FEEDBACK_NEW` và `REGISTRATION_NEW` khi có dữ liệu mới |
+| Quyền | `kythuat` đọc `/api/stats/overview` → `403`; `cudan` đọc `/api/households` → `403`; không token → `401` |
+| `/api/stats/overview`, `/revenue`, `/debts`, `/feedbacks`, `/maintenance`, `/residents` | `200`, số liệu khớp dữ liệu mẫu; `quarter=5` → `400` |
+| Postman `tests/postman/uc00.json` | Chưa chạy bằng Newman; đã gọi tương đương bằng `curl` |
+| Năm luồng demo | **Chưa chạy được**: UC01 chưa có API ghi, UC03 chưa có `respond`, UC05 chưa có duyệt/cấp thẻ |
+
+Các bước "chưa chạy" không được tính là pass. Kiểm thử trên dùng MySQL 8.0.46 tạm (container),
+không phải MySQL local của từng máy.
 
 ## 8. Khi thay đổi API
 
