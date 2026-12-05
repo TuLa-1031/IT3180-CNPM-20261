@@ -3,6 +3,7 @@ package com.bluemoon.service;
 import com.bluemoon.dto.maintenance.TechnicianRequest;
 import com.bluemoon.dto.maintenance.TechnicianResponse;
 import com.bluemoon.entity.TechnicianEntity;
+import com.bluemoon.entity.UserEntity;
 import com.bluemoon.enums.TechnicianStatus;
 import com.bluemoon.exception.BusinessException;
 import com.bluemoon.exception.ResourceNotFoundException;
@@ -60,8 +61,14 @@ public class TechnicianService {
         if (userId == null) {
             return;
         }
-        if (!userRepository.existsById(userId)) {
-            throw new ResourceNotFoundException("Không tìm thấy tài khoản người dùng với id = " + userId);
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản người dùng với id = " + userId));
+        if (!"TECHNICIAN".equals(user.getRole())) {
+            throw new BusinessException(
+                    "VALIDATION_ERROR",
+                    HttpStatus.BAD_REQUEST,
+                    "Tài khoản được liên kết phải có vai trò TECHNICIAN"
+            );
         }
         technicianRepository.findByUserId(userId).ifPresent(existing -> {
             if (!existing.getId().equals(currentTechnicianId)) {
