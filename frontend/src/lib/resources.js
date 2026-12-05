@@ -221,7 +221,7 @@ export function entityPath(resource, id) {
 export function actionPath(resource, action, id) {
   const entry = RESOURCES[resource]?.actions?.[action]
   if (!entry) throw new Error(`Unknown action: ${resource}.${action}`)
-  return typeof entry === 'function' ? entry(id) : entry.path
+  return typeof entry.path === 'function' ? entry.path(id) : entry.path
 }
 
 export function actionMethod(resource, action) {

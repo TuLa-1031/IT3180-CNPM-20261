@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Empty, FilterSelect, PageHead, StatusBadge, TableFoot, Toolbar } from '../../../components/ui'
+import { useApp } from '../../../App'
+import { Icon } from '../../../components/Icons'
+import { Modal } from '../../../components/Modal'
+import { Empty, Field, FilterSelect, FormGrid, PageHead, SelectField, StatusBadge, TableFoot, TextArea, Toolbar } from '../../../components/ui'
 import { date } from '../../../lib/format'
 import { equipmentApi, scheduleApi } from '../api'
 
@@ -10,7 +13,18 @@ const FREQUENCY_LABELS = {
   YEARLY: 'Hàng năm'
 }
 
+const FREQUENCY_OPTIONS = Object.entries(FREQUENCY_LABELS)
+
+const SCHEDULE_STATUS_OPTIONS = [
+  ['PLANNED', 'Đã lên lịch'],
+  ['DONE', 'Hoàn thành'],
+  ['CANCELLED', 'Đã hủy']
+]
+
 export default function ScheduleList() {
+  const { user, notify } = useApp()
+  const canManage = user?.role === 'ADMIN' || user?.role === 'MANAGER'
+
   const [rows, setRows] = useState([])
   const [equipments, setEquipments] = useState([])
   const [equipmentId, setEquipmentId] = useState('')
@@ -18,6 +32,8 @@ export default function ScheduleList() {
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [modalItem, setModalItem] = useState(null)
+  const [saving, setSaving] = useState(false)
 
   const loadData = useCallback(async (signal) => {
     setLoading(true)
@@ -61,6 +77,11 @@ export default function ScheduleList() {
     ...equipments.map((eq) => [String(eq.id), `TB-${eq.id} · ${eq.name}`])
   ], [equipments])
 
+  const formEquipmentOptions = useMemo(
+    () => equipments.map((eq) => [String(eq.id), `TB-${eq.id} · ${eq.name}`]),
+    [equipments]
+  )
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     if (!q) return rows
@@ -73,12 +94,65 @@ export default function ScheduleList() {
     })
   }, [rows, search, equipmentMap])
 
+  const handleSave = async (form) => {
+    if (saving) return
+    const eqId = Number(form.equipmentId)
+    if (!eqId || !form.plannedDate) {
+      notify('Chọn thiết bị và ngày bảo trì', 'err')
+      return
+    }
+    const payload = {
+      equipmentId: eqId,
+      plannedDate: form.plannedDate,
+      frequency: form.frequency || 'MONTHLY',
+      status: form.status || 'PLANNED',
+      note: String(form.note || '').trim() || null
+    }
+    setSaving(true)
+    try {
+      if (modalItem?.id) {
+        await scheduleApi.update(modalItem.id, payload)
+        notify('Đã cập nhật lịch bảo trì')
+      } else {
+        await scheduleApi.create(payload)
+        notify('Đã tạo lịch bảo trì')
+      }
+      setModalItem(null)
+      await loadData()
+    } catch (err) {
+      notify(err.message || 'Không lưu được lịch bảo trì', 'err')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleDelete = async (item) => {
+    if (!window.confirm('Xóa lịch bảo trì này?')) return
+    try {
+      await scheduleApi.remove(item.id)
+      notify('Đã xóa lịch bảo trì', 'info')
+      await loadData()
+    } catch (err) {
+      notify(err.message || 'Không thể xóa lịch bảo trì', 'err')
+    }
+  }
+
   return (
     <>
       <PageHead
         title="Lịch bảo trì"
         sub="Lịch bảo trì định kỳ theo thiết bị trong chung cư"
-      />
+      >
+        {canManage && (
+          <button
+            className="btn btn-primary"
+            disabled={!equipments.length}
+            onClick={() => setModalItem({ equipmentId: equipments[0]?.id })}
+          >
+            <Icon name="plus" size={16} />Thêm lịch bảo trì
+          </button>
+        )}
+      </PageHead>
 
       <section className="card">
         <Toolbar
@@ -117,6 +191,7 @@ export default function ScheduleList() {
                     <th>Ngày</th>
                     <th>Tần suất</th>
                     <th>Trạng thái</th>
+                    {canManage && <th className="num">Thao tác</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -134,11 +209,19 @@ export default function ScheduleList() {
                         <td>{date(item.plannedDate)}</td>
                         <td>{FREQUENCY_LABELS[item.frequency] || item.frequency || '—'}</td>
                         <td><StatusBadge value={item.status} /></td>
+                        {canManage && (
+                          <td>
+                            <div className="row-actions">
+                              <button className="mini-btn" onClick={() => setModalItem(item)}>Sửa</button>
+                              <button className="mini-btn" onClick={() => handleDelete(item)}>Xóa</button>
+                            </div>
+                          </td>
+                        )}
                       </tr>
                     )
                   }) : (
                     <tr>
-                      <td colSpan={4}>
+                      <td colSpan={canManage ? 5 : 4}>
                         <Empty
                           title="Chưa có lịch bảo trì"
                           hint="Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc thiết bị."
@@ -153,6 +236,43 @@ export default function ScheduleList() {
           </>
         )}
       </section>
+
+      {modalItem && (
+        <Modal
+          key={modalItem.id || 'new'}
+          title={modalItem.id ? 'Cập nhật lịch bảo trì' : 'Thêm lịch bảo trì'}
+          confirmText={saving ? 'Đang lưu…' : (modalItem.id ? 'Lưu thay đổi' : 'Tạo lịch')}
+          onClose={() => { if (!saving) setModalItem(null) }}
+          onConfirm={(data) => { handleSave(data); return false }}
+        >
+          <FormGrid>
+            <SelectField
+              label="Thiết bị *"
+              name="equipmentId"
+              value={String(modalItem.equipmentId || equipments[0]?.id || '')}
+              options={formEquipmentOptions}
+              full
+            />
+            <Field label="Ngày dự kiến *" name="plannedDate" type="date" value={modalItem.plannedDate || ''} required />
+            <SelectField
+              label="Tần suất *"
+              name="frequency"
+              value={modalItem.frequency || 'MONTHLY'}
+              options={FREQUENCY_OPTIONS}
+            />
+            {modalItem.id && (
+              <SelectField
+                label="Trạng thái"
+                name="status"
+                value={modalItem.status || 'PLANNED'}
+                options={SCHEDULE_STATUS_OPTIONS}
+                full
+              />
+            )}
+            <TextArea label="Ghi chú" name="note" value={modalItem.note || ''} />
+          </FormGrid>
+        </Modal>
+      )}
     </>
   )
 }
