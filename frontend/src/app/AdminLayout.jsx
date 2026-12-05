@@ -4,6 +4,7 @@ import { useApp } from '../App'
 import { Icon, MoonMark } from '../components/Icons'
 import { canStaffAccess } from '../lib/auth'
 import { statusMeta } from '../lib/format'
+import NotificationBell from '../features/notifications/NotificationBell'
 
 const NAV = [
   {
@@ -32,7 +33,7 @@ const NAV = [
   },
   {
     label: 'Hệ thống',
-    items: [['/account', 'Tài khoản', 'user'], ['/template', 'Trang mẫu', 'dashboard']]
+    items: [['/notifications', 'Thông báo', 'bell'], ['/account', 'Tài khoản', 'user'], ['/template', 'Trang mẫu', 'dashboard']]
   }
 ]
 
@@ -127,6 +128,7 @@ export default function AdminLayout() {
           {showPeriod && (
             <div className="period-pill"><Icon name="calendar" size={15} />Tháng <strong>10/2026</strong></div>
           )}
+          <NotificationBell />
           <div className="avatar" style={{ width: 32, height: 32, flex: '0 0 32px' }}>{initials}</div>
         </header>
         <main className="content" id="app-content"><Outlet /></main>
