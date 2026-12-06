@@ -1188,6 +1188,103 @@
       ]
     },
     {
+      "name": "G3 - Technician My Tasks",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{technicianToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/maintenance-tasks/my"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GET /api/maintenance-tasks/my returns 200 array', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json()).to.be.an('array')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G3 - Technician Accept Forbidden (403)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{technicianToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/maintenance-tasks/{{createdTaskId}}/accept"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('technician cannot accept task (403)', () => {",
+              "  pm.response.to.have.status(403)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G3 - Admin Accept Done Task",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/maintenance-tasks/{{createdTaskId}}/accept"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('admin accept returns 200 with acceptedAt', () => {",
+              "  pm.response.to.have.status(200)",
+              "  const body = pm.response.json()",
+              "  pm.expect(body.acceptedBy).to.not.be.null",
+              "  pm.expect(body.acceptedAt).to.not.be.null",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "G3 - Admin Accept Again (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{baseUrl}}/api/maintenance-tasks/{{createdTaskId}}/accept"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('accept already accepted task returns 409', () => {",
+              "  pm.response.to.have.status(409)",
+              "  pm.expect(pm.response.json().code).to.eql('TASK_ALREADY_ACCEPTED')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "G2 - Admin Deletes Transition Task",
       "request": {
         "method": "DELETE",
