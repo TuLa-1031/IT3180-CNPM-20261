@@ -3,6 +3,8 @@ package com.bluemoon.service;
 import com.bluemoon.dto.change.ResidenceChangeResponse;
 import com.bluemoon.dto.change.ResidenceChangeRequest;
 import com.bluemoon.entity.ResidenceChangeEntity;
+import com.bluemoon.entity.HouseholdEntity;
+import com.bluemoon.entity.ResidentEntity;
 import com.bluemoon.exception.BusinessException;
 import com.bluemoon.exception.ResourceNotFoundException;
 import com.bluemoon.repository.HouseholdRepository;
@@ -40,7 +42,9 @@ public class ResidenceChangeService {
         validateRequest(request);
         ResidenceChangeEntity entity = new ResidenceChangeEntity();
         applyRequest(entity, request);
-        return toResponse(residenceChangeRepository.save(entity));
+        ResidenceChangeEntity saved = residenceChangeRepository.save(entity);
+        applyResidenceStatus(request);
+        return toResponse(saved);
     }
 
     @Transactional
@@ -48,7 +52,9 @@ public class ResidenceChangeService {
         ResidenceChangeEntity entity = findEntity(id);
         validateRequest(request);
         applyRequest(entity, request);
-        return toResponse(residenceChangeRepository.save(entity));
+        ResidenceChangeEntity saved = residenceChangeRepository.save(entity);
+        applyResidenceStatus(request);
+        return toResponse(saved);
     }
 
     @Transactional
@@ -85,6 +91,28 @@ public class ResidenceChangeService {
         entity.setEndDate(request.endDate());
         entity.setDestinationOrOrigin(normalize(request.destinationOrOrigin()));
         entity.setReason(normalize(request.reason()));
+    }
+
+    private void applyResidenceStatus(ResidenceChangeRequest request) {
+        ResidentEntity resident = residentRepository.findById(request.residentId()).orElseThrow();
+        HouseholdEntity household = householdRepository.findById(request.householdId()).orElseThrow();
+
+        switch (request.changeType()) {
+            case "MOVE_OUT" -> {
+                resident.setResidenceStatus("MOVED_OUT");
+                household.setStatus("MOVED_OUT");
+            }
+            case "MOVE_IN" -> {
+                resident.setResidenceStatus("PERMANENT");
+                household.setStatus("ACTIVE");
+            }
+            case "TEMPORARY_RESIDENCE" -> resident.setResidenceStatus("TEMPORARY_RESIDENCE");
+            case "TEMPORARY_ABSENCE" -> resident.setResidenceStatus("TEMPORARY_ABSENCE");
+            default -> { }
+        }
+
+        residentRepository.save(resident);
+        householdRepository.save(household);
     }
 
     private ResidenceChangeEntity findEntity(Integer id) {

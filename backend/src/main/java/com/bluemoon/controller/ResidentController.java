@@ -5,8 +5,11 @@ import com.bluemoon.dto.resident.ResidentRequest;
 import com.bluemoon.service.ResidentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import com.bluemoon.exception.ResourceNotFoundException;
+import com.bluemoon.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,6 +30,17 @@ import java.util.List;
 public class ResidentController {
 
     private final ResidentService residentService;
+    private final UserRepository userRepository;
+
+    @GetMapping("/me")
+    public ResponseEntity<ResidentResponse> getMyResident(Authentication authentication) {
+        var user = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản"));
+        if (user.getResidentId() == null) {
+            throw new ResourceNotFoundException("Tài khoản cư dân chưa được liên kết với nhân khẩu");
+        }
+        return ResponseEntity.ok(residentService.findById(user.getResidentId()));
+    }
 
     @GetMapping
     public ResponseEntity<List<ResidentResponse>> getAll(

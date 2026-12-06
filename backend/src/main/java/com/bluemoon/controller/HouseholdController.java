@@ -5,8 +5,12 @@ import com.bluemoon.dto.household.HouseholdRequest;
 import com.bluemoon.service.HouseholdService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import com.bluemoon.exception.ResourceNotFoundException;
+import com.bluemoon.repository.ResidentRepository;
+import com.bluemoon.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,6 +31,20 @@ import java.util.List;
 public class HouseholdController {
 
     private final HouseholdService householdService;
+    private final ResidentRepository residentRepository;
+    private final UserRepository userRepository;
+
+    @GetMapping("/me")
+    public ResponseEntity<HouseholdResponse> getMyHousehold(Authentication authentication) {
+        var user = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản"));
+        if (user.getResidentId() == null) {
+            throw new ResourceNotFoundException("Tài khoản cư dân chưa được liên kết với nhân khẩu");
+        }
+        var resident = residentRepository.findById(user.getResidentId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhân khẩu"));
+        return ResponseEntity.ok(householdService.findById(resident.getHouseholdId()));
+    }
 
     @GetMapping
     public ResponseEntity<List<HouseholdResponse>> getAll(
