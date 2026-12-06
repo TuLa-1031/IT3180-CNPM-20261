@@ -13,6 +13,10 @@ public interface ResidentRepository extends JpaRepository<ResidentEntity, Intege
 
     List<ResidentEntity> findByHouseholdId(Integer householdId);
 
+    boolean existsByHouseholdId(Integer householdId);
+
+    boolean existsByIdentityCard(String identityCard);
+
     @Query("""
             SELECT r FROM ResidentEntity r
             WHERE (:householdId IS NULL OR r.householdId = :householdId)

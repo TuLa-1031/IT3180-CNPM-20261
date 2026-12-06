@@ -15,6 +15,8 @@ public interface ResidenceChangeRepository extends JpaRepository<ResidenceChange
 
     List<ResidenceChangeEntity> findByHouseholdId(Integer householdId);
 
+    boolean existsByResidentId(Integer residentId);
+
     @Query("""
             SELECT c FROM ResidenceChangeEntity c
             WHERE (:householdId IS NULL OR c.householdId = :householdId)

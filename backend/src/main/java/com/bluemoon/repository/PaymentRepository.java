@@ -13,6 +13,8 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Integer>
 
     List<PaymentEntity> findByHouseholdId(Integer householdId);
 
+    boolean existsByHouseholdId(Integer householdId);
+
     List<PaymentEntity> findByFeeId(Integer feeId);
 
     boolean existsByFeeId(Integer feeId);
