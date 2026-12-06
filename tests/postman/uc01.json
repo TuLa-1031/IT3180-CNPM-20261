@@ -147,6 +147,204 @@
           }
         }
       ]
+    },
+    {
+      "name": "Create household",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"householdCode\": \"BM-G2-K3\",\n  \"apartmentNumber\": \"K3-101\",\n  \"floor\": 10,\n  \"area\": 55.5,\n  \"ownerName\": \"Kiên Test\",\n  \"phone\": \"0900000001\",\n  \"moveInDate\": \"2026-12-07\",\n  \"status\": \"ACTIVE\"\n}"
+        },
+        "url": "{{baseUrl}}/households"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('creates household', () => pm.response.to.have.status(201))",
+              "const body = pm.response.json()",
+              "pm.collectionVariables.set('householdId', body.id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update household",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"householdCode\": \"BM-G2-K3\",\n  \"apartmentNumber\": \"K3-102\",\n  \"floor\": 10,\n  \"area\": 56.5,\n  \"ownerName\": \"Kiên Test Updated\",\n  \"phone\": \"0900000001\",\n  \"moveInDate\": \"2026-12-07\",\n  \"status\": \"ACTIVE\"\n}"
+        },
+        "url": "{{baseUrl}}/households/{{householdId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('updates household', () => pm.response.to.have.status(200))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create resident",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"householdId\": {{householdId}},\n  \"fullName\": \"Kiên Cư Dân Test\",\n  \"dateOfBirth\": \"2000-01-01\",\n  \"gender\": \"MALE\",\n  \"identityCard\": \"991234567\",\n  \"relationshipToOwner\": \"Chủ hộ\",\n  \"occupation\": \"Sinh viên\",\n  \"hometown\": \"Hà Nội\",\n  \"residenceStatus\": \"PERMANENT\",\n  \"note\": \"Postman UC01\"\n}"
+        },
+        "url": "{{baseUrl}}/residents"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('creates resident', () => pm.response.to.have.status(201))",
+              "const body = pm.response.json()",
+              "pm.collectionVariables.set('residentId', body.id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update resident",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"householdId\": {{householdId}},\n  \"fullName\": \"Kiên Cư Dân Test Updated\",\n  \"dateOfBirth\": \"2000-01-01\",\n  \"gender\": \"MALE\",\n  \"identityCard\": \"991234567\",\n  \"relationshipToOwner\": \"Chủ hộ\",\n  \"occupation\": \"Sinh viên\",\n  \"hometown\": \"Hà Nội\",\n  \"residenceStatus\": \"PERMANENT\",\n  \"note\": \"Postman UC01 updated\"\n}"
+        },
+        "url": "{{baseUrl}}/residents/{{residentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('updates resident', () => pm.response.to.have.status(200))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create residence change",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"residentId\": {{residentId}},\n  \"householdId\": {{householdId}},\n  \"changeType\": \"TEMPORARY_RESIDENCE\",\n  \"startDate\": \"2026-12-07\",\n  \"endDate\": \"2027-12-07\",\n  \"destinationOrOrigin\": \"Hà Nội\",\n  \"reason\": \"Postman UC01\"\n}"
+        },
+        "url": "{{baseUrl}}/residence-changes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('creates residence change', () => pm.response.to.have.status(201))",
+              "const body = pm.response.json()",
+              "pm.collectionVariables.set('changeId', body.id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update residence change",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"residentId\": {{residentId}},\n  \"householdId\": {{householdId}},\n  \"changeType\": \"MOVE_OUT\",\n  \"startDate\": \"2026-12-07\",\n  \"endDate\": null,\n  \"destinationOrOrigin\": \"Thanh Xuân, Hà Nội\",\n  \"reason\": \"Postman UC01 updated\"\n}"
+        },
+        "url": "{{baseUrl}}/residence-changes/{{changeId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('updates residence change', () => pm.response.to.have.status(200))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete residence change",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/residence-changes/{{changeId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('deletes residence change', () => pm.response.to.have.status(204))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete resident",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/residents/{{residentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('deletes resident', () => pm.response.to.have.status(204))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete household",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/households/{{householdId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('deletes household', () => pm.response.to.have.status(204))"
+            ]
+          }
+        }
+      ]
     }
   ],
   "variable": [

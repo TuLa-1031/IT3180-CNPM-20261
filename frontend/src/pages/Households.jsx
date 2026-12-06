@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useApp } from '../App'
 import { Modal } from '../components/Modal'
-import { Empty, FilterSelect, KV, PageHead, StatusBadge, TableFoot, Toolbar } from '../components/ui'
+import { Empty, Field, FilterSelect, FormGrid, Icon, KV, PageHead, SelectField, StatusBadge, TableFoot, Toolbar } from '../components/ui'
 import { householdsApi, residentsApi } from '../features/households/api'
 import { HOUSEHOLD_STATUS_OPTIONS } from '../features/households/constants'
 import { date } from '../lib/format'
 
 export default function Households() {
-  const { globalSearch, setGlobalSearch } = useApp()
+  const { globalSearch, setGlobalSearch, notify } = useApp()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
   const [rows, setRows] = useState([])
@@ -51,11 +51,48 @@ export default function Households() {
   }, [search, status, retry])
 
   const selected = modal?.id ? rows.find((h) => h.id === modal.id) : null
+  const current = modal?.id ? rows.find((h) => h.id === modal.id) : null
   const close = () => setModal(null)
+
+  const save = async (form) => {
+    const body = {
+      householdCode: String(form.householdCode || '').trim(),
+      apartmentNumber: String(form.apartmentNumber || '').trim(),
+      floor: Number(form.floor),
+      area: Number(form.area),
+      ownerName: String(form.ownerName || '').trim(),
+      phone: String(form.phone || '').trim(),
+      moveInDate: form.moveInDate || null,
+      status: form.status
+    }
+    try {
+      if (current) await householdsApi.update(current.id, body)
+      else await householdsApi.create(body)
+      notify(current ? 'Đã cập nhật hộ gia đình' : 'Đã thêm hộ gia đình')
+      setRetry((value) => value + 1)
+      return true
+    } catch (requestError) {
+      notify(requestError.message || 'Không lưu được hộ gia đình', 'err')
+      return false
+    }
+  }
+
+  const remove = async (household) => {
+    if (!window.confirm(`Xóa hộ gia đình ${household.householdCode}?`)) return
+    try {
+      await householdsApi.delete(household.id)
+      notify('Đã xóa hộ gia đình')
+      setRetry((value) => value + 1)
+    } catch (requestError) {
+      notify(requestError.message || 'Không thể xóa hộ gia đình', 'err')
+    }
+  }
 
   return (
     <>
-      <PageHead title="Hộ gia đình" sub="Danh sách hộ khẩu và căn hộ đang quản lý" />
+      <PageHead title="Hộ gia đình" sub="Danh sách hộ khẩu và căn hộ đang quản lý">
+        <button className="btn btn-primary" onClick={() => setModal({ type: 'edit' })}><Icon name="plus" size={16} />Thêm hộ gia đình</button>
+      </PageHead>
       <section className="card">
         <Toolbar value={search} onChange={setSearch} placeholder="Tìm chủ hộ, mã hộ, căn hộ…"
           filter={<FilterSelect label="Lọc trạng thái" value={status} onChange={setStatus}
@@ -81,6 +118,8 @@ export default function Households() {
                   <td><StatusBadge value={h.status} /></td>
                   <td><div className="row-actions">
                     <button className="mini-btn" onClick={() => setModal({ type: 'view', id: h.id })}>Xem</button>
+                    <button className="mini-btn" onClick={() => setModal({ type: 'edit', id: h.id })}>Sửa</button>
+                    <button className="mini-btn" onClick={() => remove(h)}>Xóa</button>
                   </div></td>
                 </tr>
               )) : <tr><td colSpan={9}><Empty title="Không tìm thấy hộ gia đình" hint="Thử thay đổi từ khóa hoặc bộ lọc." /></td></tr>}
@@ -89,6 +128,22 @@ export default function Households() {
         </div>
         <TableFoot shown={rows.length} total={total} />
       </section>
+
+      {modal?.type === 'edit' && (
+        <Modal title={current ? 'Sửa thông tin hộ gia đình' : 'Thêm hộ gia đình'} onClose={close} onConfirm={save}>
+          <FormGrid>
+            <Field label="Mã hộ" name="householdCode" value={current?.householdCode} placeholder="BM-2901" required />
+            <Field label="Số căn hộ" name="apartmentNumber" value={current?.apartmentNumber} required />
+            <Field label="Tầng" name="floor" type="number" value={current?.floor} min={1} max={50} required />
+            <Field label="Diện tích (m²)" name="area" type="number" step="0.01" value={current?.area} required />
+            <Field label="Chủ hộ" name="ownerName" value={current?.ownerName} required />
+            <Field label="Điện thoại" name="phone" value={current?.phone} />
+            <Field label="Ngày vào ở" name="moveInDate" type="date" value={current?.moveInDate} />
+            <SelectField label="Trạng thái" name="status" value={current?.status || 'ACTIVE'}
+              options={[['ACTIVE', 'Đang hoạt động'], ['MOVED_OUT', 'Đã chuyển đi']]} />
+          </FormGrid>
+        </Modal>
+      )}
 
       {modal?.type === 'view' && selected && (
         <Modal title="Chi tiết hộ gia đình" confirmText="Đóng" onClose={close}>
