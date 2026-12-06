@@ -5,6 +5,7 @@ import { Icon, MoonMark } from '../components/Icons'
 import { statusMeta } from '../lib/format'
 
 const NAV = [
+  ['/resident/household', 'Hộ của tôi', 'home'],
   ['/resident/bills', 'Hóa đơn', 'receipt'],
   ['/resident/feedbacks', 'Phản ánh', 'info'],
   ['/resident/vehicles', 'Gửi xe', 'car'],

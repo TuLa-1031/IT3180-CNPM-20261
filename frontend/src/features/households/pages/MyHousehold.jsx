@@ -1,0 +1,68 @@
+import { useEffect, useState } from 'react'
+import { Empty, KV, PageHead, StatusBadge } from '../../../components/ui'
+import { householdsApi, residentsApi } from '../api'
+import { date } from '../../../lib/format'
+
+export default function MyHousehold() {
+  const [household, setHousehold] = useState(null)
+  const [resident, setResident] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    Promise.all([householdsApi.me(), residentsApi.me()])
+      .then(([householdRow, residentRow]) => {
+        if (active) {
+          setHousehold(householdRow)
+          setResident(residentRow)
+        }
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message || 'Không tải được thông tin hộ của bạn')
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => { active = false }
+  }, [])
+
+  return (
+    <>
+      <PageHead title="Hộ của tôi" sub="Thông tin hộ gia đình và nhân khẩu của bạn" />
+      {loading ? (
+        <section className="card"><div style={{ padding: 20 }}>Đang tải thông tin hộ gia đình…</div></section>
+      ) : error ? (
+        <section className="card"><div style={{ padding: 20, color: 'var(--red)' }}>{error}</div></section>
+      ) : !household ? (
+        <section className="card"><Empty title="Chưa có thông tin hộ gia đình" /></section>
+      ) : (
+        <section className="card" style={{ padding: 20 }}>
+          <KV pairs={[
+            ['Mã hộ', household.householdCode],
+            ['Căn hộ', household.apartmentNumber],
+            ['Tầng', household.floor],
+            ['Diện tích', `${household.area} m²`],
+            ['Chủ hộ', household.ownerName],
+            ['Ngày vào ở', date(household.moveInDate)],
+            ['Trạng thái', <StatusBadge value={household.status} />]
+          ]} />
+          {resident && (
+            <>
+              <h3 style={{ margin: '24px 0 12px' }}>Thông tin nhân khẩu của bạn</h3>
+              <KV pairs={[
+                ['Họ tên', resident.fullName],
+                ['Quan hệ', resident.relationshipToOwner],
+                ['Ngày sinh', date(resident.dateOfBirth)],
+                ['CCCD/CMND', resident.identityCard || '—'],
+                ['Nghề nghiệp', resident.occupation || '—'],
+                ['Quê quán', resident.hometown || '—'],
+                ['Trạng thái', <StatusBadge value={resident.residenceStatus} />]
+              ]} />
+            </>
+          )}
+        </section>
+      )}
+    </>
+  )
+}

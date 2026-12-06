@@ -23,6 +23,7 @@ import EquipmentList from './features/maintenance/pages/EquipmentList'
 import ScheduleList from './features/maintenance/pages/ScheduleList'
 import TaskList from './features/maintenance/pages/TaskList'
 import TemplatePage from './features/_template/pages/TemplatePage'
+import MyHousehold from './features/households/pages/MyHousehold'
 import { resourceKeys } from './lib/resources'
 
 const AppCtx = createContext(null)
@@ -241,6 +242,7 @@ function AppRoutes() {
 
         <Route path="/resident" element={<Protected role="resident"><ResidentLayout /></Protected>}>
           <Route index element={<Navigate to="/resident/bills" replace />} />
+          <Route path="household" element={<MyHousehold />} />
           <Route path="bills" element={<Placeholder title="Hóa đơn" sub="Hóa đơn và công nợ của hộ gia đình bạn" />} />
           <Route path="feedbacks" element={<Placeholder title="Phản ánh" sub="Gửi và theo dõi phản ánh của bạn" />} />
           <Route path="vehicles" element={<Placeholder title="Gửi xe" sub="Đăng ký gửi xe và xem thẻ gửi xe" />} />

@@ -18,6 +18,8 @@ export default function Changes() {
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
   const [modal, setModal] = useState(null)
+  const [page, setPage] = useState(1)
+  const pageSize = 20
   const resident = (id) => residents.find((r) => r.id === id)
   const household = (id) => households.find((h) => h.id === id)
 
@@ -98,6 +100,17 @@ export default function Changes() {
     `${item.fullName}, ${household(item.householdId)?.apartmentNumber || ''}`
   ])
 
+  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize))
+  const visiblePageRows = rows.slice((page - 1) * pageSize, page * pageSize)
+
+  useEffect(() => {
+    setPage(1)
+  }, [type, search])
+
+  useEffect(() => {
+    setPage((value) => Math.min(value, pageCount))
+  }, [pageCount])
+
   return (
     <>
       <PageHead title="Biến đổi nhân khẩu" sub="Theo dõi tạm trú, tạm vắng và biến động cư dân">
@@ -113,7 +126,7 @@ export default function Changes() {
             <tbody>
               {loading ? <tr><td colSpan={8} role="status">Đang tải dữ liệu biến động…</td></tr>
                 : error ? <tr><td colSpan={8} role="alert">{error} <button className="mini-btn" onClick={() => setRetry((value) => value + 1)}>Thử lại</button></td></tr>
-                  : rows.length ? rows.map((c) => {
+                  : visiblePageRows.length ? visiblePageRows.map((c) => {
                 const meta = CHANGE_TYPE[c.changeType] || [c.changeType, 'gray']
                 return (
                   <tr key={c.id}>
@@ -133,7 +146,14 @@ export default function Changes() {
             </tbody>
           </table>
         </div>
-        <TableFoot shown={rows.length} total={total} />
+        <TableFoot shown={visiblePageRows.length} total={total} />
+        {pageCount > 1 && (
+          <div className="table-foot">
+            <button className="mini-btn" type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Trang trước</button>
+            <span>Trang {page} / {pageCount}</span>
+            <button className="mini-btn" type="button" disabled={page >= pageCount} onClick={() => setPage((value) => value + 1)}>Trang sau</button>
+          </div>
+        )}
       </section>
       {modal?.type === 'edit' && (
         <Modal title={current ? 'Sửa biến động nhân khẩu' : 'Ghi nhận biến động nhân khẩu'} wide onClose={close} onConfirm={save}>

@@ -149,6 +149,98 @@
       ]
     },
     {
+      "name": "Login resident",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"cudan\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('resident login returns 200', () => pm.response.to.have.status(200))",
+              "const body = pm.response.json()",
+              "pm.collectionVariables.set('token', body.token)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get resident own household",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/households/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('resident gets own household', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json().id).to.eql(1)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get resident own profile",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/residents/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('resident gets own profile', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json().householdId).to.eql(1)",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login admin again",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('admin login returns 200', () => pm.response.to.have.status(200))",
+              "const body = pm.response.json()",
+              "pm.collectionVariables.set('token', body.token)"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "Create household",
       "request": {
         "method": "POST",
