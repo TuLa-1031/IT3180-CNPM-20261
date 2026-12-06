@@ -87,4 +87,13 @@ public class MaintenanceTaskController {
         String username = authentication == null ? null : authentication.getName();
         return ResponseEntity.ok(maintenanceTaskService.updateStatus(id, request, username));
     }
+
+    @PostMapping("/{id}/accept")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    public ResponseEntity<MaintenanceTaskResponse> accept(
+            @PathVariable Integer id,
+            Authentication authentication) {
+        String username = authentication == null ? null : authentication.getName();
+        return ResponseEntity.ok(maintenanceTaskService.accept(id, username));
+    }
 }

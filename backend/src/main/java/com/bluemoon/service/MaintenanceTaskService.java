@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -137,6 +138,32 @@ public class MaintenanceTaskService {
         if (result != null) {
             entity.setResult(result);
         }
+        return toResponse(maintenanceTaskRepository.save(entity));
+    }
+
+    /**
+     * Marks a completed maintenance task as accepted by the current manager/admin.
+     */
+    @Transactional
+    public MaintenanceTaskResponse accept(Integer id, String username) {
+        MaintenanceTaskEntity entity = findEntity(id);
+        if (!"DONE".equals(entity.getStatus())) {
+            throw new BusinessException(
+                    "TASK_INVALID_STATE",
+                    HttpStatus.CONFLICT,
+                    "Chỉ nghiệm thu được công việc đã hoàn thành"
+            );
+        }
+        if (entity.getAcceptedAt() != null) {
+            throw new BusinessException(
+                    "TASK_ALREADY_ACCEPTED",
+                    HttpStatus.CONFLICT,
+                    "Công việc này đã được nghiệm thu"
+            );
+        }
+        UserEntity acceptor = username == null ? null : userRepository.findByUsername(username).orElse(null);
+        entity.setAcceptedBy(acceptor != null ? acceptor.getId() : null);
+        entity.setAcceptedAt(LocalDateTime.now());
         return toResponse(maintenanceTaskRepository.save(entity));
     }
 
