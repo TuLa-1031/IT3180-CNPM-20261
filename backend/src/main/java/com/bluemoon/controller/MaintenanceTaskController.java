@@ -40,6 +40,14 @@ public class MaintenanceTaskController {
         return ResponseEntity.ok(maintenanceTaskService.findAll(technicianId, status, username));
     }
 
+    @GetMapping("/my")
+    public ResponseEntity<List<MaintenanceTaskResponse>> getMyTasks(
+            Authentication authentication,
+            @RequestParam(required = false) String status) {
+        String username = authentication == null ? null : authentication.getName();
+        return ResponseEntity.ok(maintenanceTaskService.findAll(null, status, username));
+    }
+
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<MaintenanceTaskResponse> create(
