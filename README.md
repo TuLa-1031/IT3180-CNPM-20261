@@ -31,7 +31,14 @@ Bắt đầu ở [`docs/README.md`](docs/README.md). Các file chính:
 
 ### 1. Khởi tạo cơ sở dữ liệu MySQL
 - Mở MySQL Workbench hoặc terminal MySQL (mặc định cổng `3306`).
-- Chạy file `database/init_database.sql` để tạo database `bluemoon_db`, các bảng và dữ liệu mẫu.
+- Máy sạch chỉ cần chạy **một file** `database/init_database.sql` (tạo database `bluemoon_db`,
+  17 bảng và dữ liệu mẫu):
+  ```bash
+  mysql --default-character-set=utf8mb4 -u root -p < database/init_database.sql
+  ```
+  Cờ `--default-character-set=utf8mb4` để dữ liệu tiếng Việt không bị lỗi font.
+- Không cần chạy `database/migrations/` nữa — nội dung đã được gộp vào file trên; xem
+  [`database/README.md`](database/README.md).
 
 ### 2. Cấu hình kết nối DB ở máy cá nhân
 - Tạo file `.env` ở thư mục gốc dự án dựa trên `.env.example` và điền mật khẩu MySQL của bạn:

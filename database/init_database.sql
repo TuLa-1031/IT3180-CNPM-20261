@@ -1,6 +1,19 @@
 -- ============================================================================
--- TẬP LỆNH KHỞI TẠO CƠ SỞ DỮ LIỆU QUẢN LÝ CHUNG CƯ BLUEMOON (MySQL)
--- Phiên bản: v2.0 — GĐ1 bổ sung tài khoản cư dân/kỹ thuật, mật khẩu BCrypt
+-- TẬP LỆNH KHỞI TẠO CƠ SỞ DỮ LIỆU QUẢN LÝ CHUNG CƯ BLUEMOON (MySQL 8)
+-- Phiên bản: v3.0 — 2026-12-08 (G4-L1) hợp nhất init + toàn bộ migration + seed
+--
+-- Dùng cho máy sạch: chỉ cần chạy đúng file này.
+--   mysql --default-character-set=utf8mb4 -u root -p < database/init_database.sql
+--
+-- 17 bảng: users, households, residents, residence_changes, fees, payments,
+--   payment_transactions, vehicles, vehicle_registrations, parking_cards,
+--   utility_bills, feedbacks, equipment, technicians, maintenance_schedules,
+--   maintenance_tasks, notifications.
+--
+-- Chạy lại nhiều lần vẫn không lỗi: CREATE TABLE IF NOT EXISTS, INSERT IGNORE,
+-- khóa ngoại thêm sau khi kiểm tra information_schema.
+-- File trong database/migrations/ giữ làm lịch sử; máy đang phát triển đã chạy
+-- migration thì không cần chạy lại (xem database/README.md).
 -- ============================================================================
 
 CREATE DATABASE IF NOT EXISTS bluemoon_db
@@ -24,7 +37,7 @@ CREATE TABLE IF NOT EXISTS users (
     resident_id INT NULL UNIQUE COMMENT 'Tài khoản cư dân gắn với nhân khẩu (nullable)',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
 -- 2. Bảng hộ gia đình / hộ khẩu (households)
@@ -41,7 +54,7 @@ CREATE TABLE IF NOT EXISTS households (
     status ENUM('ACTIVE', 'MOVED_OUT') NOT NULL DEFAULT 'ACTIVE',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
 -- 3. Bảng nhân khẩu (residents)
@@ -61,11 +74,22 @@ CREATE TABLE IF NOT EXISTS residents (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_residents_household FOREIGN KEY (household_id) REFERENCES households(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Tài khoản cư dân liên kết nhân khẩu; thêm sau khi bảng residents đã tồn tại.
-ALTER TABLE users
-    ADD CONSTRAINT fk_users_resident FOREIGN KEY (resident_id) REFERENCES residents(id) ON DELETE SET NULL;
+-- Có kiểm tra information_schema để chạy lại file này không bị lỗi trùng khóa.
+SET @has_fk_users_resident := (
+    SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
+    WHERE CONSTRAINT_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'users'
+      AND CONSTRAINT_NAME = 'fk_users_resident'
+);
+SET @ddl_add_fk_users_resident := IF(@has_fk_users_resident = 0,
+    'ALTER TABLE users ADD CONSTRAINT fk_users_resident FOREIGN KEY (resident_id) REFERENCES residents(id) ON DELETE SET NULL',
+    'DO 0');
+PREPARE stmt_fk_users_resident FROM @ddl_add_fk_users_resident;
+EXECUTE stmt_fk_users_resident;
+DEALLOCATE PREPARE stmt_fk_users_resident;
 
 -- ----------------------------------------------------------------------------
 -- 4. Bảng biến đổi nhân khẩu: tạm trú, tạm vắng, chuyển đến/đi (residence_changes)
@@ -85,7 +109,7 @@ CREATE TABLE IF NOT EXISTS residence_changes (
     CONSTRAINT fk_changes_resident FOREIGN KEY (resident_id) REFERENCES residents(id) ON DELETE CASCADE,
     CONSTRAINT fk_changes_household FOREIGN KEY (household_id) REFERENCES households(id) ON DELETE CASCADE,
     CONSTRAINT fk_changes_user FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
 -- 5. Bảng danh mục khoản thu / đợt đóng góp (fees)
@@ -108,7 +132,7 @@ CREATE TABLE IF NOT EXISTS fees (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_fees_user FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
 -- 6. Bảng thu phí / nộp tiền của các hộ gia đình (payments)
@@ -130,10 +154,42 @@ CREATE TABLE IF NOT EXISTS payments (
     CONSTRAINT fk_payments_household FOREIGN KEY (household_id) REFERENCES households(id) ON DELETE CASCADE,
     CONSTRAINT fk_payments_fee FOREIGN KEY (fee_id) REFERENCES fees(id) ON DELETE CASCADE,
     CONSTRAINT fk_payments_collector FOREIGN KEY (collected_by) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
--- 7. Bảng phương tiện gửi xe - Phiên bản v2.0 (vehicles)
+-- 7. Bảng lịch sử giao dịch thanh toán (payment_transactions)
+--    Mỗi lần nộp tiền là một dòng chờ duyệt; duyệt xong mới cộng vào payments.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS payment_transactions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    payment_id INT NOT NULL,
+    amount DECIMAL(12,2) NOT NULL,
+    method ENUM('CASH', 'BANK_TRANSFER') NOT NULL DEFAULT 'CASH',
+    paid_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    status ENUM('PENDING', 'APPROVED', 'REJECTED') NOT NULL DEFAULT 'PENDING',
+    recorded_by INT NULL,
+    approved_by INT NULL,
+    approved_at DATETIME NULL,
+    note TEXT,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_payment_transactions_payment_status (payment_id, status),
+    CONSTRAINT fk_payment_transactions_payment
+        FOREIGN KEY (payment_id) REFERENCES payments(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_payment_transactions_recorded_by
+        FOREIGN KEY (recorded_by) REFERENCES users(id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_payment_transactions_approved_by
+        FOREIGN KEY (approved_by) REFERENCES users(id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 8. Bảng phương tiện gửi xe (vehicles)
 --    Xe máy: 70.000đ/xe/tháng | Ô tô: 1.200.000đ/xe/tháng
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS vehicles (
@@ -149,10 +205,62 @@ CREATE TABLE IF NOT EXISTS vehicles (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_vehicles_household FOREIGN KEY (household_id) REFERENCES households(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
--- 8. Bảng hóa đơn thu hộ điện, nước, internet - Phiên bản v2.0 (utility_bills)
+-- 9. Bảng yêu cầu đăng ký gửi xe (vehicle_registrations)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS vehicle_registrations (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    household_id INT NOT NULL,
+    vehicle_id INT NULL,
+    license_plate VARCHAR(20) NOT NULL,
+    vehicle_type ENUM('MOTORBIKE', 'CAR') NOT NULL,
+    brand VARCHAR(50) NULL,
+    owner_name VARCHAR(100) NOT NULL,
+    status ENUM('PENDING', 'APPROVED', 'REJECTED') NOT NULL DEFAULT 'PENDING',
+    reject_reason VARCHAR(500) NULL,
+    requested_by INT NULL,
+    processed_by INT NULL,
+    processed_at DATETIME NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_vehicle_registrations_status_created (status, created_at),
+    INDEX idx_vehicle_registrations_household (household_id),
+    CONSTRAINT fk_vehicle_registrations_household FOREIGN KEY (household_id)
+        REFERENCES households(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_vehicle_registrations_vehicle FOREIGN KEY (vehicle_id)
+        REFERENCES vehicles(id) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT fk_vehicle_registrations_requested FOREIGN KEY (requested_by)
+        REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT fk_vehicle_registrations_processed FOREIGN KEY (processed_by)
+        REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 10. Bảng thẻ gửi xe (parking_cards)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS parking_cards (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    vehicle_id INT NOT NULL,
+    card_code VARCHAR(30) NOT NULL,
+    status ENUM('ACTIVE', 'LOCKED', 'REPLACED') NOT NULL DEFAULT 'ACTIVE',
+    issued_date DATE NOT NULL,
+    locked_reason VARCHAR(500) NULL,
+    replaced_by_id INT NULL,
+    note TEXT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uk_parking_cards_code UNIQUE (card_code),
+    INDEX idx_parking_cards_vehicle (vehicle_id),
+    CONSTRAINT fk_parking_cards_vehicle FOREIGN KEY (vehicle_id)
+        REFERENCES vehicles(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_parking_cards_replaced FOREIGN KEY (replaced_by_id)
+        REFERENCES parking_cards(id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 11. Bảng hóa đơn thu hộ điện, nước, internet (utility_bills)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS utility_bills (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -174,10 +282,154 @@ CREATE TABLE IF NOT EXISTS utility_bills (
     UNIQUE KEY uk_utility_period (household_id, service_type, billing_month, billing_year),
     CONSTRAINT fk_utility_household FOREIGN KEY (household_id) REFERENCES households(id) ON DELETE CASCADE,
     CONSTRAINT fk_utility_fee FOREIGN KEY (fee_id) REFERENCES fees(id) ON DELETE SET NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 12. Bảng phản ánh, yêu cầu dịch vụ (feedbacks)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS feedbacks (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    household_id INT NOT NULL,
+    resident_id INT NULL,
+    category ENUM('ELECTRICITY', 'WATER', 'INTERNET', 'ELEVATOR',
+                  'CLEANING', 'SECURITY', 'PARKING', 'OTHER')
+        NOT NULL DEFAULT 'OTHER',
+    priority ENUM('LOW', 'MEDIUM', 'HIGH', 'URGENT') NOT NULL DEFAULT 'MEDIUM',
+    content TEXT NOT NULL,
+    status ENUM('NEW', 'IN_PROGRESS', 'RESOLVED', 'REJECTED') NOT NULL DEFAULT 'NEW',
+    response TEXT NULL,
+    responded_by INT NULL,
+    responded_at DATETIME NULL,
+    merged_into_id INT NULL,
+    attachment_url VARCHAR(500) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_feedbacks_status_created (status, created_at),
+    INDEX idx_feedbacks_household (household_id),
+    CONSTRAINT fk_feedbacks_household FOREIGN KEY (household_id)
+        REFERENCES households(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_feedbacks_resident FOREIGN KEY (resident_id)
+        REFERENCES residents(id) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT fk_feedbacks_responder FOREIGN KEY (responded_by)
+        REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT fk_feedbacks_merged FOREIGN KEY (merged_into_id)
+        REFERENCES feedbacks(id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 13. Bảng thiết bị cần bảo trì (equipment)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS equipment (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    location VARCHAR(255),
+    status ENUM('ACTIVE', 'BROKEN', 'MAINTENANCE') NOT NULL,
+    installed_at DATE,
+    note TEXT,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 14. Bảng hồ sơ nhân viên kỹ thuật (technicians)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS technicians (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    specialty VARCHAR(150),
+    phone VARCHAR(20),
+    status ENUM('ACTIVE', 'INACTIVE') NOT NULL DEFAULT 'ACTIVE',
+    user_id INT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uk_technicians_user_id UNIQUE (user_id),
+    CONSTRAINT fk_technicians_user
+        FOREIGN KEY (user_id) REFERENCES users(id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 15. Bảng lịch bảo trì định kỳ (maintenance_schedules)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS maintenance_schedules (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    equipment_id INT NOT NULL,
+    planned_date DATE NOT NULL,
+    frequency ENUM('MONTHLY', 'QUARTERLY', 'HALF_YEARLY', 'YEARLY')
+        NOT NULL DEFAULT 'MONTHLY',
+    note TEXT,
+    status ENUM('PLANNED', 'DONE', 'CANCELLED') NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_maintenance_schedules_equipment_id (equipment_id),
+    CONSTRAINT fk_maintenance_schedules_equipment
+        FOREIGN KEY (equipment_id) REFERENCES equipment(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 16. Bảng công việc bảo trì, sự cố (maintenance_tasks)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS maintenance_tasks (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    equipment_id INT NOT NULL,
+    schedule_id INT NULL,
+    technician_id INT NULL,
+    title VARCHAR(200) NOT NULL,
+    description TEXT,
+    priority ENUM('LOW', 'MEDIUM', 'HIGH', 'URGENT') NOT NULL DEFAULT 'MEDIUM',
+    start_date DATE,
+    end_date DATE,
+    status ENUM('PENDING', 'IN_PROGRESS', 'DONE', 'CANCELLED') NOT NULL,
+    result TEXT,
+    accepted_by INT NULL,
+    accepted_at DATETIME,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_maintenance_tasks_equipment_id (equipment_id),
+    INDEX idx_maintenance_tasks_technician_status (technician_id, status),
+    CONSTRAINT fk_maintenance_tasks_equipment
+        FOREIGN KEY (equipment_id) REFERENCES equipment(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_maintenance_tasks_schedule
+        FOREIGN KEY (schedule_id) REFERENCES maintenance_schedules(id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_maintenance_tasks_technician
+        FOREIGN KEY (technician_id) REFERENCES technicians(id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_maintenance_tasks_accepted_by
+        FOREIGN KEY (accepted_by) REFERENCES users(id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 17. Bảng thông báo trong ứng dụng (notifications)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    type VARCHAR(30) NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    content TEXT NULL,
+    link VARCHAR(255) NULL,
+    is_read BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_notifications_user_read (user_id, is_read),
+    INDEX idx_notifications_user_created (user_id, created_at),
+    CONSTRAINT fk_notifications_user FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
--- DỮ LIỆU MẪU BAN ĐẦU ĐỂ KIỂM THỬ
+-- DỮ LIỆU MẪU BAN ĐẦU ĐỂ KIỂM THỬ VÀ DEMO
+-- Thứ tự chèn theo khóa ngoại: hộ → nhân khẩu → tài khoản → phần còn lại.
+-- Dùng INSERT IGNORE + id cố định nên chạy lại không tạo bản ghi trùng.
 -- ============================================================================
 
 INSERT IGNORE INTO households (id, household_code, apartment_number, floor, area, owner_name, phone, move_in_date, status) VALUES
@@ -229,3 +481,30 @@ INSERT IGNORE INTO utility_bills (id, household_id, fee_id, service_type, billin
 (2, 1, NULL, 'WATER', 10, 2026, 310, 325, 15, 135000.00, 'Nước sạch Hà Đông', 'UNPAID', NULL, 'Thu hộ tiền nước tháng 10/2026'),
 (3, 2, NULL, 'INTERNET', 10, 2026, 0, 0, 1, 220000.00, 'VNPT', 'UNPAID', NULL, 'Gói cước cố định hàng tháng');
 
+-- ----- UC04: thiết bị, kỹ thuật viên, lịch bảo trì, công việc (seed/uc04.sql) -----
+INSERT IGNORE INTO equipment (id, name, location, status, installed_at, note) VALUES
+(1, 'Thang máy A1', 'Tòa A - Sảnh chính', 'ACTIVE', '2024-03-15', 'Thang máy khách 1000kg'),
+(2, 'Máy bơm nước tăng áp B2', 'Tầng hầm B2 - Phòng kỹ thuật', 'MAINTENANCE', '2023-11-10', 'Kiểm tra định kỳ van áp suất'),
+(3, 'Máy phát điện dự phòng 500kVA', 'Tầng hầm B1 - Khu kỹ thuật', 'ACTIVE', '2024-01-20', 'Chạy thử tải hàng tháng'),
+(4, 'Hệ thống camera sảnh B', 'Tòa B - Tầng 1', 'BROKEN', '2023-08-05', 'Mất tín hiệu đầu ghi kênh 4');
+
+INSERT IGNORE INTO technicians (id, full_name, specialty, phone, status, user_id) VALUES
+(1, 'Phạm Văn Kỹ Thuật', 'Điện - Thang máy', '0912345678', 'ACTIVE',
+    (SELECT id FROM users WHERE username = 'kythuat' LIMIT 1)),
+(2, 'Nguyễn Minh Tuấn', 'Cấp thoát nước - HVAC', '0987654321', 'ACTIVE', NULL);
+
+INSERT IGNORE INTO maintenance_schedules (id, equipment_id, planned_date, frequency, note, status) VALUES
+(1, 1, '2026-12-05', 'MONTHLY', 'Bảo trì định kỳ cáp tải và phanh thang máy A1', 'PLANNED'),
+(2, 2, '2026-11-28', 'QUARTERLY', 'Thay phớt và kiểm tra động cơ máy bơm B2', 'PLANNED'),
+(3, 3, '2026-11-15', 'MONTHLY', 'Kiểm tra dầu máy và ắc quy khởi động', 'DONE');
+
+INSERT IGNORE INTO maintenance_tasks (
+    id, equipment_id, schedule_id, technician_id, title, description,
+    priority, start_date, end_date, status, result
+) VALUES
+(1, 2, 2, 1, 'Bảo trì máy bơm tăng áp B2', 'Kiểm tra rò rỉ phớt bơm và đo dòng tải động cơ',
+    'HIGH', '2026-11-28', NULL, 'IN_PROGRESS', NULL),
+(2, 4, NULL, 1, 'Sửa đầu ghi camera sảnh B', 'Kiểm tra nguồn cấp và dây tín hiệu kênh 4',
+    'URGENT', '2026-11-29', NULL, 'PENDING', NULL),
+(3, 3, 3, 2, 'Kiểm tra máy phát điện tháng 11', 'Chạy không tải 15 phút, kiểm tra mức nhiên liệu',
+    'MEDIUM', '2026-11-15', '2026-11-15', 'DONE', 'Hoạt động ổn định');
