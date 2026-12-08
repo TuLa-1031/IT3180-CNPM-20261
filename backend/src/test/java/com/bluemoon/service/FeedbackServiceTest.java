@@ -1,6 +1,10 @@
 package com.bluemoon.service;
 
 import com.bluemoon.dto.FeedbackRequest;
+import com.bluemoon.dto.FeedbackRespondRequest;
+import com.bluemoon.dto.FeedbackStatusRequest;
+import com.bluemoon.entity.UserEntity;
+import com.bluemoon.repository.UserRepository;
 import com.bluemoon.dto.FeedbackResponse;
 import com.bluemoon.entity.FeedbackEntity;
 import com.bluemoon.entity.HouseholdEntity;
@@ -21,6 +25,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -33,13 +38,14 @@ class FeedbackServiceTest {
     @Mock private FeedbackRepository feedbackRepository;
     @Mock private HouseholdRepository householdRepository;
     @Mock private ResidentRepository residentRepository;
+    @Mock private UserRepository userRepository;
 
     private FeedbackService service;
     private HouseholdEntity household;
 
     @BeforeEach
     void setUp() {
-        service = new FeedbackService(feedbackRepository, householdRepository, residentRepository);
+        service = new FeedbackService(feedbackRepository, householdRepository, residentRepository, userRepository);
         household = new HouseholdEntity();
         household.setId(1);
         household.setHouseholdCode("BM-0601");
@@ -79,12 +85,12 @@ class FeedbackServiceTest {
     }
 
     @Test
-    void create_inactiveHousehold_throws400() {
+    void create_inactiveHousehold_throws409() {
         household.setStatus("MOVED_OUT");
         when(householdRepository.findById(1)).thenReturn(Optional.of(household));
 
         BusinessException ex = assertThrows(BusinessException.class, () -> service.create(request(null)));
-        assertEquals("VALIDATION_ERROR", ex.getCode());
+        assertEquals("HOUSEHOLD_INACTIVE", ex.getCode());
     }
 
     @Test
@@ -105,5 +111,80 @@ class FeedbackServiceTest {
         when(feedbackRepository.findById(404)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> service.get(404));
+    }
+
+    private FeedbackEntity feedback(FeedbackEntity.Status status) {
+        FeedbackEntity f = new FeedbackEntity();
+        f.setId(7);
+        f.setHouseholdId(1);
+        f.setContent("Thang máy kẹt");
+        f.setStatus(status);
+        when(feedbackRepository.findById(7)).thenReturn(Optional.of(f));
+        return f;
+    }
+
+    private void echoSave() {
+        when(feedbackRepository.save(any(FeedbackEntity.class))).thenAnswer(inv -> inv.getArgument(0));
+    }
+
+    @Test
+    void changeStatus_fullFlow_newToInProgressToResolved() {
+        FeedbackEntity f = feedback(FeedbackEntity.Status.NEW);
+        echoSave();
+
+        assertEquals("IN_PROGRESS",
+                service.changeStatus(7, new FeedbackStatusRequest(FeedbackEntity.Status.IN_PROGRESS)).status());
+        assertEquals("RESOLVED",
+                service.changeStatus(7, new FeedbackStatusRequest(FeedbackEntity.Status.RESOLVED)).status());
+        assertEquals(FeedbackEntity.Status.RESOLVED, f.getStatus());
+    }
+
+    @Test
+    void changeStatus_skipInProgress_throws409() {
+        feedback(FeedbackEntity.Status.NEW);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> service.changeStatus(7, new FeedbackStatusRequest(FeedbackEntity.Status.RESOLVED)));
+        assertEquals("FEEDBACK_INVALID_STATE", ex.getCode());
+    }
+
+    @Test
+    void changeStatus_fromResolved_throws409() {
+        feedback(FeedbackEntity.Status.RESOLVED);
+
+        assertThrows(BusinessException.class,
+                () -> service.changeStatus(7, new FeedbackStatusRequest(FeedbackEntity.Status.IN_PROGRESS)));
+    }
+
+    @Test
+    void changeStatus_mergedFeedback_throws409() {
+        FeedbackEntity f = feedback(FeedbackEntity.Status.NEW);
+        f.setMergedIntoId(3);
+
+        assertThrows(BusinessException.class,
+                () -> service.changeStatus(7, new FeedbackStatusRequest(FeedbackEntity.Status.IN_PROGRESS)));
+    }
+
+    @Test
+    void respond_storesResponderAndTime() {
+        FeedbackEntity f = feedback(FeedbackEntity.Status.IN_PROGRESS);
+        echoSave();
+        UserEntity manager = new UserEntity();
+        manager.setId(2);
+        when(userRepository.findByUsername("manager")).thenReturn(Optional.of(manager));
+
+        service.respond(7, new FeedbackRespondRequest("  Đã cử kỹ thuật  "), "manager");
+
+        assertEquals("Đã cử kỹ thuật", f.getResponse());
+        assertEquals(2, f.getRespondedBy());
+        assertNotNull(f.getRespondedAt());
+    }
+
+    @Test
+    void respond_unknownFeedback_throws404() {
+        when(feedbackRepository.findById(404)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> service.respond(404, new FeedbackRespondRequest("x"), "manager"));
     }
 }

@@ -26,7 +26,7 @@ export default function FeedbackDetail({ id, onBack }) {
     .then(() => { notify(okMessage); setReplying(false); load() })
     .catch((err) => notify(err.fieldErrors?.[0]?.message || err.message, 'err'))
 
-  const accept = () => run(feedbacksApi.action('status', id, { status: 'IN_PROGRESS' }), 'Đã nhận xử lý')
+  const setStatus = (status, okMessage) => run(feedbacksApi.action('status', id, { status }), okMessage)
 
   const respond = (form) => {
     if (!String(form.response || '').trim()) { notify('Nhập nội dung phản hồi', 'err'); return false }
@@ -41,14 +41,23 @@ export default function FeedbackDetail({ id, onBack }) {
     return <><PageHead title="Chi tiết phản ánh" sub="">{back}</PageHead><Empty title="Không tải được phản ánh" hint={error} /></>
   }
 
+  const merged = item.mergedIntoId != null
   const [priorityText, priorityTone] = PRIORITY[item.priority] || [item.priority, 'gray']
 
   return (
     <>
       <PageHead title={`Phản ánh PA-${String(item.id).padStart(4, '0')}`} sub={CATEGORY[item.category] || item.category}>
         {back}
-        {item.status === 'NEW' && <button className="btn btn-primary" onClick={accept}>Nhận xử lý</button>}
-        {(item.status === 'NEW' || item.status === 'IN_PROGRESS') && (
+        {!merged && item.status === 'NEW' && (
+          <button className="btn btn-primary" onClick={() => setStatus('IN_PROGRESS', 'Đã nhận xử lý')}>Nhận xử lý</button>
+        )}
+        {!merged && item.status === 'IN_PROGRESS' && (
+          <>
+            <button className="btn btn-primary" onClick={() => setStatus('RESOLVED', 'Đã đánh dấu hoàn tất')}>Hoàn tất</button>
+            <button className="btn btn-ghost" onClick={() => setStatus('REJECTED', 'Đã từ chối phản ánh')}>Từ chối</button>
+          </>
+        )}
+        {!merged && (item.status === 'NEW' || item.status === 'IN_PROGRESS') && (
           <button className="btn btn-primary" onClick={() => setReplying(true)}>Phản hồi</button>
         )}
       </PageHead>
@@ -63,7 +72,8 @@ export default function FeedbackDetail({ id, onBack }) {
           ['Nội dung', item.content],
           ['Người trả lời', item.respondedBy ? `Tài khoản #${item.respondedBy}` : '—'],
           ['Thời gian trả lời', datetime(item.respondedAt)],
-          ['Nội dung trả lời', item.response || '—']
+          ['Nội dung trả lời', item.response || '—'],
+          ['Gộp vào', merged ? `PA-${String(item.mergedIntoId).padStart(4, '0')}` : '—']
         ]} />
       </section>
 

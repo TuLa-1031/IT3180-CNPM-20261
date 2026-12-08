@@ -1,7 +1,9 @@
 package com.bluemoon.controller;
 
 import com.bluemoon.dto.FeedbackRequest;
+import com.bluemoon.dto.FeedbackRespondRequest;
 import com.bluemoon.dto.FeedbackResponse;
+import com.bluemoon.dto.FeedbackStatusRequest;
 import com.bluemoon.dto.PageResponse;
 import com.bluemoon.entity.FeedbackEntity;
 import com.bluemoon.enums.FeedbackCategory;
@@ -13,6 +15,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -51,5 +55,20 @@ public class FeedbackController {
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public ResponseEntity<FeedbackResponse> create(@Valid @RequestBody FeedbackRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(feedbackService.create(request));
+    }
+
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public FeedbackResponse changeStatus(@PathVariable Integer id,
+                                         @Valid @RequestBody FeedbackStatusRequest request) {
+        return feedbackService.changeStatus(id, request);
+    }
+
+    @PostMapping("/{id}/respond")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public FeedbackResponse respond(@PathVariable Integer id,
+                                    @Valid @RequestBody FeedbackRespondRequest request,
+                                    Authentication authentication) {
+        return feedbackService.respond(id, request, authentication.getName());
     }
 }

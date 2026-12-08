@@ -1,6 +1,8 @@
 package com.bluemoon.service;
 
 import com.bluemoon.dto.FeedbackRequest;
+import com.bluemoon.dto.FeedbackRespondRequest;
+import com.bluemoon.dto.FeedbackStatusRequest;
 import com.bluemoon.dto.FeedbackResponse;
 import com.bluemoon.dto.PageResponse;
 import com.bluemoon.entity.FeedbackEntity;
@@ -13,6 +15,8 @@ import com.bluemoon.exception.ResourceNotFoundException;
 import com.bluemoon.repository.FeedbackRepository;
 import com.bluemoon.repository.HouseholdRepository;
 import com.bluemoon.repository.ResidentRepository;
+import com.bluemoon.repository.UserRepository;
+import com.bluemoon.entity.UserEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -33,14 +37,15 @@ public class FeedbackService {
     private final FeedbackRepository feedbackRepository;
     private final HouseholdRepository householdRepository;
     private final ResidentRepository residentRepository;
+    private final UserRepository userRepository;
 
     @Transactional
     public FeedbackResponse create(FeedbackRequest request) {
         HouseholdEntity household = householdRepository.findById(request.householdId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hộ gia đình"));
         if (!"ACTIVE".equals(household.getStatus())) {
-            throw new BusinessException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
-                    "Hộ gia đình không còn hoạt động");
+            throw new BusinessException("HOUSEHOLD_INACTIVE", HttpStatus.CONFLICT,
+                    "Hộ gia đình đã chuyển đi, không thể gửi phản ánh");
         }
 
         ResidentEntity resident = null;
@@ -84,6 +89,46 @@ public class FeedbackService {
     @Transactional(readOnly = true)
     public FeedbackResponse get(Integer id) {
         return toResponse(findOrThrow(id));
+    }
+
+    /** Luồng hợp lệ: NEW → IN_PROGRESS → RESOLVED/REJECTED (spec §3 UC03). */
+    @Transactional
+    public FeedbackResponse changeStatus(Integer id, FeedbackStatusRequest request) {
+        FeedbackEntity feedback = findOrThrow(id);
+        ensureNotMerged(feedback);
+        FeedbackEntity.Status target = request.status();
+        if (!canTransition(feedback.getStatus(), target)) {
+            throw new BusinessException("FEEDBACK_INVALID_STATE", HttpStatus.CONFLICT,
+                    "Không thể chuyển phản ánh từ " + feedback.getStatus() + " sang " + target);
+        }
+        feedback.setStatus(target);
+        return toResponse(feedbackRepository.save(feedback));
+    }
+
+    /** Lưu nội dung trả lời cùng người trả lời và thời điểm trả lời. */
+    @Transactional
+    public FeedbackResponse respond(Integer id, FeedbackRespondRequest request, String username) {
+        FeedbackEntity feedback = findOrThrow(id);
+        ensureNotMerged(feedback);
+        UserEntity user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản " + username));
+        feedback.setResponse(request.response().trim());
+        feedback.setRespondedBy(user.getId());
+        feedback.setRespondedAt(LocalDateTime.now());
+        return toResponse(feedbackRepository.save(feedback));
+    }
+
+    static boolean canTransition(FeedbackEntity.Status from, FeedbackEntity.Status to) {
+        return (from == FeedbackEntity.Status.NEW && to == FeedbackEntity.Status.IN_PROGRESS)
+                || (from == FeedbackEntity.Status.IN_PROGRESS
+                && (to == FeedbackEntity.Status.RESOLVED || to == FeedbackEntity.Status.REJECTED));
+    }
+
+    private void ensureNotMerged(FeedbackEntity feedback) {
+        if (feedback.getMergedIntoId() != null) {
+            throw new BusinessException("FEEDBACK_INVALID_STATE", HttpStatus.CONFLICT,
+                    "Phản ánh đã được gộp vào phản ánh khác");
+        }
     }
 
     private FeedbackEntity findOrThrow(Integer id) {
