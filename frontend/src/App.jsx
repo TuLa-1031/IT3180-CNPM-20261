@@ -21,6 +21,7 @@ import Statistics from './pages/Statistics'
 import Account from './pages/Account'
 import ResidentHome from './app/ResidentHome'
 import NotificationsPage from './features/notifications/pages/NotificationsPage'
+import FeedbackList from './features/feedbacks/pages/FeedbackList'
 import EquipmentList from './features/maintenance/pages/EquipmentList'
 import ScheduleList from './features/maintenance/pages/ScheduleList'
 import TaskList from './features/maintenance/pages/TaskList'
@@ -229,7 +230,7 @@ function AppRoutes() {
           <Route path="/fees" element={<Fees />} />
           <Route path="/payments" element={<Payments />} />
           <Route path="/bills" element={<Bills />} />
-          <Route path="/feedbacks" element={<Placeholder title="Phản ánh" sub="Tiếp nhận, phân loại và phản hồi yêu cầu của cư dân" />} />
+          <Route path="/feedbacks" element={<FeedbackList />} />
           <Route path="/equipment" element={<EquipmentList />} />
           <Route path="/maintenance" element={<Navigate to="/maintenance-tasks" replace />} />
           <Route path="/maintenance-schedules" element={<ScheduleList />} />
