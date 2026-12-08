@@ -55,6 +55,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/users", "/api/users/**").hasRole("ADMIN")
 
                         // UC01 — hộ/nhân khẩu/biến động: kế toán chỉ đọc, kỹ thuật không có quyền.
+                        .requestMatchers(HttpMethod.GET, "/api/residents/me", "/api/households/me")
+                        .hasRole("RESIDENT")
                         .requestMatchers(HttpMethod.GET,
                                 "/api/households", "/api/households/**",
                                 "/api/residents", "/api/residents/**",
