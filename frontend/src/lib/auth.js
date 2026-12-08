@@ -77,12 +77,12 @@ const STAFF_AREA_ACCESS = {
     '/households', '/residents', '/changes',
     '/fees', '/payments', '/bills',
     '/vehicles', '/vehicles/registrations', '/vehicles/cards',
-    '/account', '/template'
+    '/notifications', '/account', '/template'
   ],
   TECHNICIAN: [
     '/feedbacks',
     '/equipment', '/maintenance', '/maintenance-schedules', '/maintenance-tasks',
-    '/account', '/template'
+    '/notifications', '/account', '/template'
   ]
 }
 

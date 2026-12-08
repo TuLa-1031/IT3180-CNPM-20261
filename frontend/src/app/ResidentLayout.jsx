@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useApp } from '../App'
 import { Icon, MoonMark } from '../components/Icons'
 import { statusMeta } from '../lib/format'
+import NotificationBell from '../features/notifications/NotificationBell'
 
 const NAV = [
   ['/resident/bills', 'Hóa đơn', 'receipt'],
@@ -27,10 +28,10 @@ export default function ResidentLayout() {
     <div className="app">
       <a className="skip-link" href="#app-content">Bỏ qua đến nội dung chính</a>
       <aside className={`sidebar ${open ? 'open' : ''}`}>
-        <div className="brand">
+        <NavLink to="/resident" className="brand" onClick={() => setOpen(false)}>
           <div className="brand-mark"><MoonMark /></div>
           <div><div className="brand-name">BlueMoon</div><span className="brand-caption">CỔNG CƯ DÂN</span></div>
-        </div>
+        </NavLink>
         <nav className="nav" aria-label="Menu cư dân">
           <div className="nav-group">
             <div className="nav-label">Cư dân</div>
@@ -61,8 +62,9 @@ export default function ResidentLayout() {
           <button className="icon-btn menu-toggle" onClick={() => setOpen(!open)} aria-label="Mở menu" aria-expanded={open}>
             <Icon name="menu" size={20} />
           </button>
-          <div className="crumb">BlueMoon <span style={{ margin: '0 6px' }}>/</span> <strong>{current ? current[1] : 'Hóa đơn'}</strong></div>
+          <div className="crumb">BlueMoon <span style={{ margin: '0 6px' }}>/</span> <strong>{current ? current[1] : 'Trang chủ'}</strong></div>
           <div className="topbar-spacer" />
+          <NotificationBell />
           <div className="avatar" style={{ width: 32, height: 32, flex: '0 0 32px' }}>{initials}</div>
         </header>
         <main className="content" id="app-content"><Outlet /></main>

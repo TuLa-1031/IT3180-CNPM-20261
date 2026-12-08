@@ -19,6 +19,8 @@ import Vehicles from './pages/Vehicles'
 import Bills from './pages/Bills'
 import Statistics from './pages/Statistics'
 import Account from './pages/Account'
+import ResidentHome from './app/ResidentHome'
+import NotificationsPage from './features/notifications/pages/NotificationsPage'
 import EquipmentList from './features/maintenance/pages/EquipmentList'
 import ScheduleList from './features/maintenance/pages/ScheduleList'
 import TaskList from './features/maintenance/pages/TaskList'
@@ -236,15 +238,16 @@ function AppRoutes() {
           <Route path="/vehicles/registrations" element={<Placeholder title="Đăng ký gửi xe" sub="Duyệt yêu cầu đăng ký gửi xe của cư dân" />} />
           <Route path="/vehicles/cards" element={<Placeholder title="Thẻ gửi xe" sub="Cấp, khóa và cấp lại thẻ gửi xe" />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/template" element={<TemplatePage />} />
         </Route>
 
         <Route path="/resident" element={<Protected role="resident"><ResidentLayout /></Protected>}>
-          <Route index element={<Navigate to="/resident/bills" replace />} />
+          <Route index element={<ResidentHome />} />
           <Route path="bills" element={<Placeholder title="Hóa đơn" sub="Hóa đơn và công nợ của hộ gia đình bạn" />} />
           <Route path="feedbacks" element={<Placeholder title="Phản ánh" sub="Gửi và theo dõi phản ánh của bạn" />} />
           <Route path="vehicles" element={<Placeholder title="Gửi xe" sub="Đăng ký gửi xe và xem thẻ gửi xe" />} />
-          <Route path="notifications" element={<Placeholder title="Thông báo" sub="Thông báo từ Ban quản trị" />} />
+          <Route path="notifications" element={<NotificationsPage />} />
         </Route>
 
         <Route path="*" element={<HomeRedirect />} />
