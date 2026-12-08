@@ -104,7 +104,8 @@ class VehicleServiceTest {
     @Test
     void update_plateOfAnotherVehicle_throws409() {
         existing(5, 1, "30B-00000");
-        when(vehicleRepository.findByLicensePlate("29A-12345")).thenReturn(Optional.of(existing(6, 1, "29A-12345")));
+        VehicleEntity other = existing(6, 1, "29A-12345");
+        when(vehicleRepository.findByLicensePlate("29A-12345")).thenReturn(Optional.of(other));
 
         assertThrows(BusinessException.class,
                 () -> service.update(5, request(VehicleRegistrationEntity.VehicleType.MOTORBIKE, null)));
