@@ -25,7 +25,7 @@ const NAV = [
   },
   {
     label: 'Bảo trì',
-    items: [['/equipment', 'Thiết bị', 'settings'], ['/maintenance-schedules', 'Lịch bảo trì', 'calendar'], ['/maintenance-tasks', 'Công việc', 'checkCircle']]
+    items: [['/equipment', 'Thiết bị', 'settings'], ['/maintenance-schedules', 'Lịch bảo trì', 'calendar'], ['/maintenance-tasks', 'Công việc', 'checkCircle'], ['/my-tasks', 'Việc của tôi', 'checkCircle'], ['/maintenance-history', 'Lịch sử bảo trì', 'clock']]
   },
   {
     label: 'Gửi xe',

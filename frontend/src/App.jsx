@@ -25,6 +25,8 @@ import FeedbackList from './features/feedbacks/pages/FeedbackList'
 import EquipmentList from './features/maintenance/pages/EquipmentList'
 import ScheduleList from './features/maintenance/pages/ScheduleList'
 import TaskList from './features/maintenance/pages/TaskList'
+import MyTasks from './features/maintenance/pages/MyTasks'
+import MaintenanceHistory from './features/maintenance/pages/MaintenanceHistory'
 import TemplatePage from './features/_template/pages/TemplatePage'
 import MyHousehold from './features/households/pages/MyHousehold'
 import { resourceKeys } from './lib/resources'
@@ -236,6 +238,8 @@ function AppRoutes() {
           <Route path="/maintenance" element={<Navigate to="/maintenance-tasks" replace />} />
           <Route path="/maintenance-schedules" element={<ScheduleList />} />
           <Route path="/maintenance-tasks" element={<TaskList />} />
+          <Route path="/my-tasks" element={<MyTasks />} />
+          <Route path="/maintenance-history" element={<MaintenanceHistory />} />
           <Route path="/vehicles" element={<Vehicles />} />
           <Route path="/vehicles/registrations" element={<Placeholder title="Đăng ký gửi xe" sub="Duyệt yêu cầu đăng ký gửi xe của cư dân" />} />
           <Route path="/vehicles/cards" element={<Placeholder title="Thẻ gửi xe" sub="Cấp, khóa và cấp lại thẻ gửi xe" />} />
