@@ -164,6 +164,8 @@ Mọi lỗi dùng cùng một khuôn:
 | `TRANSACTION_ALREADY_APPROVED` | 409 | Duyệt lại giao dịch đã duyệt |
 | `REGISTRATION_NOT_PENDING` | 409 | Duyệt/từ chối yêu cầu không ở trạng thái chờ |
 | `CARD_ALREADY_LOCKED` | 409 | Khóa thẻ đã khóa |
+| `VEHICLE_IN_USE` | 409 | Xóa phương tiện còn thẻ gửi xe |
+| `FEEDBACK_INVALID_STATE` | 409 | Chuyển trạng thái phản ánh không hợp lệ hoặc phản ánh đã được gộp |
 | `TASK_INVALID_STATE` | 409 | Chuyển trạng thái hoặc giao việc không hợp lệ với trạng thái công việc |
 | `TECHNICIAN_INACTIVE` | 409 | Giao việc cho kỹ thuật viên đã ngừng hoạt động |
 | `EQUIPMENT_IN_USE` | 409 | Xóa thiết bị đang có lịch hoặc công việc bảo trì |
