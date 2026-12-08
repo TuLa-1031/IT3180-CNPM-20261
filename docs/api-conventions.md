@@ -159,6 +159,7 @@ Mọi lỗi dùng cùng một khuôn:
 | `NOT_FOUND` | 404 | Không tìm thấy bản ghi |
 | `DUPLICATE_CODE` | 409 | Trùng mã hộ, mã khoản thu, biển số, mã thẻ |
 | `HOUSEHOLD_INACTIVE` | 409 | Thao tác trên hộ đã chuyển đi |
+| `HOUSEHOLD_IN_USE` | 409 | Xóa hộ còn nhân khẩu hoặc thanh toán |
 | `FEE_CLOSED` | 409 | Sinh hóa đơn cho khoản thu đã đóng |
 | `PAYMENT_OVERPAY` | 409 | Số tiền vượt quá dư nợ |
 | `TRANSACTION_ALREADY_APPROVED` | 409 | Duyệt lại giao dịch đã duyệt |
@@ -167,6 +168,7 @@ Mọi lỗi dùng cùng một khuôn:
 | `VEHICLE_IN_USE` | 409 | Xóa phương tiện còn thẻ gửi xe |
 | `FEEDBACK_INVALID_STATE` | 409 | Chuyển trạng thái phản ánh không hợp lệ hoặc phản ánh đã được gộp |
 | `TASK_INVALID_STATE` | 409 | Chuyển trạng thái hoặc giao việc không hợp lệ với trạng thái công việc |
+| `TASK_ALREADY_ACCEPTED` | 409 | Nghiệm thu lại công việc đã được nghiệm thu |
 | `TECHNICIAN_INACTIVE` | 409 | Giao việc cho kỹ thuật viên đã ngừng hoạt động |
 | `EQUIPMENT_IN_USE` | 409 | Xóa thiết bị đang có lịch hoặc công việc bảo trì |
 | `DUPLICATE_TECHNICIAN_USER` | 409 | Tài khoản người dùng đã liên kết với kỹ thuật viên khác |
@@ -286,11 +288,11 @@ Nhân viên dùng chung khung `AdminLayout`, cư dân dùng `ResidentLayout`. Ro
 | Nhân viên | `/households`, `/residents`, `/changes` | UC01 |
 | Nhân viên | `/fees`, `/payments`, `/bills` | UC02 |
 | Nhân viên | `/feedbacks` | UC03 |
-| Nhân viên | `/equipment`, `/maintenance`, `/maintenance-schedules`, `/maintenance-tasks` | UC04 |
+| Nhân viên | `/equipment`, `/maintenance`, `/maintenance-schedules`, `/maintenance-tasks`, `/my-tasks`, `/maintenance-history` | UC04 |
 | Nhân viên | `/vehicles`, `/vehicles/registrations`, `/vehicles/cards` | UC05 |
 | Nhân viên | `/notifications` | Hộp thư thông báo |
 | Nhân viên | `/account`, `/template` | Tài khoản, trang mẫu |
-| Cư dân | `/resident/bills`, `/resident/feedbacks`, `/resident/vehicles`, `/resident/notifications` | Cổng cư dân |
+| Cư dân | `/resident/household`, `/resident/bills`, `/resident/feedbacks`, `/resident/vehicles`, `/resident/notifications` | Cổng cư dân |
 
 Route guard chỉ điều hướng; quyền thật vẫn kiểm ở backend. Menu nhân viên được lọc theo vai trò: kỹ thuật chỉ thấy Phản ánh/Bảo trì, kế toán không thấy Phản ánh/Bảo trì.
 
