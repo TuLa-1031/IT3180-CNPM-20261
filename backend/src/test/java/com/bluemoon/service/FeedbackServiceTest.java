@@ -1,6 +1,8 @@
 package com.bluemoon.service;
 
+import com.bluemoon.dto.FeedbackMergeRequest;
 import com.bluemoon.dto.FeedbackRequest;
+import com.bluemoon.dto.FeedbackStatsResponse;
 import com.bluemoon.dto.FeedbackRespondRequest;
 import com.bluemoon.dto.FeedbackStatusRequest;
 import com.bluemoon.entity.UserEntity;
@@ -22,12 +24,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyIterable;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -186,5 +190,80 @@ class FeedbackServiceTest {
 
         assertThrows(ResourceNotFoundException.class,
                 () -> service.respond(404, new FeedbackRespondRequest("x"), "manager"));
+    }
+
+    private FeedbackEntity entity(int id) {
+        FeedbackEntity f = new FeedbackEntity();
+        f.setId(id);
+        f.setHouseholdId(1);
+        f.setContent("Phản ánh " + id);
+        return f;
+    }
+
+    @Test
+    void merge_validRequest_setsMergedIntoIdOnSources() {
+        FeedbackEntity target = entity(1);
+        FeedbackEntity a = entity(2);
+        FeedbackEntity b = entity(3);
+        when(feedbackRepository.findById(1)).thenReturn(Optional.of(target));
+        when(feedbackRepository.findAllById(anyIterable())).thenReturn(List.of(a, b));
+
+        FeedbackResponse result = service.merge(new FeedbackMergeRequest(List.of(2, 3), 1));
+
+        assertEquals(1, result.id());
+        assertEquals(1, a.getMergedIntoId());
+        assertEquals(1, b.getMergedIntoId());
+        verify(feedbackRepository).saveAll(any());
+    }
+
+    @Test
+    void merge_targetInsideIds_throws400() {
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> service.merge(new FeedbackMergeRequest(List.of(1, 2), 1)));
+        assertEquals("VALIDATION_ERROR", ex.getCode());
+    }
+
+    @Test
+    void merge_unknownSource_throws404() {
+        when(feedbackRepository.findById(1)).thenReturn(Optional.of(entity(1)));
+        when(feedbackRepository.findAllById(anyIterable())).thenReturn(List.of(entity(2)));
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> service.merge(new FeedbackMergeRequest(List.of(2, 3), 1)));
+    }
+
+    @Test
+    void merge_sourceAlreadyMerged_throws409() {
+        FeedbackEntity merged = entity(2);
+        merged.setMergedIntoId(9);
+        when(feedbackRepository.findById(1)).thenReturn(Optional.of(entity(1)));
+        when(feedbackRepository.findAllById(anyIterable())).thenReturn(List.of(merged));
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> service.merge(new FeedbackMergeRequest(List.of(2), 1)));
+        assertEquals("FEEDBACK_INVALID_STATE", ex.getCode());
+        verify(feedbackRepository, never()).saveAll(any());
+    }
+
+    @Test
+    void stats_countsByStatusAndFillsMissingWithZero() {
+        when(feedbackRepository.countByStatusBetween(any(), any())).thenReturn(List.of(
+                new Object[]{FeedbackEntity.Status.NEW, 3L},
+                new Object[]{FeedbackEntity.Status.RESOLVED, 5L}));
+
+        FeedbackStatsResponse stats = service.statsByQuarter(2026, 4);
+
+        assertEquals(8, stats.total());
+        assertEquals(3L, stats.byStatus().get("NEW"));
+        assertEquals(0L, stats.byStatus().get("IN_PROGRESS"));
+        assertEquals(5L, stats.byStatus().get("RESOLVED"));
+        assertEquals(java.time.LocalDate.of(2026, 10, 1), stats.from());
+        assertEquals(java.time.LocalDate.of(2026, 12, 31), stats.to());
+    }
+
+    @Test
+    void stats_invalidQuarter_throws400() {
+        BusinessException ex = assertThrows(BusinessException.class, () -> service.statsByQuarter(2026, 5));
+        assertEquals("VALIDATION_ERROR", ex.getCode());
     }
 }

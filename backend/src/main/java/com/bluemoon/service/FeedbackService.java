@@ -1,6 +1,8 @@
 package com.bluemoon.service;
 
+import com.bluemoon.dto.FeedbackMergeRequest;
 import com.bluemoon.dto.FeedbackRequest;
+import com.bluemoon.dto.FeedbackStatsResponse;
 import com.bluemoon.dto.FeedbackRespondRequest;
 import com.bluemoon.dto.FeedbackStatusRequest;
 import com.bluemoon.dto.FeedbackResponse;
@@ -26,6 +28,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -116,6 +123,55 @@ public class FeedbackService {
         feedback.setRespondedBy(user.getId());
         feedback.setRespondedAt(LocalDateTime.now());
         return toResponse(feedbackRepository.save(feedback));
+    }
+
+    /** Gộp các phản ánh trùng vào phản ánh đích; trả về phản ánh đích. */
+    @Transactional
+    public FeedbackResponse merge(FeedbackMergeRequest request) {
+        Integer targetId = request.targetId();
+        Set<Integer> ids = new LinkedHashSet<>(request.ids());
+        if (ids.contains(targetId)) {
+            throw new BusinessException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
+                    "Phản ánh đích không được nằm trong danh sách cần gộp");
+        }
+        FeedbackEntity target = findOrThrow(targetId);
+        ensureNotMerged(target);
+
+        List<FeedbackEntity> sources = feedbackRepository.findAllById(ids);
+        if (sources.size() != ids.size()) {
+            throw new ResourceNotFoundException("Có phản ánh cần gộp không tồn tại");
+        }
+        sources.forEach(this::ensureNotMerged);
+        sources.forEach(source -> source.setMergedIntoId(targetId));
+        feedbackRepository.saveAll(sources);
+        return toResponse(target);
+    }
+
+    /** Đếm phản ánh theo trạng thái trong một quý; mặc định là quý hiện tại. */
+    @Transactional(readOnly = true)
+    public FeedbackStatsResponse statsByQuarter(Integer year, Integer quarter) {
+        LocalDate today = LocalDate.now();
+        int y = year != null ? year : today.getYear();
+        int q = quarter != null ? quarter : (today.getMonthValue() - 1) / 3 + 1;
+        if (y < 2000 || y > 2100 || q < 1 || q > 4) {
+            throw new BusinessException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
+                    "Năm hoặc quý không hợp lệ (quý từ 1 đến 4)");
+        }
+        LocalDate from = LocalDate.of(y, (q - 1) * 3 + 1, 1);
+        LocalDate toExclusive = from.plusMonths(3);
+
+        Map<String, Long> byStatus = new LinkedHashMap<>();
+        for (FeedbackEntity.Status status : FeedbackEntity.Status.values()) {
+            byStatus.put(status.name(), 0L);
+        }
+        long total = 0;
+        for (Object[] row : feedbackRepository.countByStatusBetween(
+                from.atStartOfDay(), toExclusive.atStartOfDay())) {
+            long count = ((Number) row[1]).longValue();
+            byStatus.put(((FeedbackEntity.Status) row[0]).name(), count);
+            total += count;
+        }
+        return new FeedbackStatsResponse(y, q, from, toExclusive.minusDays(1), total, byStatus);
     }
 
     static boolean canTransition(FeedbackEntity.Status from, FeedbackEntity.Status to) {
