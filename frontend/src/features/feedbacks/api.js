@@ -12,6 +12,9 @@ export const feedbacksApi = {
     method: actionMethod(RESOURCE, action),
     body
   }).then((payload) => normalizeOne(RESOURCE, payload)),
+  merge: (body) => apiClient.request(actionPath(RESOURCE, 'merge'), { method: actionMethod(RESOURCE, 'merge'), body })
+    .then((payload) => normalizeOne(RESOURCE, payload)),
+  stats: ({ year, quarter }) => apiClient.request(`${actionPath('stats', 'feedbacks')}?${new URLSearchParams({ year, quarter })}`),
   // Danh sách hộ để chọn khi nhân viên gửi thay (dùng lib, không import chéo feature).
   households: () => apiClient.request(listPath('households')).then((payload) => normalizeMany('households', payload))
 }

@@ -1,5 +1,6 @@
 package com.bluemoon.controller;
 
+import com.bluemoon.dto.FeedbackMergeRequest;
 import com.bluemoon.dto.FeedbackRequest;
 import com.bluemoon.dto.FeedbackRespondRequest;
 import com.bluemoon.dto.FeedbackResponse;
@@ -70,5 +71,11 @@ public class FeedbackController {
                                     @Valid @RequestBody FeedbackRespondRequest request,
                                     Authentication authentication) {
         return feedbackService.respond(id, request, authentication.getName());
+    }
+
+    @PostMapping("/merge")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public FeedbackResponse merge(@Valid @RequestBody FeedbackMergeRequest request) {
+        return feedbackService.merge(request);
     }
 }

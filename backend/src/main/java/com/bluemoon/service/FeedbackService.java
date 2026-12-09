@@ -1,5 +1,6 @@
 package com.bluemoon.service;
 
+import com.bluemoon.dto.FeedbackMergeRequest;
 import com.bluemoon.dto.FeedbackRequest;
 import com.bluemoon.dto.FeedbackRespondRequest;
 import com.bluemoon.dto.FeedbackStatusRequest;
@@ -26,6 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -116,6 +120,28 @@ public class FeedbackService {
         feedback.setRespondedBy(user.getId());
         feedback.setRespondedAt(LocalDateTime.now());
         return toResponse(feedbackRepository.save(feedback));
+    }
+
+    /** Gộp các phản ánh trùng vào phản ánh đích; trả về phản ánh đích. */
+    @Transactional
+    public FeedbackResponse merge(FeedbackMergeRequest request) {
+        Integer targetId = request.targetId();
+        Set<Integer> ids = new LinkedHashSet<>(request.ids());
+        if (ids.contains(targetId)) {
+            throw new BusinessException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
+                    "Phản ánh đích không được nằm trong danh sách cần gộp");
+        }
+        FeedbackEntity target = findOrThrow(targetId);
+        ensureNotMerged(target);
+
+        List<FeedbackEntity> sources = feedbackRepository.findAllById(ids);
+        if (sources.size() != ids.size()) {
+            throw new ResourceNotFoundException("Có phản ánh cần gộp không tồn tại");
+        }
+        sources.forEach(this::ensureNotMerged);
+        sources.forEach(source -> source.setMergedIntoId(targetId));
+        feedbackRepository.saveAll(sources);
+        return toResponse(target);
     }
 
     static boolean canTransition(FeedbackEntity.Status from, FeedbackEntity.Status to) {

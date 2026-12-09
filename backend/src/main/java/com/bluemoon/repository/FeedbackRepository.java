@@ -27,4 +27,6 @@ public interface FeedbackRepository extends JpaRepository<FeedbackEntity, Intege
                                 @Param("from") LocalDateTime from,
                                 @Param("to") LocalDateTime to,
                                 Pageable pageable);
+
+
 }
