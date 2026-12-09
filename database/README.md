@@ -56,6 +56,5 @@ lần lượt từng migration; quy trình đó đã thay bằng một file duy 
 
 ## `database/seed/`
 
-Seed riêng của từng nghiệp vụ, dùng `INSERT IGNORE` để chạy lại không lỗi. Seed UC04 đã được
-gộp sẵn vào `init_database.sql`; seed UC01/UC02/UC03/UC05 sẽ được bổ sung vào `init_database.sql`
-khi có (G4 ngày 1–2).
+Seed riêng của từng nghiệp vụ, dùng `INSERT IGNORE` để chạy lại không lỗi. Seed UC01 và UC04 đã
+được gộp sẵn vào `init_database.sql`; seed UC02/UC03/UC05 sẽ được bổ sung khi có (G4 ngày 1–2).
