@@ -45,6 +45,9 @@ public class FeedbackService {
 
     @Transactional
     public FeedbackResponse create(FeedbackRequest request) {
+        if (request.householdId() == null) {
+            throw new BusinessException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST, "Chọn hộ gửi phản ánh");
+        }
         HouseholdEntity household = householdRepository.findById(request.householdId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hộ gia đình"));
         if (!"ACTIVE".equals(household.getStatus())) {
@@ -88,6 +91,28 @@ public class FeedbackService {
         return new PageResponse<>(
                 result.getContent().stream().map(this::toResponse).toList(),
                 result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());
+    }
+
+    /** Cư dân chỉ thấy phản ánh do chính mình gửi. */
+    @Transactional(readOnly = true)
+    public PageResponse<FeedbackResponse> listByResident(Integer residentId, FeedbackEntity.Status status,
+                                                         FeedbackCategory category, int page, int size) {
+        int safeSize = size <= 0 ? DEFAULT_SIZE : Math.min(size, MAX_SIZE);
+        Page<FeedbackEntity> result = feedbackRepository.searchByResident(
+                residentId, status, category, PageRequest.of(Math.max(page, 0), safeSize));
+        return new PageResponse<>(
+                result.getContent().stream().map(this::toResponse).toList(),
+                result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());
+    }
+
+    /** Phản ánh của người khác trả 404 để không lộ việc nó có tồn tại. */
+    @Transactional(readOnly = true)
+    public FeedbackResponse getOwned(Integer id, Integer residentId) {
+        FeedbackEntity feedback = findOrThrow(id);
+        if (!residentId.equals(feedback.getResidentId())) {
+            throw new ResourceNotFoundException("Không tìm thấy phản ánh");
+        }
+        return toResponse(feedback);
     }
 
     @Transactional(readOnly = true)

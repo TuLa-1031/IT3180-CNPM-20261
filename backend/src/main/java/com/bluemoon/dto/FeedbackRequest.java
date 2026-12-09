@@ -3,15 +3,14 @@ package com.bluemoon.dto;
 import com.bluemoon.enums.FeedbackCategory;
 import com.bluemoon.enums.Priority;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * Gửi phản ánh. Ở Đợt 1 người gửi là MANAGER/ADMIN nên cần householdId;
- * khi mở cho cư dân (G3-D1) householdId lấy từ token, không nhận từ client.
+ * Gửi phản ánh. MANAGER/ADMIN phải gửi householdId; cư dân thì bỏ trống,
+ * server lấy hộ và nhân khẩu từ tài khoản đăng nhập (xem ResidentScope).
  */
 public record FeedbackRequest(
-        @NotNull(message = "Chọn hộ gửi phản ánh") Integer householdId,
+        Integer householdId,
         Integer residentId,
         FeedbackCategory category,
         Priority priority,
