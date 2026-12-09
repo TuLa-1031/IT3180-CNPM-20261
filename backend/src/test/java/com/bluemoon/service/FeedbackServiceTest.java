@@ -2,7 +2,6 @@ package com.bluemoon.service;
 
 import com.bluemoon.dto.FeedbackMergeRequest;
 import com.bluemoon.dto.FeedbackRequest;
-import com.bluemoon.dto.FeedbackStatsResponse;
 import com.bluemoon.dto.FeedbackRespondRequest;
 import com.bluemoon.dto.FeedbackStatusRequest;
 import com.bluemoon.entity.UserEntity;
@@ -245,25 +244,4 @@ class FeedbackServiceTest {
         verify(feedbackRepository, never()).saveAll(any());
     }
 
-    @Test
-    void stats_countsByStatusAndFillsMissingWithZero() {
-        when(feedbackRepository.countByStatusBetween(any(), any())).thenReturn(List.of(
-                new Object[]{FeedbackEntity.Status.NEW, 3L},
-                new Object[]{FeedbackEntity.Status.RESOLVED, 5L}));
-
-        FeedbackStatsResponse stats = service.statsByQuarter(2026, 4);
-
-        assertEquals(8, stats.total());
-        assertEquals(3L, stats.byStatus().get("NEW"));
-        assertEquals(0L, stats.byStatus().get("IN_PROGRESS"));
-        assertEquals(5L, stats.byStatus().get("RESOLVED"));
-        assertEquals(java.time.LocalDate.of(2026, 10, 1), stats.from());
-        assertEquals(java.time.LocalDate.of(2026, 12, 31), stats.to());
-    }
-
-    @Test
-    void stats_invalidQuarter_throws400() {
-        BusinessException ex = assertThrows(BusinessException.class, () -> service.statsByQuarter(2026, 5));
-        assertEquals("VALIDATION_ERROR", ex.getCode());
-    }
 }

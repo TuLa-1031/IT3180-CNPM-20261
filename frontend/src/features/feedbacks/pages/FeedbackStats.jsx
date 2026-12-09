@@ -27,9 +27,13 @@ export default function FeedbackStats({ onBack }) {
 
   useEffect(() => { load() }, [load])
 
+  // API thống kê trả byStatus dạng mảng {status, count} (dùng chung với trang /statistics).
+  const counts = Object.fromEntries((stats?.byStatus || []).map((row) => [row.status, row.count]))
+  const period = stats ? `Năm ${stats.year}${stats.quarter ? ` · Quý ${stats.quarter}` : ''}` : ''
+
   return (
     <>
-      <PageHead title="Thống kê phản ánh" sub="Số phản ánh theo trạng thái trong một quý (không tính phản ánh đã gộp)">
+      <PageHead title="Thống kê phản ánh" sub="Số phản ánh theo trạng thái trong một quý">
         <button className="btn btn-ghost" onClick={onBack}>← Quay lại danh sách</button>
       </PageHead>
 
@@ -47,21 +51,21 @@ export default function FeedbackStats({ onBack }) {
           </>
         )}
         {state === 'ready' && stats.total === 0 && (
-          <Empty title="Chưa có phản ánh trong quý này" hint={`${stats.from} đến ${stats.to}`} />
+          <Empty title="Chưa có phản ánh trong quý này" hint={period} />
         )}
         {state === 'ready' && stats.total > 0 && (
           <>
             <div className="grid grid-3" style={{ marginBottom: 18 }}>
-              <Stat icon="stats" tone="blue" label="Tổng phản ánh" value={stats.total} note={`${stats.from} → ${stats.to}`} />
+              <Stat icon="stats" tone="blue" label="Tổng phản ánh" value={stats.total} note={period} />
               {FEEDBACK_STATUS.map((s) => (
-                <Stat key={s} icon={ICONS[s]} tone={TONES[s]} label={statusMeta(s)[0]} value={stats.byStatus[s] ?? 0} />
+                <Stat key={s} icon={ICONS[s]} tone={TONES[s]} label={statusMeta(s)[0]} value={counts[s] ?? 0} />
               ))}
             </div>
             <table className="data">
               <thead><tr><th>Trạng thái</th><th className="num">Số lượng</th><th className="num">Tỉ lệ</th></tr></thead>
               <tbody>
                 {FEEDBACK_STATUS.map((s) => {
-                  const count = stats.byStatus[s] ?? 0
+                  const count = counts[s] ?? 0
                   return (
                     <tr key={s}>
                       <td>{statusMeta(s)[0]}</td>
