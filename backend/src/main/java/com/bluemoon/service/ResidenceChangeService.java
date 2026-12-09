@@ -100,11 +100,18 @@ public class ResidenceChangeService {
         switch (request.changeType()) {
             case "MOVE_OUT" -> {
                 resident.setResidenceStatus("MOVED_OUT");
-                household.setStatus("MOVED_OUT");
+                boolean hasCurrentResidents = residentRepository.findByHouseholdId(household.getId()).stream()
+                        .anyMatch(currentResident -> "PERMANENT".equals(currentResident.getResidenceStatus())
+                                || "TEMPORARY_RESIDENCE".equals(currentResident.getResidenceStatus()));
+                if (!hasCurrentResidents) {
+                    household.setStatus("MOVED_OUT");
+                }
             }
             case "MOVE_IN" -> {
                 resident.setResidenceStatus("PERMANENT");
-                household.setStatus("ACTIVE");
+                if ("MOVED_OUT".equals(household.getStatus())) {
+                    household.setStatus("ACTIVE");
+                }
             }
             case "TEMPORARY_RESIDENCE" -> resident.setResidenceStatus("TEMPORARY_RESIDENCE");
             case "TEMPORARY_ABSENCE" -> resident.setResidenceStatus("TEMPORARY_ABSENCE");
