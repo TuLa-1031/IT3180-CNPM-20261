@@ -99,8 +99,11 @@ Ký hiệu: **F** toàn quyền, **R** chỉ đọc, **O** dữ liệu của mì
 Kỹ thuật không đọc được dữ liệu tài chính/nhân khẩu; kế toán không đọc phản ánh/bảo trì. Vi phạm
 trả `403 FORBIDDEN`.
 
-Ở GĐ1, cổng cư dân mới có khung trang nên các dòng cư dân để `—`; khi UC tương ứng có endpoint
-lọc theo hộ, backend sẽ mở `O`/`R` và lấy `householdId` từ token, không tin client gửi lên.
+Cổng cư dân hiện có `/resident/household` (đọc hộ và hồ sơ của mình qua `GET /api/households/me`,
+`GET /api/residents/me`) và `/resident/account` (đổi mật khẩu qua `PUT /api/auth/password`); hóa
+đơn/phản ánh/gửi xe còn là trang chờ nên cột RESIDENT của các bảng dữ liệu đó vẫn `—` cho tới khi
+UC tương ứng có endpoint lọc theo hộ. Backend lấy `householdId` từ token, không tin client gửi lên;
+trang chờ không gọi endpoint của nhân viên.
 
 ## 3. Định dạng phản hồi
 
@@ -204,6 +207,11 @@ Không tự đặt mã mới nếu chưa cập nhật spec và bảng này.
 | `stats` | `/stats` | `overview`, `revenue`, `debts`, `feedbacks`, `maintenance`, `residents` | ADMIN, MANAGER, ACCOUNTANT |
 | `health` | `/health` | — | Công khai |
 
+Đã đối chiếu ngày 01/12 (G2-L1): mọi endpoint của spec §7.4 khi đó đều có đường dẫn tương ứng trong
+`resources.js`, không thiếu endpoint nào. Hai endpoint cùng path `/payments/{id}/transactions` dùng
+hai action: `transactions` (GET) và `createTransaction` (POST). Các endpoint thêm sau (UC04
+`/my-tasks`, `/maintenance-history`; UC05 đăng ký/thẻ) đã có route tương ứng trong `App.jsx`.
+
 Helper đi kèm:
 
 ```js
@@ -283,6 +291,7 @@ Nhân viên dùng chung khung `AdminLayout`, cư dân dùng `ResidentLayout`. Ro
 | Vai trò | Path | Màn hình |
 |---|---|---|
 | Công khai | `/login` | Đăng nhập |
+| Công khai | `/register` | Đăng ký tài khoản cư dân |
 | Nhân viên | `/admin` | Tổng quan |
 | Nhân viên | `/statistics` | Thống kê |
 | Nhân viên | `/households`, `/residents`, `/changes` | UC01 |
@@ -293,6 +302,10 @@ Nhân viên dùng chung khung `AdminLayout`, cư dân dùng `ResidentLayout`. Ro
 | Nhân viên | `/notifications` | Hộp thư thông báo |
 | Nhân viên | `/account`, `/template` | Tài khoản, trang mẫu |
 | Cư dân | `/resident/household`, `/resident/bills`, `/resident/feedbacks`, `/resident/vehicles`, `/resident/notifications` | Cổng cư dân |
+| Cư dân | `/resident/account` | Tài khoản, đổi mật khẩu (chân sidebar) |
+
+Menu cư dân gồm Hộ của tôi và 4 mục nghiệp vụ (Hóa đơn, Phản ánh, Gửi xe, Thông báo); mục **Tài khoản** nằm
+ở chân sidebar nên không bị tính vào menu nghiệp vụ; chỉ trang Tài khoản gọi `PUT /api/auth/password`.
 
 Route guard chỉ điều hướng; quyền thật vẫn kiểm ở backend. Menu nhân viên được lọc theo vai trò: kỹ thuật chỉ thấy Phản ánh/Bảo trì, kế toán không thấy Phản ánh/Bảo trì.
 
@@ -317,13 +330,8 @@ export const feesApi = {
 ## 7. Chạy thử nhanh
 
 ```bash
-# Backend + MySQL (nạp xong init rồi chạy lần lượt migration của từng UC)
+# MySQL: DB sạch chỉ cần một file (v3.0 đã gộp toàn bộ migration + seed UC01/UC04)
 mysql --default-character-set=utf8mb4 -u root -p < database/init_database.sql
-# init v2.0 đã gồm thay đổi của migration auth, nên bỏ qua file đó trên DB sạch
-for f in database/migrations/*.sql; do
-  case "$f" in *uc00-auth*) continue;; esac
-  mysql --default-character-set=utf8mb4 -u root -p bluemoon_db < "$f"
-done
 mvn -f backend/pom.xml spring-boot:run
 
 # Đăng nhập
@@ -338,24 +346,39 @@ curl -s http://localhost:8080/api/auth/me -H "Authorization: Bearer <token>"
 Tài khoản demo (mật khẩu `123456`): `admin` (ADMIN), `quanly` (MANAGER), `ketoan` (ACCOUNTANT),
 `kythuat` (TECHNICIAN), `cudan` (RESIDENT, gắn nhân khẩu 1).
 
-### 7.1 Trạng thái kiểm tra G3 (05/12)
+### 7.1 Trạng thái kiểm tra (cập nhật 09/12)
 
 | Hạng mục | Kết quả |
 |---|---|
-| `frontend && npm run build` | Pass (Vite, 61 module) |
-| `mvn -f backend/pom.xml -DskipTests compile` (JDK 21) | Pass, 135 file nguồn |
-| `mvn -f backend/pom.xml test` trên MySQL 8.0.46 + JDK 21 | **49/49 test pass** |
-| `init_database.sql` + migration (trừ `uc00-auth` vì init đã gồm) trên MySQL sạch | Pass; có bảng `notifications` |
+| `frontend && npm run build` | Pass (Vite, 68 module) |
+| `mvn -f backend/pom.xml -DskipTests compile` (JDK 21) | Pass |
+| `mvn -f backend/pom.xml test` trên MySQL 8.4 + JDK 21 | **86/86 test pass** |
+| `init_database.sql` v3.0 trên MySQL sạch | Pass, 17 bảng; chạy lại lần 2 không lỗi; seed 8 hộ/13 nhân khẩu/3 biến động |
 | Backend chạy thật + `GET /api/health` | `UP`, `dbConnected: true` |
 | `/api/notifications` (cư dân) | Hóa đơn nước, phản ánh đang xử lý, đăng ký xe chờ duyệt; gọi lại không nhân đôi; `read-all` → `204` |
 | `/api/notifications` (quản lý) | Nhận `FEEDBACK_NEW` và `REGISTRATION_NEW` khi có dữ liệu mới |
 | Quyền | `kythuat` đọc `/api/stats/overview` → `403`; `cudan` đọc `/api/households` → `403`; không token → `401` |
 | `/api/stats/overview`, `/revenue`, `/debts`, `/feedbacks`, `/maintenance`, `/residents` | `200`, số liệu khớp dữ liệu mẫu; `quarter=5` → `400` |
 | Postman `tests/postman/uc00.json` | Chưa chạy bằng Newman; đã gọi tương đương bằng `curl` |
-| Năm luồng demo | **Chưa chạy được**: UC01 chưa có API ghi, UC03 chưa có `respond`, UC05 chưa có duyệt/cấp thẻ |
+| Năm luồng demo | UC01, UC03, UC04, UC05 đã chạy thật trên MySQL; UC02 chưa chạy E2E (chỉ có Postman `uc02.json`) |
 
 Các bước "chưa chạy" không được tính là pass. Kiểm thử trên dùng MySQL 8.0.46 tạm (container),
 không phải MySQL local của từng máy.
+
+### 7.2 Nạp dữ liệu — bắt buộc UTF-8
+
+`init_database.sql` (v3.0) và các file seed đều chứa tiếng Việt. Khi nạp phải chỉ định bộ ký tự:
+
+```bash
+mysql --default-character-set=utf8mb4 -u root -p < database/init_database.sql
+mysql --default-character-set=utf8mb4 -u root -p bluemoon_db < database/seed/uc04.sql
+```
+
+Thiếu tùy chọn này, tên tiếng Việt bị lưu mojibake (`Phạm Văn Thái` → `Pháº¡m VÄƒn ThÃ¡i`) dù API
+vẫn trả `200`; đã gặp khi nạp bằng `docker exec … mysql` (client mặc định latin1).
+
+Từ v3.0, `init_database.sql` đã gộp toàn bộ migration + seed UC01/UC04 nên DB sạch **chỉ cần chạy
+một file**; xem `database/README.md`. Không chạy lại `database/migrations/` trên DB tạo bằng v3.0.
 
 ## 8. Khi thay đổi API
 
