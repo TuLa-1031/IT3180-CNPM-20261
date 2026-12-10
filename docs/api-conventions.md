@@ -87,7 +87,7 @@ kỹ thuật) sẽ được kiểm trong service khi endpoint của UC đó đư
 | `/api/fees/**`, `/api/payments/**`, `/api/utility-bills/**` | F | R | F | — | — |
 | `/api/transactions/**` | F | R | F | — | — |
 | `/api/stats/**` | F | F | F | — | — |
-| `/api/feedbacks/**` | F | F | — | R | — |
+| `/api/feedbacks/**` | F | F | — | R | O + tạo mới |
 | `/api/equipment/**`, `/api/maintenance-schedules/**` | F | F | — | R | — |
 | `/api/maintenance-tasks/**` | F | F | — | O + cập nhật | — |
 | `/api/technicians/**` | F | F | — | — | — |

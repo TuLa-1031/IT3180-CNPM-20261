@@ -22,6 +22,7 @@ import Account from './pages/Account'
 import ResidentHome from './app/ResidentHome'
 import NotificationsPage from './features/notifications/pages/NotificationsPage'
 import FeedbackList from './features/feedbacks/pages/FeedbackList'
+import MyFeedbacks from './features/feedbacks/pages/MyFeedbacks'
 import EquipmentList from './features/maintenance/pages/EquipmentList'
 import ScheduleList from './features/maintenance/pages/ScheduleList'
 import TaskList from './features/maintenance/pages/TaskList'
@@ -252,7 +253,7 @@ function AppRoutes() {
           <Route index element={<ResidentHome />} />
           <Route path="household" element={<MyHousehold />} />
           <Route path="bills" element={<Placeholder title="Hóa đơn" sub="Hóa đơn và công nợ của hộ gia đình bạn" />} />
-          <Route path="feedbacks" element={<Placeholder title="Phản ánh" sub="Gửi và theo dõi phản ánh của bạn" />} />
+          <Route path="feedbacks" element={<MyFeedbacks />} />
           <Route path="vehicles" element={<Placeholder title="Gửi xe" sub="Đăng ký gửi xe và xem thẻ gửi xe" />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="account" element={<Account />} />

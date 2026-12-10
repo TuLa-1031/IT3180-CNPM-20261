@@ -83,9 +83,12 @@ public class SecurityConfig {
                         .requestMatchers("/api/transactions", "/api/transactions/**")
                         .hasAnyRole("ADMIN", "ACCOUNTANT")
 
-                        // UC03 — phản ánh: kỹ thuật chỉ đọc; kế toán không có quyền.
+                        // UC03 — phản ánh: kỹ thuật chỉ đọc; kế toán không có quyền;
+                        // cư dân tạo mới và xem phản ánh của chính mình (hộ lấy từ token).
                         .requestMatchers(HttpMethod.GET, "/api/feedbacks", "/api/feedbacks/**")
-                        .hasAnyRole("ADMIN", "MANAGER", "TECHNICIAN")
+                        .hasAnyRole("ADMIN", "MANAGER", "TECHNICIAN", "RESIDENT")
+                        .requestMatchers(HttpMethod.POST, "/api/feedbacks")
+                        .hasAnyRole("ADMIN", "MANAGER", "RESIDENT")
                         .requestMatchers("/api/feedbacks", "/api/feedbacks/**")
                         .hasAnyRole("ADMIN", "MANAGER")
 
