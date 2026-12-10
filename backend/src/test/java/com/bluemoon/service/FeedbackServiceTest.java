@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyIterable;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -244,4 +245,45 @@ class FeedbackServiceTest {
         verify(feedbackRepository, never()).saveAll(any());
     }
 
+    @Test
+    void create_withoutHouseholdId_throws400() {
+        FeedbackRequest noHousehold = new FeedbackRequest(null, null, null, null, "Nội dung", null);
+
+        BusinessException ex = assertThrows(BusinessException.class, () -> service.create(noHousehold));
+        assertEquals("VALIDATION_ERROR", ex.getCode());
+    }
+
+    @Test
+    void getOwned_ownFeedback_returnsIt() {
+        FeedbackEntity f = new FeedbackEntity();
+        f.setId(7);
+        f.setHouseholdId(1);
+        f.setResidentId(5);
+        f.setStatus(FeedbackEntity.Status.NEW);
+        when(feedbackRepository.findById(7)).thenReturn(Optional.of(f));
+
+        assertEquals(7, service.getOwned(7, 5).id());
+    }
+
+    @Test
+    void getOwned_otherResidentsFeedback_throws404() {
+        FeedbackEntity f = new FeedbackEntity();
+        f.setId(7);
+        f.setHouseholdId(1);
+        f.setResidentId(5);
+        f.setStatus(FeedbackEntity.Status.NEW);
+        when(feedbackRepository.findById(7)).thenReturn(Optional.of(f));
+
+        assertThrows(ResourceNotFoundException.class, () -> service.getOwned(7, 99));
+    }
+
+    @Test
+    void listByResident_queriesOnlyThatResident() {
+        when(feedbackRepository.searchByResident(eq(5), any(), any(), any(org.springframework.data.domain.Pageable.class)))
+                .thenReturn(org.springframework.data.domain.Page.empty());
+
+        assertEquals(0, service.listByResident(5, null, null, 0, 20).totalElements());
+        verify(feedbackRepository).searchByResident(eq(5), any(), any(), any(org.springframework.data.domain.Pageable.class));
+        verify(feedbackRepository, never()).search(any(), any(), any(), any(), any());
+    }
 }

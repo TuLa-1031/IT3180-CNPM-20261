@@ -28,5 +28,15 @@ public interface FeedbackRepository extends JpaRepository<FeedbackEntity, Intege
                                 @Param("to") LocalDateTime to,
                                 Pageable pageable);
 
-
+    @Query("""
+            select f from FeedbackEntity f
+            where f.residentId = :residentId
+              and (:status is null or f.status = :status)
+              and (:category is null or f.category = :category)
+            order by f.createdAt desc, f.id desc
+            """)
+    Page<FeedbackEntity> searchByResident(@Param("residentId") Integer residentId,
+                                          @Param("status") FeedbackEntity.Status status,
+                                          @Param("category") FeedbackCategory category,
+                                          Pageable pageable);
 }
