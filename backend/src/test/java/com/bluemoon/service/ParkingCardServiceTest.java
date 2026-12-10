@@ -138,7 +138,7 @@ class ParkingCardServiceTest {
         when(cardRepository.searchByHousehold(eq(1), any(), any(org.springframework.data.domain.Pageable.class)))
                 .thenReturn(org.springframework.data.domain.Page.empty());
 
-        assertEquals(0, service.listByHousehold(1, null, 0, 20).totalElements());
+        assertEquals(0, service.listByHousehold(1, null, 0, 20).getTotalElements());
         org.mockito.Mockito.verify(cardRepository).searchByHousehold(eq(1), any(), any(org.springframework.data.domain.Pageable.class));
     }
 }
