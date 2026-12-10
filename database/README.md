@@ -9,7 +9,7 @@ mysql --default-character-set=utf8mb4 -u root -p < database/init_database.sql
 `--default-character-set=utf8mb4` là **bắt buộc** nếu terminal đang dùng charset khác:
 thiếu cờ này, dữ liệu tiếng Việt sẽ bị lỗi font khi nạp (dù file đã lưu UTF-8).
 
-File `init_database.sql` (v3.0, 08/12) tạo database `bluemoon_db`, **17 bảng** và dữ liệu
+File `init_database.sql` (v3.1, 10/12) tạo database `bluemoon_db`, **17 bảng** và dữ liệu
 mẫu, gồm:
 
 | Nhóm | Bảng |
@@ -38,8 +38,8 @@ Mật khẩu của cả 5 tài khoản là `123456`.
 
 ## `database/migrations/` — chỉ là lịch sử
 
-Từ v3.0, toàn bộ nội dung migration đã được gộp vào `init_database.sql`. Các file trong
-`migrations/` được giữ để tra cứu lịch sử, **không chạy lại** trên database đã tạo bằng v3.0:
+Từ v3.1, toàn bộ nội dung migration đã được gộp vào `init_database.sql`. Các file trong
+`migrations/` được giữ để tra cứu lịch sử, **không chạy lại** trên database đã tạo bằng v3.1:
 
 | File | Nội dung | Đã gộp |
 |---|---|---|
@@ -49,9 +49,10 @@ Từ v3.0, toàn bộ nội dung migration đã được gộp vào `init_databa
 | `20261127-uc05-vehicle-registrations.sql` | `vehicle_registrations`, `parking_cards` | ✅ |
 | `20261201-uc02-payment-transactions.sql` | `payment_transactions` | ✅ |
 | `20261205-uc00-notifications.sql` | `notifications` | ✅ |
+| `20261210-uc02-transaction-code.sql` | `payment_transactions.transaction_code` | ✅ |
 
 Lý do không chạy lại: `20261127-uc00-auth.sql` dùng `ALTER TABLE ... ADD COLUMN resident_id`
-nên sẽ báo lỗi trùng cột trên database v3.0. Trước v3.0, quy trình là chạy `init` rồi chạy
+nên sẽ báo lỗi trùng cột trên database v3.1. Trước v3.1, quy trình là chạy `init` rồi chạy
 lần lượt từng migration; quy trình đó đã thay bằng một file duy nhất.
 
 ## `database/seed/`

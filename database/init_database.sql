@@ -1,6 +1,7 @@
 -- ============================================================================
 -- TẬP LỆNH KHỞI TẠO CƠ SỞ DỮ LIỆU QUẢN LÝ CHUNG CƯ BLUEMOON (MySQL 8)
--- Phiên bản: v3.0 — 2026-12-08 (G4-L1) hợp nhất init + toàn bộ migration + seed
+-- Phiên bản: v3.1 — 2026-12-10 (G4) hợp nhất init + toàn bộ migration + seed
+-- (v3.1 gộp thêm 20261210-uc02-transaction-code: mã biên lai giao dịch)
 --
 -- Dùng cho máy sạch: chỉ cần chạy đúng file này.
 --   mysql --default-character-set=utf8mb4 -u root -p < database/init_database.sql
@@ -162,6 +163,7 @@ CREATE TABLE IF NOT EXISTS payments (
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS payment_transactions (
     id INT AUTO_INCREMENT PRIMARY KEY,
+    transaction_code VARCHAR(30) NULL COMMENT 'Mã biên lai GD-<yyyyMM>-<id>',
     payment_id INT NOT NULL,
     amount DECIMAL(12,2) NOT NULL,
     method ENUM('CASH', 'BANK_TRANSFER') NOT NULL DEFAULT 'CASH',
@@ -173,6 +175,7 @@ CREATE TABLE IF NOT EXISTS payment_transactions (
     note TEXT,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_payment_transactions_code (transaction_code),
     INDEX idx_payment_transactions_payment_status (payment_id, status),
     CONSTRAINT fk_payment_transactions_payment
         FOREIGN KEY (payment_id) REFERENCES payments(id)
