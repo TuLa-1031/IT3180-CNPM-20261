@@ -26,6 +26,10 @@ public class PaymentTransactionEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    /** Mã biên lai: GD-<yyyyMM>-<id>, id tự tăng nên duy nhất. */
+    @Column(name = "transaction_code", length = 30, unique = true)
+    private String transactionCode;
+
     @Column(name = "payment_id", nullable = false)
     private Integer paymentId;
 

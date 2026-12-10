@@ -14,5 +14,6 @@ public record PaymentTransactionResponse(
         Integer approvedBy,
         LocalDateTime approvedAt,
         String note,
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        String transactionCode
 ) {}

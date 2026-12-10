@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -88,7 +89,16 @@ public class PaymentService {
         entity.setStatus(PENDING);
         entity.setRecordedBy(user.getId());
         entity.setNote(normalize(request.note()));
+        // Id do DB sinh, nên lưu trước rồi mới gắn mã biên lai duy nhất.
+        entity = transactionRepository.save(entity);
+        entity.setTransactionCode(transactionCode(entity));
         return toResponse(transactionRepository.save(entity));
+    }
+
+    /** Mã biên lai cố định theo khóa chính: GD-<yyyyMM>-<transactionId>. */
+    private String transactionCode(PaymentTransactionEntity entity) {
+        LocalDateTime paidAt = entity.getPaidAt() == null ? LocalDateTime.now() : entity.getPaidAt();
+        return "GD-%s-%d".formatted(paidAt.format(DateTimeFormatter.ofPattern("yyyyMM")), entity.getId());
     }
 
     /** Duyệt giao dịch: cộng amount vào amount_paid của phiếu thu, không duyệt quá dư nợ. */
@@ -212,7 +222,8 @@ public class PaymentService {
                 entity.getApprovedBy(),
                 entity.getApprovedAt(),
                 entity.getNote(),
-                entity.getCreatedAt()
+                entity.getCreatedAt(),
+                entity.getTransactionCode()
         );
     }
 
