@@ -184,6 +184,8 @@
               "  pm.expect(debts).to.be.an('array')",
               "  pm.collectionVariables.set('paymentId', debts[0].paymentId)",
               "  pm.collectionVariables.set('debtAmount', debts[0].debt)",
+              "  const other = debts.find((d) => d.householdId !== 1)",
+              "  if (other) pm.collectionVariables.set('otherPaymentId', other.paymentId)",
               "})"
             ]
           }
@@ -217,6 +219,7 @@
               "  const body = pm.response.json()",
               "  pm.collectionVariables.set('transactionId', body.id)",
               "  pm.expect(body.status).to.eql('PENDING')",
+              "  pm.expect(body.transactionCode).to.be.a('string')",
               "})"
             ]
           }
@@ -445,6 +448,9 @@
       "request": {
         "method": "GET",
         "header": [],
+        "auth": {
+          "type": "noauth"
+        },
         "url": "{{baseUrl}}/fees"
       },
       "event": [
@@ -496,12 +502,17 @@
       "name": "Technician reads fees (403)",
       "request": {
         "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{technicianToken}}"
-          }
-        ],
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{technicianToken}}",
+              "type": "string"
+            }
+          ]
+        },
         "url": "{{baseUrl}}/fees"
       },
       "event": [
@@ -513,6 +524,276 @@
               "pm.test('forbids technician', () => {",
               "  pm.response.to.have.status(403)",
               "  pm.expect(pm.response.json().code).to.eql('FORBIDDEN')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login resident",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"cudan\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('login resident', () => {",
+              "  pm.response.to.have.status(200)",
+              "})",
+              "pm.collectionVariables.set('residentToken', pm.response.json().token)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resident lists own payments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{residentToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/payments?householdId=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('resident sees only own household', () => {",
+              "  pm.response.to.have.status(200)",
+              "  const rows = pm.response.json()",
+              "  pm.expect(rows).to.be.an('array')",
+              "  rows.forEach((row) => pm.expect(row.householdId).to.eql(1))",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resident lists other household payments (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{residentToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/payments?householdId=2"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('hides other household', () => {",
+              "  pm.response.to.have.status(404)",
+              "  pm.expect(pm.response.json().code).to.eql('NOT_FOUND')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resident lists own utility bills",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{residentToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/utility-bills?householdId=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('resident sees only own utility bills', () => {",
+              "  pm.response.to.have.status(200)",
+              "  const rows = pm.response.json()",
+              "  rows.forEach((row) => pm.expect(row.householdId).to.eql(1))",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resident creates own transaction",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{residentToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 50000,\n  \"method\": \"BANK_TRANSFER\",\n  \"note\": \"Cư dân tự nộp\"\n}"
+        },
+        "url": "{{baseUrl}}/payments/{{paymentId}}/transactions"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('resident self-pay is pending with code', () => {",
+              "  pm.response.to.have.status(201)",
+              "  const body = pm.response.json()",
+              "  pm.collectionVariables.set('residentTransactionId', body.id)",
+              "  pm.expect(body.status).to.eql('PENDING')",
+              "  pm.expect(body.transactionCode).to.be.a('string')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resident approves transaction (403)",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{residentToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/transactions/{{residentTransactionId}}/approve"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('resident cannot approve', () => {",
+              "  pm.response.to.have.status(403)",
+              "  pm.expect(pm.response.json().code).to.eql('FORBIDDEN')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject resident transaction",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "{{baseUrl}}/transactions/{{residentTransactionId}}/reject"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('rejects transaction', () => {",
+              "  pm.response.to.have.status(200)",
+              "  pm.expect(pm.response.json().status).to.eql('REJECTED')",
+              "  pm.expect(pm.response.json().transactionCode).to.be.a('string')",
+              "})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resident pays other household payment (404)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{residentToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 50000,\n  \"method\": \"CASH\",\n  \"note\": \"Không thuộc hộ mình\"\n}"
+        },
+        "url": "{{baseUrl}}/payments/{{otherPaymentId}}/transactions"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('cannot pay other household', () => {",
+              "  pm.response.to.have.status(404)",
+              "  pm.expect(pm.response.json().code).to.eql('NOT_FOUND')",
               "})"
             ]
           }
@@ -558,6 +839,21 @@
     },
     {
       "key": "billId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otherPaymentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "residentToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "residentTransactionId",
       "value": "",
       "type": "string"
     }
