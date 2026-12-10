@@ -1,0 +1,1912 @@
+% Bao cao bai tap lon mon Nhap mon Cong nghe phan mem
+% De tai: Phan mem quan ly chung cu BlueMoon
+% Bien dich bang XeLaTeX (Tieng Viet dung fontspec)
+\documentclass[13pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}
+
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=2cm]{geometry}
+\usepackage{graphicx}
+\graphicspath{{img/}}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, shadows}
+
+\linespread{1.25}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\captionsetup{font=small, labelfont=bf, justification=centering}
+
+\definecolor{primaryblue}{HTML}{1E3A5C}
+\definecolor{accentgold}{HTML}{B8860B}
+\definecolor{lightgray}{HTML}{F2F4F7}
+
+\titleformat{\section}{\normalfont\bfseries\fontsize{15}{18}\selectfont}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalfont\bfseries\fontsize{13}{16}\selectfont}{\thesubsection.}{0.6em}{}
+\titleformat{\subsubsection}{\normalfont\bfseries\itshape\fontsize{13}{16}\selectfont}{\thesubsubsection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{18pt}{10pt}
+\titlespacing*{\subsection}{0pt}{14pt}{8pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\lstset{
+  language=bash,
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{lightgray},
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  rulecolor=\color{gray!50},
+  xleftmargin=6pt,
+  xrightmargin=6pt
+}
+
+% Kieu ve so do use case bang TikZ
+\tikzset{
+  actorlink/.style={thick, color=primaryblue!70},
+  usecase/.style={ellipse, draw=primaryblue, thick, fill=blue!4,
+    minimum width=3.4cm, minimum height=1.0cm, align=center,
+    font=\small, inner sep=2pt},
+  usecaseS/.style={ellipse, draw=primaryblue, thick, fill=blue!4,
+    minimum width=3.0cm, minimum height=0.85cm, align=center,
+    font=\footnotesize, inner sep=2pt},
+  boundary/.style={rectangle, rounded corners=10pt, draw=primaryblue,
+    thick, fill=yellow!3, inner sep=10pt},
+  includearrow/.style={-{Stealth[length=2.5mm]}, thick, dashed, color=accentgold},
+  blockbox/.style={rectangle, rounded corners=4pt, draw=primaryblue, thick,
+    fill=blue!5, align=center, font=\small, inner sep=6pt},
+  entitybox/.style={rectangle, draw=primaryblue, thick, fill=white,
+    align=left, font=\scriptsize, text width=3.3cm, inner sep=4pt},
+}
+
+% Ve tac nhan (stick figure): tham so la toa do tam va nhan ben duoi
+\newcommand{\vactor}[3]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[thick] (0,0.62) circle (0.17);
+    \draw[thick] (0,0.45) -- (0,-0.18);
+    \draw[thick] (-0.30,0.25) -- (0.30,0.25);
+    \draw[thick] (0,-0.18) -- (-0.24,-0.55);
+    \draw[thick] (0,-0.18) -- (0.24,-0.55);
+    \node[font=\footnotesize\bfseries, align=center] at (0,-0.85) {#3};
+  \end{scope}%
+}
+
+\begin{document}
+
+% ============================ TRANG BIA ============================
+\thispagestyle{empty}
+\begin{center}
+  {\large \textsc{ĐẠI HỌC BÁCH KHOA HÀ NỘI}}\\[4pt]
+  {\large \textsc{TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}}\\[18pt]
+  \begin{minipage}{0.35\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{hust_logo_first_page.png}
+  \end{minipage}\\[22pt]
+  {\large \textbf{BÀI TẬP LỚN MÔN: NHẬP MÔN CÔNG NGHỆ PHẦN MỀM}}\\[30pt]
+  {\fontsize{19}{24}\selectfont\textbf{PHẦN MỀM QUẢN LÝ CHUNG CƯ BLUEMOON}}\\[14pt]
+  {\large Hệ thống quản lý cư dân, thu phí và công nợ, phản ánh,\\
+  bảo trì thiết bị và gửi xe cho khu chung cư BlueMoon}\\[42pt]
+\end{center}
+
+\begin{center}
+\begin{tabular}{ll}
+  Lớp học phần: & IT3180 -- Nhập môn Công nghệ phần mềm\\
+  Nhóm thực hiện: & BlueMoon (5 thành viên)\\
+  Giảng viên hướng dẫn: & Nguyễn Mạnh Tuấn\\
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}
+  {\large Hà Nội, tháng 12 năm 2026}
+\end{center}
+\newpage
+
+% ======================= DANH SACH THANH VIEN ======================
+\thispagestyle{fancy}
+\begin{center}
+  {\large\bfseries DANH SÁCH THÀNH VIÊN NHÓM}
+\end{center}
+\vspace{6pt}
+
+\begin{center}
+\small
+\begin{longtable}{|c|l|c|l|p{4.6cm}|}
+\hline
+\textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Email} & \textbf{Phần công việc được giao} \\
+\hline
+\endfirsthead
+\hline
+\textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Email} & \textbf{Phần công việc được giao} \\
+\hline
+\endhead
+1 & Lê Tùng Lâm & 202416259 & lam.lt2416259@sis.hust.edu.vn & Nhóm trưởng. Hạ tầng hệ thống, đăng nhập/phân quyền, thông báo, thống kê, tích hợp các phân hệ. \\
+\hline
+2 & Dương Đức Anh & 202416126 & anh.dd2416126@sis.hust.edu.vn & UC02 -- Quản lý thu phí và công nợ: khoản thu, phiếu thu, giao dịch thanh toán, thu hộ điện/nước/internet, cổng cư dân xem hóa đơn và tự nộp tiền. \\
+\hline
+3 & Phạm Trung Kiên & 202416252 & kien.pt2416252@sis.hust.edu.vn & UC01 -- Quản lý cư dân và căn hộ: hộ gia đình, nhân khẩu, biến động nhân khẩu. \\
+\hline
+4 & Nguyễn Minh Đức & 202416162 & duc.nm2416162@sis.hust.edu.vn & UC03 -- Quản lý phản ánh, yêu cầu dịch vụ; UC05 -- Quản lý đăng ký gửi xe và thẻ gửi xe. \\
+\hline
+5 & Vũ Tùng Sơn & 202416337 & son.vt2416337@sis.hust.edu.vn & UC04 -- Quản lý bảo trì và vận hành: thiết bị, lịch bảo trì, công việc bảo trì, kỹ thuật viên. \\
+\hline
+\end{longtable}
+\end{center}
+
+% (thong tin thanh vien day du)
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================ LOI NOI DAU ==========================
+\section*{LỜI NÓI ĐẦU}
+\addcontentsline{toc}{section}{LỜI NÓI ĐẦU}
+
+Nhóm chúng em đã chọn đề tài ``Phần mềm quản lý chung cư BlueMoon'' vì quản lý chung cư là một bài toán thực tế quen thuộc: ban quản lý phải theo dõi đồng thời nhiều nhóm thông tin như hộ khẩu, nhân khẩu, các khoản phí, hóa đơn, phản ánh của cư dân, lịch bảo trì thiết bị và gửi xe. Khi số lượng căn hộ tăng lên, việc quản lý thủ công bằng giấy tờ và bảng tính rời rạc dễ gây sai sót, trùng lặp và chậm trễ trong xử lý.
+
+Phần mềm BlueMoon được xây dựng nhằm số hóa các nghiệp vụ trên trong một hệ thống tập trung, gồm hai phân hệ chính: cổng Ban quản lý (Admin Portal) cho quản trị viên, ban quản lý, kế toán và kỹ thuật viên; cổng Cư dân (Resident WebApp) cho phép cư dân xem thông tin hộ của mình, xem hóa đơn, tự nộp tiền, gửi phản ánh và đăng ký gửi xe. Hệ thống dùng chung một cơ sở dữ liệu, một cơ chế đăng nhập và phân quyền theo vai trò.
+
+Về mặt kỹ thuật, hệ thống được xây dựng theo kiến trúc client -- server tách lớp rõ ràng: giao diện React chạy trên trình duyệt, backend Spring Boot cung cấp API REST bảo vệ bằng JWT, cơ sở dữ liệu MySQL lưu trữ dữ liệu nghiệp vụ. Báo cáo này mô tả toàn bộ quá trình từ khảo sát, phân tích yêu cầu, đặc tả use case, thiết kế hệ thống, xây dựng chương trình minh họa đến kiểm thử và hướng dẫn cài đặt, sử dụng.
+
+Báo cáo gồm bảy chương:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Chương 1} giới thiệu đề tài, mục tiêu, phạm vi và công nghệ sử dụng.
+  \item \textbf{Chương 2} mô tả bài toán, khảo sát hiện trạng quản lý thủ công và xác định thông tin cơ bản cho từng nghiệp vụ.
+  \item \textbf{Chương 3} đặc tả yêu cầu và phân tích hệ thống: tác nhân, danh sách use case, biểu đồ use case và đặc tả chi tiết các use case chính.
+  \item \textbf{Chương 4} trình bày thiết kế hệ thống: kiến trúc phần mềm, thiết kế cơ sở dữ liệu, thiết kế API và cơ chế phân quyền.
+  \item \textbf{Chương 5} trình bày chương trình minh họa với giao diện thực tế của từng chức năng.
+  \item \textbf{Chương 6} trình bày kế hoạch và kết quả kiểm thử: kiểm thử đơn vị tự động, kiểm thử API, kiểm thử chức năng qua trình duyệt và kiểm thử phân quyền.
+  \item \textbf{Chương 7} hướng dẫn cài đặt và sử dụng hệ thống.
+\end{itemize}
+
+Cuối báo cáo là phần Kết luận và hướng phát triển, cùng danh mục tài liệu tham khảo.
+
+% ============================ CHUONG 1 =============================
+\newpage
+\section{CHƯƠNG 1. GIỚI THIỆU DỰ ÁN}
+
+\subsection{Giới thiệu đề tài}
+
+Đề tài ``Phần mềm quản lý chung cư BlueMoon'' được xây dựng để số hóa các nghiệp vụ đang thường gặp ở một khu chung cư: quản lý hộ gia đình, quản lý nhân khẩu trong từng hộ, quản lý các loại phí, phát hành hóa đơn, ghi nhận thanh toán và tiếp nhận các yêu cầu hành chính từ cư dân.
+
+Từ góc nhìn vận hành, hệ thống không chỉ là một nơi lưu dữ liệu, mà còn là công cụ hỗ trợ ra quyết định cho ban quản lý. Khi thông tin được tập trung, việc tra cứu lịch sử, đối soát công nợ, theo dõi dịch vụ đang sử dụng và xử lý phản ánh sẽ nhanh hơn, ít trùng lặp hơn và giảm phụ thuộc vào giấy tờ rời rạc.
+
+Phạm vi đề tài phù hợp với bài tập lớn môn học và đủ lớn để thể hiện phân tích, thiết kế, tổ chức dữ liệu và kiểm thử, nhưng vẫn kiểm soát được trong một sản phẩm mẫu chạy thực tế.
+
+Hệ thống bao gồm năm nghiệp vụ chính:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{UC01 -- Quản lý cư dân và căn hộ:} hộ gia đình, nhân khẩu, biến động nhân khẩu.
+  \item \textbf{UC02 -- Quản lý thu phí và công nợ:} khoản thu, sinh hóa đơn, ghi nhận thanh toán, duyệt giao dịch, thu hộ điện/nước/internet.
+  \item \textbf{UC03 -- Quản lý phản ánh, yêu cầu dịch vụ:} cư dân gửi phản ánh, ban quản lý phân loại, giao việc và phản hồi.
+  \item \textbf{UC04 -- Quản lý bảo trì và vận hành:} thiết bị, lịch bảo trì, công việc bảo trì, phân công kỹ thuật viên.
+  \item \textbf{UC05 -- Quản lý đăng ký gửi xe và thẻ gửi xe:} cư dân đăng ký xe, ban quản lý duyệt, cấp/khóa/cấp lại thẻ.
+\end{itemize}
+
+Bên cạnh đó là các phân hệ dùng chung: xác thực và tài khoản, thông báo trong ứng dụng, báo cáo thống kê.
+
+\subsection{Mục tiêu của hệ thống}
+
+\begin{itemize}[leftmargin=*]
+  \item Quản lý tập trung thông tin hộ khẩu, nhân khẩu và tài khoản đăng nhập.
+  \item Hỗ trợ ban quản lý duyệt các yêu cầu dịch vụ, đăng ký gửi xe và các đơn khai báo hành chính.
+  \item Theo dõi các khoản phí, hóa đơn và trạng thái thanh toán theo từng hộ.
+  \item Cung cấp cho cư dân khả năng xem hóa đơn, tự nộp tiền, đăng ký gửi xe, khai báo tạm trú/tạm vắng và gửi phản ánh.
+  \item Giảm thao tác thủ công, giảm sai sót khi ghi chép và tăng tốc độ xử lý nghiệp vụ.
+  \item Đảm bảo phân quyền rõ ràng: mỗi người dùng chỉ thấy và thao tác trên dữ liệu thuộc quyền của mình.
+\end{itemize}
+
+\subsection{Phạm vi hệ thống}
+
+Phiên bản hiện tại của hệ thống chia thành hai phân hệ chính: Ban quản lý và Cư dân.
+
+\begin{itemize}[leftmargin=*]
+  \item Phân hệ Ban quản lý có quyền duyệt, cập nhật và phát hành dữ liệu nghiệp vụ.
+  \item Phân hệ Cư dân cho phép xem thông tin, tạo yêu cầu và theo dõi tình trạng xử lý.
+\end{itemize}
+
+Các chức năng chính thể hiện trong mã nguồn gồm: đăng nhập/đăng ký, tạo hộ khẩu và cấp tài khoản, quản lý nhân khẩu và hộ, duyệt dịch vụ, tạo hóa đơn, thanh toán hóa đơn, quản lý danh mục dịch vụ, khai báo tạm trú/tạm vắng, đặt lịch tiện ích, phát thông báo và xử lý phản ánh — cùng với quản lý bảo trì thiết bị và gửi xe.
+
+Chưa nằm trong phạm vi phiên bản này: thanh toán điện tử qua cổng ngân hàng/ví (cư dân nộp tiền bằng chuyển khoản ngoài hệ thống rồi ghi nhận chờ duyệt), gửi email/SMS thật, ứng dụng di động native và triển khai lên máy chủ công cộng. Phần Kết luận sẽ trình bày các hướng phát triển này.
+
+\subsection{Công nghệ sử dụng}
+
+\begin{center}
+\small
+\begin{tabular}{|p{3.2cm}|p{4.2cm}|p{7.4cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Công nghệ} & \textbf{Ghi chú} \\
+\hline
+Backend & Java 21, Spring Boot 3.4 & API REST, Spring Security bảo vệ bằng JWT, Spring Data JPA \\
+\hline
+Cơ sở dữ liệu & MySQL 8/9 & Lưu trữ toàn bộ dữ liệu nghiệp vụ; schema do script SQL quản lý \\
+\hline
+Bảo mật & JWT (JJWT), BCrypt & Token không trạng thái; mật khẩu băm BCrypt \\
+\hline
+Frontend & React 19, Vite 8, React Router 7 & Giao diện chạy trên trình duyệt, HashRouter \\
+\hline
+Giao tiếp & REST API / JSON & Mọi HTTP đi qua một lớp client dùng chung (apiClient) \\
+\hline
+Kiểm thử & JUnit 5, Spring Boot Test, Postman/Newman & Test tự động chạy trên MySQL thật \\
+\hline
+Quản lý mã nguồn & Git, GitHub & Mỗi nhiệm vụ một nhánh, một PR được review trước khi merge \\
+\hline
+\end{tabular}
+\end{center}
+
+Trong thư mục mã nguồn, frontend được tổ chức theo các thư mục \texttt{features/<domain>/} cho nghiệp vụ mới và \texttt{pages/} cho các trang dùng chung; backend tổ chức theo các lớp \texttt{controller}, \texttt{service}, \texttt{repository}, \texttt{entity}, \texttt{dto}. Cách tổ chức này phù hợp với kiến trúc client -- server, giúp kiểm thử và phân công rõ ràng theo từng nghiệp vụ.
+
+\subsection{Phân công và định hướng thực hiện}
+
+Nhóm thống nhất áp dụng phương pháp phát triển linh hoạt và phân chia công việc dựa trên cấu trúc phân hệ của hệ thống, đồng thời tối ưu hóa khả năng của từng thành viên trong nhóm 5 người. Định hướng này nhằm đảm bảo tính đồng bộ giữa mã nguồn và nội dung báo cáo.
+
+Mỗi thành viên phụ trách một lát cắt nghiệp vụ xuyên suốt từ dữ liệu (entity, repository), nghiệp vụ (service, controller, DTO) đến giao diện (trang React, lớp gọi API), tránh sửa chéo file của nhau:
+
+\begin{center}
+\small
+\begin{tabular}{|p{3.4cm}|p{7.6cm}|p{3.8cm}|}
+\hline
+\textbf{Thành viên} & \textbf{Công việc được giao} & \textbf{Đánh giá} \\
+\hline
+Lê Tùng Lâm & Nền móng hệ thống: khởi tạo dự án, đăng nhập/xác thực JWT và phân quyền, khung hai giao diện, thông báo, thống kê, tích hợp các phân hệ, tài liệu. & Hoàn thành tốt \\
+\hline
+Dương Đức Anh & UC02 thu phí và công nợ: khoản thu, phiếu thu, giao dịch thanh toán (kèm mã biên lai), hóa đơn thu hộ, trang cư dân xem hóa đơn và tự nộp tiền, bộ kiểm thử Postman UC02. & Hoàn thành tốt \\
+\hline
+Phạm Trung Kiên & UC01 cư dân và căn hộ: hộ gia đình, nhân khẩu, biến động nhân khẩu, trang ``Hộ của tôi'' cho cư dân. & Hoàn thành tốt \\
+\hline
+Nguyễn Minh Đức & UC03 phản ánh và yêu cầu dịch vụ; UC05 đăng ký gửi xe và thẻ gửi xe. & Hoàn thành tốt \\
+\hline
+Vũ Tùng Sơn & UC04 bảo trì và vận hành: thiết bị, lịch bảo trì, công việc bảo trì, kỹ thuật viên. & Hoàn thành tốt \\
+\hline
+\end{tabular}
+\end{center}
+
+Quy trình làm việc chung của nhóm gồm 8 bước: nhận việc theo mã nhiệm vụ, đọc đặc tả và code hiện tại, chốt cách làm, chốt phạm vi file, lập trình theo từng mốc, tự kiểm bằng lệnh thật, mở Pull Request (tối đa 400 dòng) và review trước khi merge. Các file dùng chung (định tuyến, cấu hình bảo mật, thư viện giao diện) do nhóm trưởng phụ trách để tránh xung đột.
+
+% ============================ CHUONG 2 =============================
+\newpage
+\section{CHƯƠNG 2. KHẢO SÁT VÀ PHÂN TÍCH YÊU CẦU}
+
+\subsection{Mô tả bài toán}
+
+BlueMoon là một khu chung cư cần quản lý đồng thời nhiều nhóm thông tin, bao gồm hộ khẩu, nhân khẩu, danh mục khoán thu, các loại phí, hóa đơn, đơn khai báo hành chính, phản ánh của cư dân, lịch bảo trì và gửi xe, thông báo và phản ánh. Trong quá trình vận hành, các đối tượng dữ liệu này có quan hệ ràng buộc chặt chẽ với nhau; chẳng hạn, một hộ khẩu chỉ có thể phát sinh hóa đơn khi đã được khởi tạo trong hệ thống, một nhân khẩu phải được gắn với một hộ cụ thể và một đăng ký dịch vụ chỉ có giá trị khi trạng thái xử lý được cập nhật đầy đủ.
+
+Hệ thống phục vụ hai nhóm người dùng chính là Ban quản lý và Cư dân. Ban quản lý thực hiện các nghiệp vụ quản trị như tạo hộ khẩu, cấp tài khoản, thêm nhân khẩu, duyệt đăng ký dịch vụ, phát hành hóa đơn, cập nhật trạng thái thanh toán và xử lý các yêu cầu khai báo, phản ánh. Cư dân chủ yếu thực hiện các nghiệp vụ tra cứu và gửi yêu cầu như xem hóa đơn, đăng ký dịch vụ, khai báo tạm trú/tạm vắng, đặt lịch tiện ích và gửi phản ánh.
+
+Cấu trúc dữ liệu trong file SQL cho thấy các thực thể nghiệp vụ chính đã được tổ chức tương đối rõ ràng, với khóa chính riêng và các ràng buộc khóa ngoại để bảo đảm tính liên kết. Đây là cơ sở cho việc xây dựng các sơ đồ phân tích và thiết kế ở các phần tiếp theo.
+
+\subsection{Khảo sát hiện trạng}
+
+Việc khảo sát hiện trạng được thực hiện thông qua việc nghiên cứu quy trình nghiệp vụ và hồ sơ dữ liệu thực tế tại một số khu chung cư tương đương với Chung cư BlueMoon, tập trung vào các nghiệp vụ chính là quản lý hộ khẩu, nhân khẩu và quản lý thu chi tài chính.
+
+\subsubsection{Hiện trạng quản lý thủ công}
+
+Hầu hết các hoạt động tại chung cư đều đang được thực hiện theo phương thức truyền thống:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Quản lý thông tin cư dân:} Hồ sơ hộ khẩu, nhân khẩu, thông tin chủ hộ được lưu trữ chủ yếu bằng giấy tờ hoặc các file Excel rời rạc. Khi có thay đổi (chuyển đi, tạm trú/tạm vắng, thêm nhân khẩu mới), nhân viên quản lý phải cập nhật thủ công, dễ dẫn đến thiếu sót hoặc trùng lặp dữ liệu.
+  \item \textbf{Quản lý dịch vụ và thu phí:} Việc tính toán các loại phí dịch vụ (như tiền nước, phí quản lý, phí gửi xe) được thực hiện bằng tay hoặc trên các bảng tính Excel. Hóa đơn được in ra và phân phát trực tiếp đến từng hộ dân.
+  \item \textbf{Giao tiếp và xử lý yêu cầu:} Các yêu cầu của cư dân (đăng ký dịch vụ, đặt lịch tiện ích, gửi phản ánh) thường được gửi qua giấy tờ, điện thoại hoặc email. Ban quản lý phải ghi nhận, phân loại và theo dõi trạng thái xử lý bằng sổ sách, gây mất thời gian và khó khăn trong việc đối soát.
+\end{itemize}
+
+\subsubsection{Phân tích các vấn đề và hạn chế}
+
+Phương pháp quản lý hiện tại bộc lộ nhiều điểm hạn chế, là lý do thúc đẩy việc xây dựng hệ thống quản lý tập trung cắt giảm tổng hợp từ nhiều nguồn dữ liệu khác nhau, không có cái nhìn tổng quan theo thời gian thực.
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Thiếu minh bạch với cư dân:} Cư dân không chủ động theo dõi được chi tiết hóa đơn, trạng thái đăng ký dịch vụ hay tình trạng xử lý phản ánh, dẫn đến những thắc mắc hoặc khiếu nại không cần thiết.
+  \item \textbf{Tính thiếu chính xác:} Việc tính toán phí thủ công dễ xảy ra sai sót về số học, đặc biệt khi áp dụng nhiều loại phí với đơn vị tính khác nhau.
+  \item \textbf{Hiệu suất công việc thấp:} Nhân viên Ban quản lý mất nhiều thời gian cho các công việc lặp đi lặp lại như nhập liệu, kiểm tra công nợ và in/phát hóa đơn.
+  \item \textbf{Khó khăn trong tra cứu và báo cáo:} Khi cần tra cứu lịch sử thanh toán hoặc thống kê số lượng nhân khẩu/hộ khẩu, Ban quản lý phải mất nhiều thời gian tổng hợp từ nhiều nguồn.
+\end{itemize}
+
+Việc phát triển Phần mềm Quản lý Chung cư BlueMoon sẽ giải quyết các hạn chế trên bằng cách số hóa toàn bộ quy trình, tập trung dữ liệu vào một nơi duy nhất, từ đó cải thiện tốc độ xử lý nghiệp vụ và tăng cường tương tác với cư dân.
+
+\subsection{Xác định thông tin cơ bản cho nghiệp vụ}
+
+\subsubsection{Dành cho Ban quản lý}
+
+\textbf{Nghiệp vụ: Quản lý hộ khẩu và nhân khẩu}
+
+Chức năng thêm mới và quản lý nhân khẩu, hộ gia đình:
+
+\begin{center}\small
+\begin{tabular}{|p{4.6cm}|p{4.6cm}|p{5.6cm}|}
+\hline
+\textbf{Input} & \textbf{Process} & \textbf{Output} \\
+\hline
+Thông tin hộ gia đình, nhân khẩu (họ tên, CCCD, ngày sinh, vai trò) & Kiểm tra / Lưu trữ & Dữ liệu nhân khẩu được lưu trữ và quản lý theo danh sách trong hệ thống \\
+\hline
+\end{tabular}
+\end{center}
+
+Chức năng báo chuyển đi:
+
+\begin{center}\small
+\begin{tabular}{|p{4.6cm}|p{4.6cm}|p{5.6cm}|}
+\hline
+\textbf{Input} & \textbf{Process} & \textbf{Output} \\
+\hline
+Thông tin căn hộ và ngày chuyển đi của hộ gia đình & Kiểm tra / Cập nhật & Trạng thái căn hộ được cập nhật thành ``Trống'', lịch sử chuyển đi được lưu lại, thu hồi lại tài khoản hộ khẩu \\
+\hline
+\end{tabular}
+\end{center}
+
+Chức năng cấp tài khoản hệ thống cho chủ hộ:
+
+\begin{center}\small
+\begin{tabular}{|p{4.6cm}|p{4.6cm}|p{5.6cm}|}
+\hline
+\textbf{Input} & \textbf{Process} & \textbf{Output} \\
+\hline
+Số phòng, thông tin của chủ hộ & Tạo tài khoản / Lưu trữ & Tài khoản được tạo và thông tin đăng nhập được cấp phát cho cư dân \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Nghiệp vụ: Quản lý tài chính và thống kê}
+
+Chức năng phát hành hóa đơn hàng tháng:
+
+\begin{center}\small
+\begin{tabular}{|p{4.6cm}|p{4.6cm}|p{5.6cm}|}
+\hline
+\textbf{Input} & \textbf{Process} & \textbf{Output} \\
+\hline
+Dữ liệu dịch vụ đã đăng ký, các khoản phí cố định (tiền nhà, phí quản lý chung) & Tính toán / Tạo hóa đơn / Lưu trữ & Hóa đơn chi tiết từng tháng được tạo và lưu trữ trên hệ thống để gửi đến cư dân \\
+\hline
+\end{tabular}
+\end{center}
+
+Chức năng cập nhật trạng thái thu tiền:
+
+\begin{center}\small
+\begin{tabular}{|p{4.6cm}|p{4.6cm}|p{5.6cm}|}
+\hline
+\textbf{Input} & \textbf{Process} & \textbf{Output} \\
+\hline
+Thông tin xác nhận đã đóng tiền từ cư dân / Biên lai thu tiền & Kiểm tra / Cập nhật & Trạng thái hóa đơn của căn hộ chuyển sang ``Đã thu'' \\
+\hline
+\end{tabular}
+\end{center}
+
+Chức năng thống kê và quản lý giá dịch vụ:
+
+\begin{center}\small
+\begin{tabular}{|p{4.6cm}|p{4.6cm}|p{5.6cm}|}
+\hline
+\textbf{Input} & \textbf{Process} & \textbf{Output} \\
+\hline
+Yêu cầu thống kê số lượng dịch vụ, lợi nhuận của tháng, chỉnh sửa giá dịch vụ, thêm các loại dịch vụ & Tính toán / Hiển thị / Cập nhật & Thống kê yêu cầu được hiển thị trên màn hình dưới dạng bảng/biểu đồ. Giá dịch vụ thay đổi, thêm các dịch vụ mới \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Nghiệp vụ: Xử lý đơn từ và truyền thông}
+
+Chức năng xử lý và phê duyệt đơn từ (Tạm trú/Tạm vắng):
+
+\begin{center}\small
+\begin{tabular}{|p{4.6cm}|p{4.6cm}|p{5.6cm}|}
+\hline
+\textbf{Input} & \textbf{Process} & \textbf{Output} \\
+\hline
+Nội dung thông báo (tiêu đề, chi tiết, tệp đính kèm) & Tạo mới / Lưu trữ / Phân phối & Trạng thái đơn được cập nhật và hệ thống thông báo kết quả cho cư dân \\
+\hline
+\end{tabular}
+\end{center}
+
+Chức năng phát hành thông báo toàn chung cư:
+
+\begin{center}\small
+\begin{tabular}{|p{4.6cm}|p{4.6cm}|p{5.6cm}|}
+\hline
+\textbf{Input} & \textbf{Process} & \textbf{Output} \\
+\hline
+Quyết định của Ban quản lý đối với đơn từ (Duyệt / Từ chối) & Cập nhật trạng thái / Lưu trữ & Thông báo được hiển thị trên bảng tin chung của giao diện Cư dân \\
+\hline
+\end{tabular}
+\end{center}
+
+Chức năng tiếp nhận và cập nhật tiến độ phản ánh:
+
+\begin{center}\small
+\begin{tabular}{|p{4.6cm}|p{4.6cm}|p{5.6cm}|}
+\hline
+\textbf{Input} & \textbf{Process} & \textbf{Output} \\
+\hline
+Trạng thái xử lý sự cố / phản ánh (Đang tiến hành / Đã hoàn tất) & Kiểm tra / Cập nhật & Tiến độ xử lý được cập nhật vào danh sách để cư dân theo dõi \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection{Dành cho Cư dân}
+
+\textbf{Nghiệp vụ: Quản lý thông tin hộ gia đình}
+
+Chức năng xem thông tin hộ và nhân khẩu của mình:
+
+\begin{center}\small
+\begin{tabular}{|p{4.6cm}|p{4.6cm}|p{5.6cm}|}
+\hline
+\textbf{Input} & \textbf{Process} & \textbf{Output} \\
+\hline
+Tài khoản đăng nhập của cư dân & Xác thực / Truy vấn & Thông tin hộ gia đình và danh sách nhân khẩu thuộc hộ được hiển thị \\
+\hline
+\end{tabular}
+\end{center}
+
+Chức năng khai báo tạm trú/tạm vắng:
+
+\begin{center}\small
+\begin{tabular}{|p{4.6cm}|p{4.6cm}|p{5.6cm}|}
+\hline
+\textbf{Input} & \textbf{Process} & \textbf{Output} \\
+\hline
+Thông tin nhân khẩu, thời gian tạm trú/tạm vắng, lý do & Kiểm tra / Lưu trữ & Đơn khai báo được ghi nhận ở trạng thái chờ xử lý \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Nghiệp vụ: Tài chính và dịch vụ}
+
+Chức năng xem hóa đơn và thanh toán:
+
+\begin{center}\small
+\begin{tabular}{|p{4.6cm}|p{4.6cm}|p{5.6cm}|}
+\hline
+\textbf{Input} & \textbf{Process} & \textbf{Output} \\
+\hline
+Hóa đơn thuộc hộ của cư dân, số tiền nộp, phương thức & Kiểm tra dư nợ / Tạo giao dịch chờ duyệt & Giao dịch được ghi nhận ở trạng thái chờ xử lý kèm mã biên lai \\
+\hline
+\end{tabular}
+\end{center}
+
+Chức năng đăng ký dịch vụ/gửi xe và đặt lịch tiện ích:
+
+\begin{center}\small
+\begin{tabular}{|p{4.6cm}|p{4.6cm}|p{5.6cm}|}
+\hline
+\textbf{Input} & \textbf{Process} & \textbf{Output} \\
+\hline
+Thông tin dịch vụ/phương tiện, thời gian sử dụng & Kiểm tra / Lưu trữ & Yêu cầu được ghi nhận ở trạng thái chờ duyệt \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Nghiệp vụ: Tương tác và phản ánh}
+
+Chức năng gửi và theo dõi phản ánh:
+
+\begin{center}\small
+\begin{tabular}{|p{4.6cm}|p{4.6cm}|p{5.6cm}|}
+\hline
+\textbf{Input} & \textbf{Process} & \textbf{Output} \\
+\hline
+Loại phản ánh, mức ưu tiên, nội dung & Kiểm tra / Lưu trữ & Phản ánh được tạo với mã riêng và trạng thái ``Mới'' để theo dõi \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Xây dựng biểu đồ phân cấp chức năng}
+
+Hệ thống được phân cấp thành các chức năng lớn tương ứng với năm nghiệp vụ và hai phân hệ dùng chung (xác thực, thông báo/thống kê). Sơ đồ phân cấp chức năng được trình bày ở Hình~\ref{fig:phan-cap}.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth]
+  \node[blockbox, fill=primaryblue, text=white, minimum width=4.2cm] (root) at (0,0)
+    {\textbf{Hệ thống QL Chung cư BlueMoon}};
+  \def\yB{-1.7}
+  \def\yC{-2.75}
+  \node[blockbox, minimum width=2.35cm] (a1) at (-6.5,\yB) {UC01\\Cư dân \& căn hộ};
+  \node[blockbox, minimum width=2.35cm] (a2) at (-3.9,\yB) {UC02\\Thu phí \& công nợ};
+  \node[blockbox, minimum width=2.35cm] (a3) at (-1.3,\yB) {UC03\\Phản ánh};
+  \node[blockbox, minimum width=2.35cm] (a4) at (1.3,\yB) {UC04\\Bảo trì};
+  \node[blockbox, minimum width=2.35cm] (a5) at (3.9,\yB) {UC05\\Gửi xe \& thẻ};
+  \node[blockbox, minimum width=2.35cm] (a6) at (6.5,\yB) {Dùng chung\\Auth, TB, Thống kê};
+  \foreach \a in {a1,a2,a3,a4,a5,a6} \draw[thick, color=primaryblue] (root) -- (\a);
+  \node[align=center] (a1c) at (-6.5,\yC) {Hộ gia đình\\Nhân khẩu\\Biến động};
+  \node[align=center] (a2c) at (-3.9,\yC) {Khoản thu\\Phiếu thu\\Duyệt giao dịch\\Thu hộ};
+  \node[align=center] (a3c) at (-1.3,\yC) {Gửi phản ánh\\Phân loại\\Phản hồi\\Gộp trùng};
+  \node[align=center] (a4c) at (1.3,\yC) {Thiết bị\\Lịch bảo trì\\Công việc};
+  \node[align=center] (a5c) at (3.9,\yC) {Đăng ký xe\\Duyệt yêu cầu\\Cấp/khóa thẻ};
+  \node[align=center] (a6c) at (6.5,\yC) {Đăng nhập\\Thông báo\\Báo cáo};
+  \draw[thick, color=primaryblue] (a1) -- (a1c);
+  \draw[thick, color=primaryblue] (a2) -- (a2c);
+  \draw[thick, color=primaryblue] (a3) -- (a3c);
+  \draw[thick, color=primaryblue] (a4) -- (a4c);
+  \draw[thick, color=primaryblue] (a5) -- (a5c);
+  \draw[thick, color=primaryblue] (a6) -- (a6c);
+\end{tikzpicture}
+\caption{Biểu đồ phân cấp chức năng của hệ thống}
+\label{fig:phan-cap}
+\end{figure}
+
+\subsection{Kế hoạch dự án và rủi ro}
+
+Dự án được thực hiện trong 15 ngày theo lịch đã chốt, chia thành 4 giai đoạn: (G1) dựng nền móng cấu trúc dữ liệu và API đọc, (G2) hoàn thiện API ghi và giao diện nhân viên cho từng nghiệp vụ, (G3) mở cổng cư dân gồm các luồng tự phục vụ (xem hóa đơn và nộp tiền, gửi phản ánh, đăng ký gửi xe, xem hộ), (G4) dữ liệu mẫu đầy đủ, kiểm thử tích hợp và hoàn thiện báo cáo. Mỗi giai đoạn kết thúc bằng việc chạy dữ liệu mẫu trên cơ sở dữ liệu sạch và rà soát phạm vi file thay đổi.
+
+Một số rủi ro chính đã được xác định từ đầu dự án:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Xung đột khi nhiều người sửa file dùng chung} (định tuyến, cấu hình bảo mật, thư viện giao diện): nhóm quy định mỗi người chỉ sửa file trong lát cắt của mình; file dùng chung chỉ nhóm trưởng sửa, thay đổi phải được thông báo trước.
+  \item \textbf{Lệch đặc tả giữa các phân hệ} (trạng thái, quyền, định dạng dữ liệu trả về): đặc tả kiến trúc hệ thống là nguồn sự thật duy nhất; mọi endpoint/bảng/trạng thái mới ngoài đặc tả phải hỏi trước khi làm.
+  \item \textbf{Trễ tiến độ ở một nghiệp vụ} ảnh hưởng đến dữ liệu mẫu dùng chung: dữ liệu mẫu được gom ở giai đoạn cuối trên cơ sở dữ liệu sạch để phát hiện sớm thiếu sót.
+  \item \textbf{Lỗi tích hợp cổng cư dân} (phân quyền theo hộ): kiểm thử phân quyền được thực hiện bằng cả test tự động và kiểm thử trình duyệt với các tài khoản mẫu.
+\end{itemize}
+
+% ============================ CHUONG 3 =============================
+\newpage
+\section{CHƯƠNG 3. ĐẶC TẢ YÊU CẦU VÀ PHÂN TÍCH HỆ THỐNG}
+
+\subsection{Tác nhân của hệ thống}
+
+\begin{center}
+\small
+\begin{longtable}{|c|p{3.2cm}|p{10.6cm}|}
+\hline
+\textbf{STT} & \textbf{Tác nhân} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+\hline
+\textbf{STT} & \textbf{Tác nhân} & \textbf{Mô tả} \\
+\hline
+\endhead
+1 & Quản trị viên (ADMIN) & Toàn quyền hệ thống; quản lý tài khoản nhân viên; cấu hình; xem mọi báo cáo. \\
+\hline
+2 & Ban quản lý (MANAGER) & Quản lý hộ, nhân khẩu, phản ánh, bảo trì, gửi xe; duyệt yêu cầu; xem báo cáo; với tài chính chỉ được đọc. \\
+\hline
+3 & Kế toán (ACCOUNTANT) & Quản lý khoản thu, thu phí, công nợ, thu hộ điện/nước/internet; là người duy nhất ghi nhận và duyệt giao dịch thanh toán; xem báo cáo tài chính. \\
+\hline
+4 & Kỹ thuật viên (TECHNICIAN) & Xem công việc bảo trì được giao cho mình; cập nhật tiến độ và kết quả; không thấy dữ liệu tài chính, nhân khẩu. \\
+\hline
+5 & Cư dân (RESIDENT) & Xem hóa đơn của hộ mình, tự nộp tiền chờ duyệt, gửi phản ánh, đăng ký gửi xe, xem thông báo; chỉ thấy dữ liệu thuộc hộ của mình. \\
+\hline
+\end{longtable}
+\end{center}
+
+Tài khoản cư dân liên kết với nhân khẩu qua \texttt{users.resident\_id} (duy nhất, có thể null với tài khoản nhân viên). Tài khoản kỹ thuật liên kết với hồ sơ kỹ thuật viên qua \texttt{technicians.user\_id}. Nhờ đó hệ thống xác định được phạm vi dữ liệu của cư dân và kỹ thuật viên từ chính phiên đăng nhập, thay vì tin vào tham số do giao diện gửi lên.
+
+\subsection{Danh sách use case}
+
+\begin{center}
+\footnotesize
+\begin{longtable}{|c|p{5.2cm}|p{4.6cm}|c|}
+\hline
+\textbf{Mã UC} & \textbf{Tên use case} & \textbf{Tác nhân} & \textbf{Độ phức tạp} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mã UC} & \textbf{Tên use case} & \textbf{Tác nhân} & \textbf{Độ phức tạp} \\
+\hline
+\endhead
+UC00.1 & Đăng nhập & Tất cả & Dễ \\
+\hline
+UC01.1 & Thêm hộ gia đình & Ban quản lý & Trung bình \\
+\hline
+UC01.2 & Thêm nhân khẩu & Ban quản lý & Trung bình \\
+\hline
+UC01.3 & Ghi nhận biến động nhân khẩu & Ban quản lý & Trung bình \\
+\hline
+UC01.4 & Cư dân xem hộ của mình & Cư dân & Dễ \\
+\hline
+UC02.1 & Tạo khoản thu & Kế toán & Trung bình \\
+\hline
+UC02.2 & Sinh hóa đơn hàng loạt & Kế toán & Trung bình \\
+\hline
+UC02.3 & Ghi nhận thanh toán (tiền mặt/chuyển khoản) & Kế toán, Cư dân & Trung bình \\
+\hline
+UC02.4 & Duyệt / từ chối giao dịch thanh toán & Kế toán & Trung bình \\
+\hline
+UC02.5 & Thu hộ điện, nước, internet & Kế toán & Trung bình \\
+\hline
+UC02.6 & Xem công nợ, lịch sử và mã biên lai & Cư dân & Dễ \\
+\hline
+UC03.1 & Gửi phản ánh & Cư dân & Dễ \\
+\hline
+UC03.2 & Tiếp nhận, phân loại và phản hồi phản ánh & Ban quản lý & Trung bình \\
+\hline
+UC04.1 & Quản lý thiết bị và lịch bảo trì & Ban quản lý & Trung bình \\
+\hline
+UC04.2 & Cập nhật tiến độ công việc bảo trì & Kỹ thuật viên & Dễ \\
+\hline
+UC05.1 & Đăng ký gửi xe & Cư dân & Dễ \\
+\hline
+UC05.2 & Duyệt đăng ký và cấp thẻ gửi xe & Ban quản lý & Trung bình \\
+\hline
+UC06.1 & Nhận và đánh dấu đã đọc thông báo & Tất cả & Dễ \\
+\hline
+UC06.2 & Xem thống kê, báo cáo & Quản trị viên, Ban quản lý, Kế toán & Dễ \\
+\hline
+\end{longtable}
+\end{center}
+
+\subsection{Biểu đồ use case tổng quát và phân rã}
+
+Biểu đồ dưới đây thể hiện hai phân hệ chính của sản phẩm: Ban quản lý và Cư dân. Mỗi phân hệ có tập use case riêng nhưng dùng chung nền tảng đăng nhập và cơ sở dữ liệu trung tâm.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small]
+  \draw[boundary] (-5.4,-5.05) rectangle (5.4,5.15);
+  \node[font=\bfseries] at (0,4.78) {Hệ thống Quản lý Chung cư BlueMoon};
+  \node[usecase, minimum width=4.3cm] (g1) at (0, 3.95) {Đăng nhập};
+  \node[usecase, minimum width=4.3cm] (g2) at (0, 2.83) {Quản lý tài khoản};
+  \node[usecase, minimum width=4.3cm] (g3) at (0, 1.71) {Quản lý hộ \& nhân khẩu};
+  \node[usecase, minimum width=4.3cm] (g4) at (0, 0.59) {Quản lý thu phí \& công nợ};
+  \node[usecase, minimum width=4.3cm] (g5) at (0,-0.53) {Gửi \& xử lý phản ánh};
+  \node[usecase, minimum width=4.3cm] (g6) at (0,-1.65) {Quản lý bảo trì};
+  \node[usecase, minimum width=4.3cm] (g7) at (0,-2.77) {Đăng ký \& cấp thẻ gửi xe};
+  \node[usecase, minimum width=4.3cm] (g8) at (0,-3.89) {Xem thống kê báo cáo};
+  \vactor{-6.9}{3.55}{Quản trị viên\\(ADMIN)}
+  \vactor{-6.9}{1.35}{Ban quản lý\\(MANAGER)}
+  \vactor{-6.9}{-0.75}{Kế toán\\(ACCOUNTANT)}
+  \vactor{6.9}{1.3}{Kỹ thuật viên\\(TECHNICIAN)}
+  \vactor{6.9}{-0.9}{Cư dân\\(RESIDENT)}
+  % Moi tac nhan mot kenh doc rieng (x=-5.0 / -4.65 / -4.3 ben trai, x=4.65 / 5.0 ben phai):
+  % duong ngang tu kenh vao dung tam use case, khong co duong cheo.
+  % ADMIN: g1, g2, g3, g4, g8
+  \draw[actorlink] (-6.6,3.8) -- (-5.0,3.8);
+  \draw[actorlink] (-5.0,3.95) -- (-5.0,-3.89);
+  \foreach \y in {3.95,2.83,1.71,0.59,-3.89} \draw[actorlink] (-5.0,\y) -- (-2.15,\y);
+  % MANAGER: g1, g3, g4, g5, g6, g7, g8
+  \draw[actorlink] (-6.6,1.6) -- (-4.65,1.6);
+  \draw[actorlink] (-4.65,3.95) -- (-4.65,-3.89);
+  \foreach \y in {3.95,1.71,0.59,-0.53,-1.65,-2.77,-3.89} \draw[actorlink] (-4.65,\y) -- (-2.15,\y);
+  % ACCOUNTANT: g1, g3, g4, g8
+  \draw[actorlink] (-6.6,-0.5) -- (-4.3,-0.5);
+  \draw[actorlink] (-4.3,3.95) -- (-4.3,-3.89);
+  \foreach \y in {3.95,1.71,0.59,-3.89} \draw[actorlink] (-4.3,\y) -- (-2.15,\y);
+  % TECHNICIAN: g1, g5, g6
+  \draw[actorlink] (6.6,1.55) -- (4.65,1.55);
+  \draw[actorlink] (4.65,3.95) -- (4.65,-1.65);
+  \foreach \y in {3.95,-0.53,-1.65} \draw[actorlink] (4.65,\y) -- (2.15,\y);
+  % RESIDENT: g1, g3, g4, g5, g7
+  \draw[actorlink] (6.6,-0.65) -- (5.0,-0.65);
+  \draw[actorlink] (5.0,3.95) -- (5.0,-2.77);
+  \foreach \y in {3.95,1.71,0.59,-0.53,-2.77} \draw[actorlink] (5.0,\y) -- (2.15,\y);
+\end{tikzpicture}
+\caption{Biểu đồ use case tổng quát}
+\label{fig:uc-tong-quat}
+\end{figure}
+
+\subsubsection{Phân rã nghiệp vụ UC02 -- Thu phí và công nợ}
+
+UC02 là nghiệp vụ trọng tâm về tài chính, có sự tham gia của kế toán (ghi nhận, duyệt), cư dân (tự nộp tiền, xem biên lai) và ban quản lý (chỉ đọc). Điểm khác biệt quan trọng so với các nghiệp vụ còn lại là mọi giao dịch thanh toán đều đi qua trạng thái chờ duyệt, chỉ khi kế toán duyệt thì số đã nộp của phiếu thu mới tăng.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small]
+  \draw[boundary] (-5.4,-5.95) rectangle (5.4,4.35);
+  \node[font=\bfseries] at (0,4.0) {UC02 -- Quản lý thu phí \& công nợ};
+  \node[usecase, minimum width=4.4cm] (u1) at (0, 3.30) {Tạo khoản thu mới};
+  \node[usecase, minimum width=4.4cm] (u2) at (0, 2.28) {Sinh hóa đơn hàng loạt};
+  \node[usecase, minimum width=4.4cm] (u3) at (0, 1.26) {Ghi nhận thu tiền tại quầy};
+  \node[usecase, minimum width=4.4cm] (u4) at (0, 0.24) {Duyệt / từ chối giao dịch};
+  \node[usecase, minimum width=4.4cm] (u5) at (0,-0.78) {Tự nộp tiền (chờ duyệt)};
+  \node[usecase, minimum width=4.4cm] (u6) at (0,-1.80) {Xem công nợ \& lịch sử giao dịch};
+  \node[usecase, minimum width=4.4cm] (u7) at (0,-2.82) {Tạo hóa đơn thu hộ};
+  \node[usecase, minimum width=4.4cm] (u8) at (0,-3.84) {Ghi nhận đã thu hộ};
+  \node[usecaseS, minimum width=3.5cm] (u9)  at (-2.45,-5.10) {Sinh mã biên lai giao dịch};
+  \node[usecaseS, minimum width=3.5cm] (u10) at ( 2.45,-5.10) {Cập nhật số đã nộp \&\\trạng thái phiếu thu};
+  \vactor{-6.9}{1.0}{Kế toán\\(ACCOUNTANT)}
+  \vactor{6.9}{2.3}{Ban quản lý\\(MANAGER)}
+  \vactor{6.9}{-0.4}{Cư dân\\(RESIDENT)}
+  % ACCOUNTANT qua kenh doc trai x=-4.65: u1,u2,u3,u4,u7,u8
+  \draw[actorlink] (-6.6,1.25) -- (-4.65,1.25);
+  \draw[actorlink] (-4.65,3.30) -- (-4.65,-3.84);
+  \foreach \y in {3.30,2.28,1.26,0.24,-2.82,-3.84} \draw[actorlink] (-4.65,\y) -- (-2.2,\y);
+  % MANAGER (chi doc) qua kenh x=4.65: u6
+  \draw[actorlink] (6.6,2.55) -- (4.65,2.55);
+  \draw[actorlink] (4.65,2.55) -- (4.65,-1.80);
+  \draw[actorlink] (4.65,-1.80) -- (2.2,-1.80);
+  % RESIDENT qua kenh x=5.0: u5,u6
+  \draw[actorlink] (6.6,-0.15) -- (5.0,-0.15);
+  \draw[actorlink] (5.0,-0.15) -- (5.0,-1.80);
+  \foreach \y in {-0.78,-1.80} \draw[actorlink] (5.0,\y) -- (2.2,\y);
+  % include: Duyet -> Cap nhat so da nop (kenh phai x=3.35);
+  % Tu nop tien -> Sinh ma bien lai (kenh trai x=-3.35)
+  \draw[includearrow] (u4.east) -- (4.65,0.24) -- (4.65,-5.10) -- (u10.east);
+  \node[font=\scriptsize, rotate=90, anchor=south] at (4.82,-2.4) {\guillemotright\ include};
+  \draw[includearrow] (u5.west) -- (-4.65,-0.78) -- (-4.65,-5.10) -- (u9.west);
+  \node[font=\scriptsize, rotate=90, anchor=south] at (-4.82,-2.9) {\guillemotright\ include};
+\end{tikzpicture}
+\caption{Biểu đồ use case phân rã UC02 -- Thu phí và công nợ}
+\label{fig:uc-uc02}
+\end{figure}
+
+\subsubsection{Phân rã nghiệp vụ UC01 -- Cư dân và căn hộ}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small]
+  \draw[boundary] (-5.4,-4.45) rectangle (5.4,4.05);
+  \node[font=\bfseries] at (0,3.70) {UC01 -- Quản lý cư dân \& căn hộ};
+  \node[usecase, minimum width=4.4cm] (v1) at (0, 2.95) {Thêm hộ gia đình};
+  \node[usecase, minimum width=4.4cm] (v2) at (0, 1.93) {Thêm nhân khẩu};
+  \node[usecase, minimum width=4.4cm] (v3) at (0, 0.91) {Ghi nhận biến động nhân khẩu};
+  \node[usecase, minimum width=4.4cm] (v4) at (0,-0.11) {Tìm kiếm \& lọc hộ};
+  \node[usecase, minimum width=4.4cm] (v5) at (0,-1.13) {Xem hộ của mình};
+  \node[usecase, minimum width=4.4cm] (v6) at (0,-2.15) {Xem thông tin nhân khẩu};
+  \node[usecase, minimum width=4.4cm] (v7) at (0,-3.60) {Kiểm tra trùng mã hộ / CCCD};
+  \vactor{-6.9}{1.4}{Ban quản lý\\(MANAGER)}
+  \vactor{6.9}{2.4}{Kế toán\\(ACCOUNTANT)}
+  \vactor{6.9}{-0.5}{Cư dân\\(RESIDENT)}
+  % MANAGER qua kenh trai x=-4.65: v1..v4
+  \draw[actorlink] (-6.6,1.65) -- (-4.65,1.65);
+  \draw[actorlink] (-4.65,2.95) -- (-4.65,-0.11);
+  \foreach \y in {2.95,1.93,0.91,-0.11} \draw[actorlink] (-4.65,\y) -- (-2.2,\y);
+  % ACCOUNTANT (chi doc) qua kenh x=4.65: v4
+  \draw[actorlink] (6.6,2.65) -- (4.65,2.65);
+  \draw[actorlink] (4.65,2.65) -- (4.65,-0.11);
+  \draw[actorlink] (4.65,-0.11) -- (2.2,-0.11);
+  % RESIDENT qua kenh x=5.0: v5, v6
+  \draw[actorlink] (6.6,-0.25) -- (5.0,-0.25);
+  \draw[actorlink] (5.0,-0.25) -- (5.0,-2.15);
+  \foreach \y in {-1.13,-2.15} \draw[actorlink] (5.0,\y) -- (2.2,\y);
+  % include: Them ho -> Kiem tra trung (kenh phai x=4.65);
+  % Them nhan khau -> Kiem tra trung (kenh trai x=-4.65)
+  \draw[includearrow] (v1.east) -- (4.65,2.95) -- (4.65,-3.60) -- (v7.east);
+  \node[font=\scriptsize, rotate=90, anchor=south] at (4.82,-0.3) {\guillemotright\ include};
+  \draw[includearrow] (v2.west) -- (-4.65,1.93) -- (-4.65,-3.60) -- (v7.west);
+  \node[font=\scriptsize, rotate=90, anchor=south] at (-4.82,-0.8) {\guillemotright\ include};
+\end{tikzpicture}
+\caption{Biểu đồ use case phân rã UC01 -- Cư dân và căn hộ}
+\label{fig:uc-uc01}
+\end{figure}
+
+Các nghiệp vụ UC03 (phản ánh), UC04 (bảo trì) và UC05 (gửi xe) có cấu trúc tương tự: cư dân hoặc ban quản lý tạo yêu cầu ở trạng thái chờ, ban quản lý/kỹ thuật xử lý, hệ thống thông báo kết quả cho cư dân. Đặc tả chi tiết của từng use case được trình bày ở mục tiếp theo đối với các luồng chính.
+
+\subsection{Đặc tả use case}
+
+\subsubsection{UC00.1 -- Đăng nhập}
+
+\begin{center}\small
+\begin{tabular}{|p{3.4cm}|p{11.4cm}|}
+\hline
+Mã use case & UC00.1 \\
+\hline
+Tên use case & Đăng nhập \\
+\hline
+Tác nhân & Tất cả người dùng đã được cấp tài khoản \\
+\hline
+Mô tả & Xác thực người dùng để truy cập vào hệ thống theo vai trò. \\
+\hline
+Tiền điều kiện & Tài khoản tồn tại trong bảng \texttt{users}, mật khẩu được lưu dạng băm BCrypt. \\
+\hline
+Hậu điều kiện & Sinh token JWT và chuyển hướng người dùng đến bảng điều khiển theo vai trò. \\
+\hline
+Luồng sự kiện chính & 1. Người dùng nhập tên đăng nhập và mật khẩu.\newline 2. Hệ thống kiểm tra dữ liệu và đối chiếu mật khẩu đã băm.\newline 3. Hệ thống trả về token và thông tin vai trò.\newline 4. Giao diện lưu token, chuyển hướng: nhân viên vào cổng quản trị, cư dân vào cổng cư dân. \\
+\hline
+Luồng sự kiện thay thế & 3a. Sai thông tin đăng nhập: hệ thống trả lỗi 401 \texttt{INVALID\_CREDENTIALS}, giao diện hiển thị thông báo lỗi.\newline 3b. Tài khoản bị khóa: trả lỗi 403 \texttt{ACCOUNT\_LOCKED}. \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection{UC01.1 -- Thêm hộ gia đình}
+
+\begin{center}\small
+\begin{tabular}{|p{3.4cm}|p{11.4cm}|}
+\hline
+Mã use case & UC01.1 \\
+\hline
+Tên use case & Thêm hộ gia đình \\
+\hline
+Tác nhân & Ban quản lý (MANAGER), Quản trị viên (ADMIN) \\
+\hline
+Mô tả & Tạo mới một hộ gia đình gắn với căn hộ (số căn hộ, tầng, diện tích, chủ hộ). \\
+\hline
+Tiền điều kiện & Đã đăng nhập với vai trò được phép; mã hộ chưa tồn tại. \\
+\hline
+Hậu điều kiện & Tạo thành công bản ghi trong bảng \texttt{households} với trạng thái \texttt{ACTIVE}. \\
+\hline
+Luồng sự kiện chính & 1. Ban quản lý nhập mã hộ, số căn hộ, tầng, diện tích, chủ hộ, điện thoại, ngày vào ở.\newline 2. Hệ thống kiểm tra hợp lệ và trùng mã hộ.\newline 3. Hệ thống lưu dữ liệu và trả thông báo thành công. \\
+\hline
+Luồng sự kiện thay thế & 2a. Trùng mã hộ: hệ thống trả lỗi 409 \texttt{DUPLICATE\_CODE}.\newline 2b. Thiếu trường bắt buộc: trả lỗi 400 \texttt{VALIDATION\_ERROR} kèm danh sách lỗi theo trường. \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection{UC02.2 -- Sinh hóa đơn hàng loạt}
+
+\begin{center}\small
+\begin{tabular}{|p{3.4cm}|p{11.4cm}|}
+\hline
+Mã use case & UC02.2 \\
+\hline
+Tên use case & Sinh hóa đơn hàng loạt \\
+\hline
+Tác nhân & Kế toán (ACCOUNTANT), Quản trị viên (ADMIN) \\
+\hline
+Mô tả & Từ một khoản thu, hệ thống tự sinh phiếu thu cho mọi hộ đang ở, bỏ qua hộ đã có phiếu thu của khoản thu này. \\
+\hline
+Tiền điều kiện & Khoản thu tồn tại và đang ở trạng thái \texttt{OPEN}. \\
+\hline
+Hậu điều kiện & Mỗi hộ đang ở có một bản ghi \texttt{payments} với số phải nộp tính theo cách tính của khoản thu (theo diện tích, cố định hoặc theo số phương tiện), trạng thái \texttt{UNPAID}. \\
+\hline
+Luồng sự kiện chính & 1. Kế toán mở chi tiết khoản thu, nhấn ``Sinh''.\newline 2. Hệ thống tính số tiền cho từng hộ theo đơn giá và cách tính.\newline 3. Hệ thống tạo các phiếu thu mới và trả danh sách đã tạo.\newline 4. Giao diện hiển thị thông báo số hóa đơn đã sinh và tải lại tiến độ thu. \\
+\hline
+Luồng sự kiện thay thế & 1a. Khoản thu đã đóng (\texttt{CLOSED}): trả lỗi 409 \texttt{FEE\_CLOSED}.\newline 2a. Chạy sinh hóa đơn lần hai: bỏ qua các hộ đã có phiếu thu, không tạo trùng. \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection{UC02.3--UC02.4 -- Nộp tiền và duyệt giao dịch thanh toán}
+
+\begin{center}\small
+\begin{tabular}{|p{3.4cm}|p{11.4cm}|}
+\hline
+Mã use case & UC02.3, UC02.4 \\
+\hline
+Tên use case & Nộp tiền và duyệt giao dịch thanh toán \\
+\hline
+Tác nhân & Cư dân (nộp tiền của hộ mình), Kế toán (ghi nhận tại quầy và duyệt) \\
+\hline
+Mô tả & Mỗi lần nộp tiền tạo một giao dịch ở trạng thái chờ duyệt kèm mã biên lai. Chỉ khi kế toán duyệt, số đã nộp của phiếu thu mới tăng và trạng thái phiếu thu được cập nhật. \\
+\hline
+Tiền điều kiện & Phiếu thu tồn tại, còn dư nợ (\texttt{amount\_due} $>$ \texttt{amount\_paid}); với cư dân, phiếu thu phải thuộc hộ của người nộp. \\
+\hline
+Hậu điều kiện & Giao dịch được lưu với trạng thái \texttt{APPROVED} hoặc \texttt{REJECTED}; nếu duyệt, \texttt{amount\_paid} tăng đúng bằng số tiền giao dịch, trạng thái phiếu thu chuyển thành \texttt{PARTIAL} hoặc \texttt{PAID}. \\
+\hline
+Luồng sự kiện chính & 1. Người nộp chọn số tiền, phương thức (tiền mặt/chuyển khoản) và ghi chú.\newline 2. Hệ thống kiểm tra số tiền không vượt dư nợ, tạo giao dịch \texttt{PENDING} và sinh mã biên lai dạng \texttt{GD-<yyyyMM>-<id>}.\newline 3. Kế toán mở chi tiết phiếu thu, nhấn ``Duyệt'' với giao dịch chờ xử lý.\newline 4. Hệ thống cộng số tiền vào số đã nộp, cập nhật ngày/phương thức nộp và trạng thái phiếu thu. \\
+\hline
+Luồng sự kiện thay thế & 2a. Số tiền vượt dư nợ hoặc phiếu thu đã nộp đủ: trả lỗi 409 \texttt{PAYMENT\_OVERPAY}.\newline 2b. Cư dân nộp tiền cho phiếu thu của hộ khác: hệ thống trả 404, không tạo giao dịch.\newline 3a. Kế toán nhấn ``Từ chối'': giao dịch chuyển \texttt{REJECTED}, số đã nộp không đổi.\newline 3b. Duyệt lại giao dịch đã xử lý: trả lỗi 409 \texttt{TRANSACTION\_ALREADY\_APPROVED}. \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection{UC02.6 -- Cư dân xem công nợ và biên lai}
+
+\begin{center}\small
+\begin{tabular}{|p{3.4cm}|p{11.4cm}|}
+\hline
+Mã use case & UC02.6 \\
+\hline
+Tên use case & Xem công nợ, lịch sử giao dịch và mã biên lai \\
+\hline
+Tác nhân & Cư dân (RESIDENT) \\
+\hline
+Mô tả & Cư dân xem toàn bộ phiếu thu và hóa đơn thu hộ của hộ mình, xem lịch sử từng lần nộp tiền kèm mã biên lai và trạng thái xử lý. \\
+\hline
+Tiền điều kiện & Tài khoản cư dân đã liên kết với nhân khẩu (\texttt{users.resident\_id}). \\
+\hline
+Hậu điều kiện & Không thay đổi dữ liệu. \\
+\hline
+Luồng sự kiện chính & 1. Cư dân mở trang ``Hóa đơn của tôi''.\newline 2. Hệ thống xác định hộ từ tài khoản đăng nhập, tải phiếu thu và hóa đơn dịch vụ của hộ.\newline 3. Cư dân chọn một phiếu thu để xem lịch sử giao dịch.\newline 4. Hệ thống hiển thị từng lần nộp: ngày, số tiền, phương thức, trạng thái, mã giao dịch. \\
+\hline
+Luồng sự kiện thay thế & 2a. Hộ chưa có phiếu thu/hóa đơn: hiển thị trạng thái rỗng kèm hướng dẫn.\newline 2b. Lỗi kết nối máy chủ: hiển thị thông báo lỗi và nút thử lại. \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection{UC03.1 -- Gửi phản ánh}
+
+\begin{center}\small
+\begin{tabular}{|p{3.4cm}|p{11.4cm}|}
+\hline
+Mã use case & UC03.1 \\
+\hline
+Tên use case & Gửi phản ánh \\
+\hline
+Tác nhân & Cư dân (RESIDENT) \\
+\hline
+Mô tả & Cư dân gửi phản ánh/yêu cầu dịch vụ tới ban quản lý và theo dõi phản hồi. \\
+\hline
+Tiền điều kiện & Cư dân đã đăng nhập; tài khoản liên kết với nhân khẩu thuộc một hộ. \\
+\hline
+Hậu điều kiện & Bản ghi phản ánh được tạo với mã riêng (ví dụ \texttt{PA-0001}), trạng thái \texttt{NEW}. \\
+\hline
+Luồng sự kiện chính & 1. Cư dân chọn loại phản ánh, mức ưu tiên và nhập nội dung.\newline 2. Hệ thống kiểm tra dữ liệu, gắn hộ và người gửi từ phiên đăng nhập.\newline 3. Hệ thống lưu phản ánh, hiển thị trong danh sách ``Phản ánh của bạn'' và thông báo gửi thành công. \\
+\hline
+Luồng sự kiện thay thế & 2a. Nội dung trống: giao diện và hệ thống từ chối, trả lỗi dữ liệu không hợp lệ. \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection{UC04.2 -- Cập nhật tiến độ công việc bảo trì}
+
+\begin{center}\small
+\begin{tabular}{|p{3.4cm}|p{11.4cm}|}
+\hline
+Mã use case & UC04.2 \\
+\hline
+Tên use case & Cập nhật tiến độ công việc bảo trì \\
+\hline
+Tác nhân & Kỹ thuật viên (TECHNICIAN) \\
+\hline
+Mô tả & Kỹ thuật viên được giao công việc xem danh sách việc của mình và cập nhật trạng thái, kết quả thực hiện. \\
+\hline
+Tiền điều kiện & Công việc đã được phân công cho kỹ thuật viên đang đăng nhập. \\
+\hline
+Hậu điều kiện & Trạng thái công việc được cập nhật (\texttt{IN\_PROGRESS} hoặc \texttt{DONE}) kèm kết quả nếu hoàn thành. \\
+\hline
+Luồng sự kiện chính & 1. Kỹ thuật viên mở mục ``Việc của tôi''.\newline 2. Hệ thống chỉ tải các công việc có \texttt{technician\_id} của người dùng.\newline 3. Kỹ thuật viên cập nhật trạng thái/kết quả.\newline 4. Hệ thống kiểm tra chuyển trạng thái hợp lệ rồi lưu. \\
+\hline
+Luồng sự kiện thay thế & 3a. Chuyển trạng thái không hợp lệ (ví dụ hoàn thành công việc đã hủy): trả lỗi 409 \texttt{TASK\_INVALID\_STATE}. \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection{UC05.2 -- Duyệt đăng ký gửi xe và cấp thẻ}
+
+\begin{center}\small
+\begin{tabular}{|p{3.4cm}|p{11.4cm}|}
+\hline
+Mã use case & UC05.2 \\
+\hline
+Tên use case & Duyệt đăng ký gửi xe và cấp thẻ gửi xe \\
+\hline
+Tác nhân & Ban quản lý (MANAGER), Quản trị viên (ADMIN) \\
+\hline
+Mô tả & Ban quản lý duyệt hoặc từ chối yêu cầu đăng ký gửi xe của cư dân; khi duyệt, hệ thống tạo hồ sơ phương tiện và cấp thẻ gửi xe. \\
+\hline
+Tiền điều kiện & Yêu cầu đăng ký đang ở trạng thái \texttt{PENDING}; biển số chưa được đăng ký. \\
+\hline
+Hậu điều kiện & Yêu cầu chuyển \texttt{APPROVED}/\texttt{REJECTED}; nếu duyệt, có phương tiện mới và thẻ gửi xe \texttt{ACTIVE}; nếu từ chối bắt buộc kèm lý do. \\
+\hline
+Luồng sự kiện chính & 1. Ban quản lý mở danh sách đăng ký gửi xe.\newline 2. Chọn duyệt hoặc từ chối (kèm lý do khi từ chối).\newline 3. Hệ thống kiểm tra trạng thái chờ và dữ liệu, cập nhật yêu cầu.\newline 4. Nếu duyệt, hệ thống cấp thẻ và thông báo cho cư dân. \\
+\hline
+Luồng sự kiện thay thế & 2a. Từ chối không có lý do: hệ thống từ chối xử lý.\newline 3a. Yêu cầu đã được xử lý trước đó: trả lỗi 409 \texttt{REGISTRATION\_NOT\_PENDING}. \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Yêu cầu phi chức năng}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Bảo mật:} mật khẩu băm BCrypt; xác thực bằng JWT hết hạn sau 8 giờ; phân quyền kiểm tra ở backend cho mọi API, giao diện chỉ ẩn/hiện theo vai trò cho trải nghiệm người dùng.
+  \item \textbf{Toàn vẹn dữ liệu:} tiền dùng kiểu \texttt{DECIMAL(12,2)}; giao dịch duyệt không được vượt dư nợ; không duyệt/từ chối lại giao dịch đã xử lý; không xóa cứng dữ liệu đã phát sinh tài chính.
+  \item \textbf{Hiệu năng:} các truy vấn danh sách có lọc theo khóa chính và chỉ mục trên cột thường tra cứu (trạng thái, hộ, người dùng); thống kê tổng hợp ở tầng service.
+  \item \textbf{Khả dụng:} các trang có đủ ba trạng thái đang tải, rỗng và lỗi kèm nút thử lại; thông báo lỗi thống nhất bằng tiếng Việt theo mã lỗi ổn định, không lộ chi tiết nội bộ.
+  \item \textbf{Bảo trì:} backend tách controller/service/repository rõ ràng, DTO chuyển đổi thủ công trong service; frontend đi qua một lớp gọi API và một registry đường dẫn duy nhất, không thêm thư viện giao diện ngoài quy ước.
+\end{itemize}
+
+% ============================ CHUONG 4 =============================
+\newpage
+\section{CHƯƠNG 4. THIẾT KẾ HỆ THỐNG}
+
+\subsection{Kiến trúc hệ thống}
+
+Hệ thống được tổ chức theo mô hình client -- server tách lớp. Trình duyệt chạy ứng dụng React (gồm cổng Ban quản lý và cổng Cư dân); mọi yêu cầu nghiệp vụ được gửi tới backend Spring Boot dưới dạng REST API JSON kèm token JWT. Backend xử lý nghiệp vụ ở tầng service (là nơi duy nhất mở transaction), truy xuất dữ liệu qua Spring Data JPA và lưu trữ trong MySQL.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth]
+  \node[blockbox, minimum width=10cm, fill=primaryblue, text=white] (client) at (0,3.4)
+    {\textbf{Trình duyệt -- React WebApp}\\[2pt]Admin Portal (nhân viên) \quad|\quad Resident WebApp (cư dân)};
+  \node[blockbox, minimum width=10cm] (api) at (0,1.7)
+    {\textbf{Backend -- Spring Boot 3.4}\\[2pt]SecurityConfig + JwtAuthFilter \textrightarrow{} Controller \textrightarrow{} Service \textrightarrow{} Repository (JPA)};
+  \node[blockbox, minimum width=10cm] (db) at (0,0)
+    {\textbf{MySQL -- CSDL bluemoon\_db}\\[2pt]17 bảng nghiệp vụ, khóa ngoại, chỉ mục tra cứu};
+  \node[blockbox, minimum width=3.6cm, fill=yellow!8, dashed] (jwt) at (6.9,1.7)
+    {JWT + BCrypt\\Xác thực \& phân quyền\\theo vai trò};
+  \draw[<->, thick, color=primaryblue] (client.south) -- node[right, font=\footnotesize]{REST API JSON + Authorization: Bearer} (api.north);
+  \draw[<->, thick, color=primaryblue] (api.south) -- node[right, font=\footnotesize]{JDBC / Hibernate} (db.north);
+  \draw[dashed, thick, color=accentgold] (jwt.west) -- (api.east);
+  \node[font=\footnotesize, align=center] at (0,-1.1)
+    {Kiểm thử tự động: JUnit/Spring Boot Test (backend), Postman/Newman (API), kiểm thử trình duyệt (end-to-end)};
+\end{tikzpicture}
+\caption{Kiến trúc tổng thể của hệ thống}
+\label{fig:kien-truc}
+\end{figure}
+
+Cấu trúc backend được tổ chức theo các gói chức năng: \texttt{controller} chỉ ánh xạ HTTP (nhận DTO đã validate, trả DTO, không chứa nghiệp vụ), \texttt{service} giữ nghiệp vụ và mở transaction, \texttt{repository} dùng truy vấn dẫn xuất và JPQL, \texttt{entity} ánh xạ JPA, \texttt{dto} tách theo từng phân hệ. Lỗi nghiệp vụ được chuẩn hóa tại \texttt{GlobalExceptionHandler} theo mã lỗi của đặc tả (§7.5), có \texttt{code} ổn định và không lộ stack trace.
+
+Cấu trúc frontend: trang nhân viên nằm trong \texttt{pages/}, nghiệp vụ mới nằm trong \texttt{features/<domain>/} (mỗi phân hệ có \texttt{api.js} và \texttt{pages/}); toàn bộ HTTP đi qua \texttt{lib/apiClient.js}, đường dẫn và chuẩn hóa dữ liệu nằm trong \texttt{lib/resources.js}. Các phân hệ không import chéo lẫn nhau; dữ liệu hộ dùng chung lấy từ API \texttt{/households/me} của phân hệ sở hữu.
+
+\subsection{Thiết kế cơ sở dữ liệu}
+
+Cơ sở dữ liệu BlueMoon được thiết kế theo hướng chuẩn hóa vừa đủ cho bài toán quản lý chung cư. Các nguyên tắc chung:
+
+\begin{itemize}[leftmargin=*]
+  \item Khóa chính \texttt{INT AUTO\_INCREMENT}; khóa ngoại cùng kiểu với bảng được tham chiếu.
+  \item Tiền dùng \texttt{DECIMAL(12,2)}; diện tích \texttt{DECIMAL(8,2)}; thời gian dùng \texttt{DATETIME/TIMESTAMP} múi giờ Asia/Ho\_Chi\_Minh.
+  \item Trạng thái dùng \texttt{ENUM} chữ HOA; khi thêm giá trị phải sửa cả script SQL và enum/entity Java.
+  \item Không xóa cứng dữ liệu đã phát sinh tài chính; dùng trạng thái hoặc \texttt{ON DELETE SET NULL} cho tham chiếu mềm.
+  \item Chỉ mục cho các cột thường tra cứu: \texttt{payment\_transactions(payment\_id, status)}, \texttt{feedbacks(status, created\_at)}, \texttt{maintenance\_tasks(technician\_id, status)}, \texttt{notifications(user\_id, is\_read)}\dots
+  \item Schema do script SQL quản lý (\texttt{init\_database.sql} cho máy mới, \texttt{migrations/} cho máy đã có dữ liệu, đặt tên \texttt{YYYYMMDD-<uc>-<mo-ta>.sql}); JPA đặt \texttt{ddl-auto=none} để không tự thay đổi cấu trúc bảng. Từ phiên bản \texttt{init\_database.sql} v3.1, cột \texttt{transaction\_code} của bảng \texttt{payment\_transactions} đã được gộp vào script khởi tạo; file migration tương ứng chỉ còn ý nghĩa với cơ sở dữ liệu đã tồn tại trước thay đổi này.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  % Duong noi ve truoc (truc giao qua cac kenh trong giua cac bang),
+  % cac hop bang ve sau se che phan duong chay duoi hop.
+  \draw[thick, color=primaryblue] (-5.4,3.4) -- (0,3.4);
+  \draw[thick, color=primaryblue] (0,3.4) -- (5.4,3.4);
+  \draw[thick, color=primaryblue] (-5.4,0) -- (-5.4,1.55) -- (0,1.55) -- (0,3.4);
+  \draw[thick, color=primaryblue] (-5.4,0) -- (-4.9,1.95) -- (5.4,1.95) -- (5.4,0);
+  \draw[thick, color=primaryblue] (-5.4,0) -- (0,0);
+  \draw[thick, color=primaryblue] (-5.4,0) -- (-5.4,-3.4);
+  \draw[thick, color=primaryblue] (-5.4,0) -- (-4.6,-1.95) -- (5.4,-1.95) -- (5.4,-3.4);
+  \draw[thick, color=primaryblue] (-5.4,-3.4) -- (0,-3.4);
+  \draw[thick, color=primaryblue] (-5.4,-3.4) -- (-5.0,-1.55) -- (5.4,-1.55) -- (5.4,0);
+  % Nhan cardinality dat trong cac kenh trong, nam ngang
+  \node at (-2.7,3.62) {1--N};
+  \node at (2.7,3.62) {1--N};
+  \node at (-2.7,1.72) {1--N};
+  \node at (2.7,2.12) {1--N};
+  \node at (-2.7,0.22) {1--N};
+  \node[anchor=east] at (-5.6,-1.7) {1--N};
+  \node at (2.7,-2.12) {1--N};
+  \node at (-2.7,-3.18) {1--1};
+  \node at (-2.7,-1.38) {1--N};
+  % Cac hop bang dang bang (tieu de to dam nen xanh nhat, PK/FK danh dau ben phai)
+  \node[draw=primaryblue, thick, fill=white, inner sep=0pt] at (-5.4,3.4) {%
+    \begin{tabular}{p{3.15cm}}
+    {\setlength{\fboxsep}{0pt}\colorbox{blue!12}{\parbox{3.15cm}{\textbf{fees}}}}\\
+    id \hfill \textcolor{red!70!black}{\textbf{PK}}\\
+    fee\_code \hfill \textbf{UQ}\\
+    name\\
+    calculation\_method\\
+    unit\_price\\
+    status: OPEN/CLOSED
+    \end{tabular}};
+  \node[draw=primaryblue, thick, fill=white, inner sep=0pt] at (0,3.4) {%
+    \begin{tabular}{p{3.15cm}}
+    {\setlength{\fboxsep}{0pt}\colorbox{blue!12}{\parbox{3.15cm}{\textbf{payments}}}}\\
+    id \hfill \textcolor{red!70!black}{\textbf{PK}}\\
+    household\_id \hfill \textcolor{blue!60!black}{\textbf{FK}}\\
+    fee\_id \hfill \textcolor{blue!60!black}{\textbf{FK}}\\
+    amount\_due, amount\_paid\\
+    status: UNPAID/PARTIAL/PAID
+    \end{tabular}};
+  \node[draw=primaryblue, thick, fill=white, inner sep=0pt] at (5.4,3.4) {%
+    \begin{tabular}{p{3.15cm}}
+    {\setlength{\fboxsep}{0pt}\colorbox{blue!12}{\parbox{3.15cm}{\textbf{payment\_transactions}}}}\\
+    id \hfill \textcolor{red!70!black}{\textbf{PK}}\\
+    transaction\_code \hfill \textbf{UQ}\\
+    payment\_id \hfill \textcolor{blue!60!black}{\textbf{FK}}\\
+    amount, method, paid\_at\\
+    status, recorded\_by, approved\_by
+    \end{tabular}};
+  \node[draw=primaryblue, thick, fill=white, inner sep=0pt] at (-5.4,0) {%
+    \begin{tabular}{p{3.15cm}}
+    {\setlength{\fboxsep}{0pt}\colorbox{blue!12}{\parbox{3.15cm}{\textbf{households}}}}\\
+    id \hfill \textcolor{red!70!black}{\textbf{PK}}\\
+    household\_code \hfill \textbf{UQ}\\
+    apartment\_number\\
+    floor, area\\
+    owner\_name\\
+    status: ACTIVE/MOVED\_OUT
+    \end{tabular}};
+  \node[draw=primaryblue, thick, fill=white, inner sep=0pt] at (0,0) {%
+    \begin{tabular}{p{3.15cm}}
+    {\setlength{\fboxsep}{0pt}\colorbox{blue!12}{\parbox{3.15cm}{\textbf{utility\_bills}}}}\\
+    id \hfill \textcolor{red!70!black}{\textbf{PK}}\\
+    household\_id \hfill \textcolor{blue!60!black}{\textbf{FK}}\\
+    service\_type\\
+    previous/current\_index\\
+    total\_amount\\
+    payment\_status: UNPAID/PAID
+    \end{tabular}};
+  \node[draw=primaryblue, thick, fill=white, inner sep=0pt] at (5.4,0) {%
+    \begin{tabular}{p{3.15cm}}
+    {\setlength{\fboxsep}{0pt}\colorbox{blue!12}{\parbox{3.15cm}{\textbf{feedbacks}}}}\\
+    id \hfill \textcolor{red!70!black}{\textbf{PK}}\\
+    household\_id \hfill \textcolor{blue!60!black}{\textbf{FK}}\\
+    resident\_id \hfill \textcolor{blue!60!black}{\textbf{FK}}\\
+    category, priority\\
+    status, response\\
+    merged\_into\_id
+    \end{tabular}};
+  \node[draw=primaryblue, thick, fill=white, inner sep=0pt] at (-5.4,-3.4) {%
+    \begin{tabular}{p{3.15cm}}
+    {\setlength{\fboxsep}{0pt}\colorbox{blue!12}{\parbox{3.15cm}{\textbf{residents}}}}\\
+    id \hfill \textcolor{red!70!black}{\textbf{PK}}\\
+    household\_id \hfill \textcolor{blue!60!black}{\textbf{FK}}\\
+    full\_name\\
+    identity\_card \hfill \textbf{UQ}\\
+    residence\_status
+    \end{tabular}};
+  \node[draw=primaryblue, thick, fill=white, inner sep=0pt] at (0,-3.4) {%
+    \begin{tabular}{p{3.15cm}}
+    {\setlength{\fboxsep}{0pt}\colorbox{blue!12}{\parbox{3.15cm}{\textbf{users}}}}\\
+    id \hfill \textcolor{red!70!black}{\textbf{PK}}\\
+    username \hfill \textbf{UQ}\\
+    password (BCrypt)\\
+    role\\
+    resident\_id \hfill \textcolor{blue!60!black}{\textbf{FK}}\\
+    status
+    \end{tabular}};
+  \node[draw=primaryblue, thick, fill=white, inner sep=0pt] at (5.4,-3.4) {%
+    \begin{tabular}{p{3.15cm}}
+    {\setlength{\fboxsep}{0pt}\colorbox{blue!12}{\parbox{3.15cm}{\textbf{vehicles}}}}\\
+    id \hfill \textcolor{red!70!black}{\textbf{PK}}\\
+    household\_id \hfill \textcolor{blue!60!black}{\textbf{FK}}\\
+    license\_plate \hfill \textbf{UQ}\\
+    monthly\_fee\\
+    status
+    \end{tabular}};
+\end{tikzpicture}
+\caption{Sơ đồ thực thể liên kết (ERD) rút gọn cho các bảng trung tâm}
+\label{fig:erd}
+\end{figure}
+
+\subsection{Bảng mô tả các thuộc tính của bảng}
+
+\begin{center}
+\footnotesize
+\begin{longtable}{|p{3.4cm}|p{4.6cm}|p{6.8cm}|}
+\hline
+\textbf{Bảng} & \textbf{Vai trò} & \textbf{Cột chính / liên kết} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Bảng} & \textbf{Vai trò} & \textbf{Cột chính / liên kết} \\
+\hline
+\endhead
+\texttt{users} & Tài khoản nhân viên và cư dân & \texttt{id} PK, \texttt{username} UQ, \texttt{password} (BCrypt), \texttt{role}, \texttt{resident\_id} UQ FK $\rightarrow$ \texttt{residents} \\
+\hline
+\texttt{households} & Hộ gia đình gắn với căn hộ & \texttt{id} PK, \texttt{household\_code} UQ, thông tin căn hộ và chủ hộ \\
+\hline
+\texttt{residents} & Nhân khẩu thuộc hộ & \texttt{id} PK, \texttt{household\_id} FK, \texttt{identity\_card} UQ \\
+\hline
+\texttt{residence\_changes} & Biến động nhân khẩu & \texttt{resident\_id}, \texttt{household\_id} FK, \texttt{change\_type}, khoảng thời gian \\
+\hline
+\texttt{fees} & Khoản thu & \texttt{id} PK, \texttt{fee\_code} UQ, cách tính, đơn giá, kỳ thu, trạng thái \\
+\hline
+\texttt{payments} & Phiếu thu (nghĩa vụ phí của hộ) & \texttt{household\_id} + \texttt{fee\_id} FK, \texttt{amount\_due}, \texttt{amount\_paid}, trạng thái \\
+\hline
+\texttt{payment\_transactions} & Lịch sử giao dịch thanh toán & \texttt{payment\_id} FK, \texttt{transaction\_code} UQ, số tiền, phương thức, trạng thái duyệt \\
+\hline
+\texttt{utility\_bills} & Hóa đơn thu hộ điện/nước/internet & \texttt{household\_id} FK, chỉ số trước/sau, thành tiền, trạng thái \\
+\hline
+\texttt{vehicles} & Phương tiện đã đăng ký & \texttt{household\_id} FK, biển số UQ, phí tháng \\
+\hline
+\texttt{vehicle\_registrations} & Yêu cầu đăng ký gửi xe & \texttt{household\_id} FK, trạng thái chờ duyệt, lý do từ chối \\
+\hline
+\texttt{parking\_cards} & Thẻ gửi xe & \texttt{vehicle\_id} FK, mã thẻ, trạng thái \texttt{ACTIVE/LOCKED/REPLACED} \\
+\hline
+\texttt{feedbacks} & Phản ánh, yêu cầu dịch vụ & \texttt{household\_id}, \texttt{resident\_id} FK, loại, ưu tiên, trạng thái, phản hồi \\
+\hline
+\texttt{equipment} & Thiết bị cần bảo trì & \texttt{id} PK, tên, vị trí, trạng thái thiết bị \\
+\hline
+\texttt{technicians} & Hồ sơ kỹ thuật viên & \texttt{user\_id} FK (liên kết tài khoản), trạng thái hoạt động \\
+\hline
+\texttt{maintenance\_schedules} & Lịch bảo trì định kỳ & \texttt{equipment\_id} FK, ngày kế hoạch, tần suất \\
+\hline
+\texttt{maintenance\_tasks} & Công việc bảo trì / sự cố & \texttt{equipment\_id}, \texttt{schedule\_id}, \texttt{technician\_id} FK, trạng thái, kết quả \\
+\hline
+\texttt{notifications} & Thông báo trong ứng dụng & \texttt{user\_id} FK, loại, tiêu đề, nội dung, \texttt{is\_read} \\
+\hline
+\end{longtable}
+\end{center}
+
+\subsubsection{Bảng \texttt{households} và \texttt{residents}}
+
+\begin{center}\small
+\begin{tabular}{|p{3.6cm}|p{3.2cm}|p{3.0cm}|p{5.0cm}|}
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Mô tả} \\
+\hline
+\texttt{id} & INT & PK, AUTO\_INCREMENT & Khóa chính \\
+\texttt{household\_code} & VARCHAR(20) & UNIQUE, NOT NULL & Mã hộ, ví dụ \texttt{BM-0601} \\
+\texttt{apartment\_number}, \texttt{floor}, \texttt{area} & VARCHAR/INT/DECIMAL(8,2) & NOT NULL & Căn hộ, tầng, diện tích (m²) \\
+\texttt{owner\_name}, \texttt{phone} & VARCHAR & & Chủ hộ và điện thoại liên hệ \\
+\texttt{status} & ENUM & NOT NULL, mặc định \texttt{ACTIVE} & \texttt{ACTIVE} / \texttt{MOVED\_OUT} \\
+\hline
+\texttt{id} & INT & PK & Khóa chính của \texttt{residents} \\
+\texttt{household\_id} & INT & FK $\rightarrow$ \texttt{households} & Hộ chứa nhân khẩu này \\
+\texttt{identity\_card} & VARCHAR(20) & UNIQUE (nullable) & Số CCCD/CMND \\
+\texttt{residence\_status} & ENUM & NOT NULL & Thường trú / tạm trú / tạm vắng / đã chuyển đi \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection{Bảng \texttt{payments} và \texttt{payment\_transactions}}
+
+\begin{center}\small
+\begin{tabular}{|p{3.6cm}|p{3.2cm}|p{3.0cm}|p{5.0cm}|}
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Mô tả} \\
+\hline
+\texttt{id} & INT & PK & Khóa chính của phiếu thu \\
+\texttt{household\_id}, \texttt{fee\_id} & INT & FK, NOT NULL & Hộ nộp phí và khoản thu \\
+\texttt{amount\_due} & DECIMAL(12,2) & NOT NULL & Số phải nộp theo cách tính của khoản thu \\
+\texttt{amount\_paid} & DECIMAL(12,2) & NOT NULL, mặc định 0 & Số đã nộp (chỉ tăng khi giao dịch được duyệt) \\
+\texttt{status} & ENUM & NOT NULL & \texttt{UNPAID} / \texttt{PARTIAL} / \texttt{PAID} \\
+\hline
+\texttt{id} & INT & PK & Khóa chính của giao dịch \\
+\texttt{transaction\_code} & VARCHAR(30) & UNIQUE & Mã biên lai \texttt{GD-<yyyyMM>-<id>} \\
+\texttt{payment\_id} & INT & FK $\rightarrow$ \texttt{payments} & Phiếu thu của giao dịch \\
+\texttt{amount}, \texttt{method} & DECIMAL/ENUM & NOT NULL & Số tiền; \texttt{CASH} hoặc \texttt{BANK\_TRANSFER} \\
+\texttt{status} & ENUM & NOT NULL & \texttt{PENDING} / \texttt{APPROVED} / \texttt{REJECTED} \\
+\texttt{recorded\_by}, \texttt{approved\_by} & INT & FK $\rightarrow$ \texttt{users} & Người ghi nhận và người duyệt \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection{Bảng \texttt{utility\_bills} và \texttt{users}}
+
+\begin{center}\small
+\begin{tabular}{|p{3.6cm}|p{3.2cm}|p{3.0cm}|p{5.0cm}|}
+\hline
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Mô tả} \\
+\hline
+\texttt{household\_id} & INT & FK, NOT NULL & Hộ dùng dịch vụ \\
+\texttt{service\_type} & ENUM & NOT NULL & \texttt{ELECTRICITY} / \texttt{WATER} / \texttt{INTERNET} \\
+\texttt{previous\_index}, \texttt{current\_index} & INT & NOT NULL & Chỉ số đầu kỳ và cuối kỳ \\
+\texttt{usage\_amount}, \texttt{total\_amount} & INT/DECIMAL & NOT NULL & Sản lượng tiêu thụ và thành tiền \\
+\texttt{payment\_status} & ENUM & NOT NULL & \texttt{UNPAID} / \texttt{PAID} \\
+\hline
+\texttt{username} & VARCHAR(50) & UNIQUE, NOT NULL & Tên đăng nhập \\
+\texttt{password} & VARCHAR & NOT NULL & Mật khẩu đã băm BCrypt \\
+\texttt{role} & VARCHAR(20) & NOT NULL & Vai trò của người dùng \\
+\texttt{resident\_id} & INT & UNIQUE, FK (nullable) & Liên kết tài khoản cư dân với nhân khẩu \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Thiết kế API}
+
+API tuân theo các nguyên tắc: RESTful theo tài nguyên; request/response JSON; lỗi nghiệp vụ trả về khuôn thống nhất gồm \texttt{timestamp, status, code, message, path, fieldErrors}; quyền được kiểm ở backend theo từng endpoint và theo phạm vi dữ liệu (hộ của cư dân, việc của kỹ thuật viên).
+
+\begin{center}
+\footnotesize
+\begin{longtable}{|p{3.2cm}|p{8.6cm}|p{3.0cm}|}
+\hline
+\textbf{Nhóm} & \textbf{Endpoint chính} & \textbf{Quyền} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Nhóm} & \textbf{Endpoint chính} & \textbf{Quyền} \\
+\hline
+\endhead
+Xác thực & \texttt{POST /api/auth/login}, \texttt{POST /api/auth/register}, \texttt{GET /api/auth/me}, \texttt{PUT /api/auth/password} & Công khai / đã đăng nhập \\
+\hline
+Hộ \& nhân khẩu & \texttt{GET/POST /api/households}, \texttt{GET /api/households/me}, \texttt{GET/POST /api/residents}, \texttt{GET/POST /api/residence-changes} & ADMIN, MANAGER; ACCOUNTANT đọc; cư dân xem hộ mình \\
+\hline
+Khoản thu & \texttt{GET/POST /api/fees}, \texttt{POST /api/fees/\{id\}/generate}, \texttt{POST /api/fees/\{id\}/close}, \texttt{GET /api/fees/\{id\}/debts} & ADMIN, ACCOUNTANT; MANAGER đọc \\
+\hline
+Thu phí & \texttt{GET /api/payments}, \texttt{GET /api/payments/\{id\}}, \texttt{POST/GET /api/payments/\{id\}/transactions} & ACCOUNTANT; MANAGER đọc; cư dân của mình \\
+\hline
+Duyệt giao dịch & \texttt{PATCH /api/transactions/\{id\}/approve}, \texttt{PATCH /api/transactions/\{id\}/reject} & ACCOUNTANT \\
+\hline
+Thu hộ & \texttt{GET/POST /api/utility-bills}, \texttt{PATCH /api/utility-bills/\{id\}/pay} & ADMIN, ACCOUNTANT; cư dân xem của mình \\
+\hline
+Phản ánh & \texttt{GET/POST /api/feedbacks}, \texttt{PATCH /api/feedbacks/\{id\}/status}, \texttt{POST /api/feedbacks/\{id\}/respond} & Cư dân tạo/xem của mình; MANAGER duyệt/phản hồi \\
+\hline
+Bảo trì & \texttt{/api/equipment}, \texttt{/api/maintenance-schedules}, \texttt{/api/maintenance-tasks}, \texttt{/api/technicians} & MANAGER/ADMIN; kỹ thuật theo việc của mình \\
+\hline
+Gửi xe & \texttt{/api/vehicle-registrations}, \texttt{/api/vehicles}, \texttt{/api/parking-cards} & Cư dân tạo/xem của mình; MANAGER duyệt \\
+\hline
+Dùng chung & \texttt{GET /api/notifications}, \texttt{GET /api/stats/*}, \texttt{GET /api/health} & Theo vai trò; health công khai \\
+\hline
+\end{longtable}
+\end{center}
+
+\begin{center}\small
+\begin{longtable}{|p{4.6cm}|c|p{8.2cm}|}
+\hline
+\textbf{Mã lỗi} & \textbf{HTTP} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mã lỗi} & \textbf{HTTP} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\texttt{VALIDATION\_ERROR} & 400 & Thiếu/sai định dạng trường bắt buộc \\
+\texttt{INVALID\_CREDENTIALS} & 401 & Sai tài khoản hoặc mật khẩu; token hết hạn \\
+\texttt{FORBIDDEN} & 403 & Không đủ quyền thực hiện thao tác \\
+\texttt{NOT\_FOUND} & 404 & Không tìm thấy bản ghi (kể cả dữ liệu của hộ khác với cư dân) \\
+\texttt{DUPLICATE\_CODE} & 409 & Trùng mã hộ, mã khoản thu, biển số, mã thẻ \\
+\texttt{FEE\_CLOSED} & 409 & Sinh hóa đơn cho khoản thu đã đóng \\
+\texttt{PAYMENT\_OVERPAY} & 409 & Số tiền nộp/duyệt vượt quá dư nợ \\
+\texttt{TRANSACTION\_ALREADY\_APPROVED} & 409 & Giao dịch đã được duyệt/từ chối \\
+\texttt{INTERNAL\_ERROR} & 500 & Lỗi hệ thống, không lộ chi tiết ra client \\
+\hline
+\end{longtable}
+\end{center}
+
+\subsection{Thiết kế phân quyền và bảo mật}
+
+\begin{center}
+\footnotesize
+\begin{tabular}{|p{5.2cm}|c|c|c|c|c|}
+\hline
+\textbf{Chức năng} & \textbf{ADMIN} & \textbf{MANAGER} & \textbf{ACCOUNTANT} & \textbf{TECHNICIAN} & \textbf{RESIDENT} \\
+\hline
+Tài khoản nhân viên & F & -- & -- & -- & -- \\
+Hộ, nhân khẩu, biến động & F & F & R & -- & O \\
+Khoản thu & F & R & F & -- & R \\
+Thu phí, giao dịch, duyệt & F & R & F & -- & O \\
+Thu hộ điện nước & F & R & F & -- & O \\
+Phản ánh & F & F & -- & R & O + tạo \\
+Thiết bị, lịch bảo trì & F & F & -- & R & -- \\
+Công việc bảo trì & F & F & -- & O + cập nhật & -- \\
+Đăng ký/thẻ gửi xe & F & F & R & -- & O + tạo \\
+Báo cáo thống kê & F & F & F & -- & -- \\
+Thông báo & O & O & O & O & O \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent\textit{(F: toàn quyền, R: chỉ đọc, O: chỉ dữ liệu của mình)}
+
+Cơ chế bảo mật gồm ba lớp: (1) \texttt{SecurityConfig} khai báo matcher theo method + đường dẫn cho từng nhóm API, thứ tự matcher quan trọng (quy tắc cho cư dân tự nộp tiền đặt trước quy tắc ghi chung); (2) \texttt{JwtAuthFilter} xác thực token ở mọi request; (3) tầng service kiểm phạm vi dữ liệu — với cư dân, hệ thống suy ra \texttt{household\_id} từ \texttt{users.resident\_id} của phiên đăng nhập và chỉ trả dữ liệu của hộ đó, phiếu thu/hóa đơn của hộ khác trả 404 để không lộ sự tồn tại. Đối với UC03 (phản ánh) và UC05 (gửi xe), việc suy ra hộ và nhân khẩu dùng lớp dùng chung \texttt{ResidentScope} (\texttt{service/ResidentScope.java}) được controller gọi trước khi vào service; UC02 áp dụng nguyên tắc tương đương ngay trong \texttt{PaymentService} và \texttt{UtilityBillService}. Giao diện chỉ ẩn/hiện chức năng theo vai trò, không thay thế kiểm tra ở backend.
+
+\subsection{Đánh giá thiết kế}
+
+\textbf{Điểm mạnh.} Tách lớp controller--service--repository giúp nghiệp vụ (duyệt giao dịch, tính dư nợ, giới hạn trạng thái) tập trung ở service và dễ kiểm thử; DTO tách khỏi entity tránh lộ cấu trúc bảng; migration bằng script giúp kiểm soát thay đổi schema theo từng đợt; dữ liệu mẫu theo từng nghiệp vụ giúp demo và kiểm thử độc lập.
+
+\textbf{Hạn chế đã biết.} Một số migration cũ chưa hoàn toàn idempotent (chạy lại có thể báo trùng cột) nên quy trình cài đặt phải chạy đúng thứ tự một lần trên cơ sở dữ liệu sạch; các API danh sách chưa phân trang đầy đủ; một số trang nhân viên cũ vẫn có dữ liệu mẫu dự phòng khi API lỗi để giao diện không trống, trong khi các trang theo \texttt{features/} đã dùng dữ liệu thật từ API. Các hạn chế này được ghi nhận để xử lý ở các đợt phát triển tiếp theo (Chương Kết luận).
+
+% ============================ CHUONG 5 =============================
+\newpage
+\section{CHƯƠNG 5. XÂY DỰNG CHƯƠNG TRÌNH MINH HỌA}
+
+\subsection{Kết quả chương trình}
+
+Chương trình chạy với backend tại \texttt{http://localhost:8080} và frontend tại \texttt{http://localhost:5173}, kết nối MySQL thật (không dùng dữ liệu mẫu trong giao diện cho các luồng nghiệp vụ chính). Cơ sở dữ liệu khởi tạo bằng \texttt{init\_database.sql} rồi chạy các migration và seed theo từng nghiệp vụ.
+
+\begin{center}\small
+\begin{tabular}{|p{3.2cm}|p{3.4cm}|p{2.6cm}|p{5.6cm}|}
+\hline
+\textbf{Tài khoản demo} & \textbf{Vai trò} & \textbf{Mật khẩu} & \textbf{Phạm vi truy cập} \\
+\hline
+admin & ADMIN & 123456 & Toàn hệ thống \\
+quanly & MANAGER & 123456 & Quản lý hộ, phản ánh, bảo trì, gửi xe; tài chính chỉ đọc \\
+ketoan & ACCOUNTANT & 123456 & Khoản thu, thu phí, duyệt giao dịch, thu hộ, thống kê \\
+kythuat & TECHNICIAN & 123456 & Chỉ công việc bảo trì được giao \\
+cudan & RESIDENT & 123456 & Chỉ dữ liệu của hộ BM-0601 \\
+\hline
+\end{tabular}
+\end{center}
+
+Dữ liệu mẫu sau khi chạy seed gồm: 8 hộ gia đình, 13 nhân khẩu, 6 khoản thu, 7 phiếu thu (gồm phiếu chưa nộp và nộp một phần của hộ cư dân để demo luồng nộp tiền), 10 giao dịch thanh toán ở cả ba trạng thái chờ duyệt/đã duyệt/từ chối kèm mã biên lai, 3 hóa đơn thu hộ, 4 thiết bị với 3 công việc bảo trì và 2 phương tiện gửi xe.
+
+\subsection{Giao diện minh họa cho các chức năng}
+
+\subsubsection{Màn hình đăng nhập}
+
+Người dùng đăng nhập bằng tài khoản được ban quản lý cấp. Sau đăng nhập, nhân viên vào cổng Ban quản lý, cư dân vào cổng Cư dân.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{login.jpg}
+\caption{Màn hình đăng nhập}
+\label{fig:login}
+\end{figure}
+
+\subsubsection{Bảng điều khiển}
+
+Bảng điều khiển hiển thị tình hình thu phí kỳ hiện tại, số hộ/nhân khẩu, số tiền đã thu và còn phải thu, công nợ theo khoản thu và doanh thu theo tháng — nguồn dữ liệu từ các API thống kê.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{dashboard.jpg}
+\caption{Bảng điều khiển tổng quan}
+\label{fig:dashboard}
+\end{figure}
+
+\subsubsection{Thống kê báo cáo}
+
+Màn hình thống kê tổng hợp doanh thu theo tháng, công nợ theo khoản thu, phản ánh theo trạng thái và tình trạng bảo trì/thiết bị, phục vụ ban quản lý và kế toán đối soát định kỳ.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{statistics.jpg}
+\caption{Màn hình thống kê báo cáo}
+\label{fig:statistics}
+\end{figure}
+
+\subsubsection{UC01 -- Quản lý hộ gia đình}
+
+Ban quản lý xem danh sách hộ khẩu kèm căn hộ, diện tích, chủ hộ và số nhân khẩu; có thể thêm, xem, sửa, xóa hộ và lọc theo trạng thái.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{households.jpg}
+\caption{Danh sách hộ gia đình (UC01)}
+\label{fig:households}
+\end{figure}
+
+Ban quản lý quản lý nhân khẩu trong từng hộ (quan hệ với chủ hộ, trạng thái cư trú thường trú/tạm trú/tạm vắng), tìm kiếm theo họ tên, CCCD hoặc căn hộ.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{residents.jpg}
+\caption{Danh sách nhân khẩu (UC01)}
+\label{fig:residents}
+\end{figure}
+
+\subsubsection{UC02 -- Quản lý khoản thu}
+
+Kế toán tạo khoản thu theo kỳ (phí dịch vụ, quản lý, gửi xe, đóng góp), đặt cách tính và đơn giá, sinh hóa đơn hàng loạt, đóng khoản thu khi kết thúc kỳ. Mỗi khoản thu hiển thị tiến độ đã thu.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fees.jpg}
+\caption{Danh sách khoản thu (UC02)}
+\label{fig:fees}
+\end{figure}
+
+\subsubsection{UC02 -- Thu phí và duyệt giao dịch}
+
+Danh sách phiếu thu của các hộ với số phải thu, đã nộp, ngày nộp và trạng thái. Kế toán ghi nhận thu tiền tại quầy hoặc mở chi tiết để duyệt/từ chối các giao dịch chờ xử lý.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{payments.jpg}
+\caption{Danh sách phiếu thu (UC02)}
+\label{fig:payments}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{payment-detail.jpg}
+\caption{Chi tiết phiếu thu và lịch sử giao dịch chờ duyệt}
+\label{fig:payment-detail}
+\end{figure}
+
+\subsubsection{UC02 -- Thu hộ điện, nước, internet}
+
+Kế toán nhập chỉ số đầu/cuối kỳ theo thông báo của đơn vị cung cấp, hệ thống tính sản lượng tiêu thụ; khi thu hộ xong nhấn ``Đã thu'' để ghi nhận đã nộp.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{utility-bills.jpg}
+\caption{Hóa đơn thu hộ điện, nước, internet (UC02)}
+\label{fig:utility-bills}
+\end{figure}
+
+\subsubsection{UC03 -- Quản lý phản ánh}
+
+Ban quản lý tiếp nhận phản ánh của cư dân, phân loại theo loại và mức ưu tiên, cập nhật trạng thái và phản hồi; hỗ trợ thống kê và gộp phản ánh trùng.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{feedbacks.jpg}
+\caption{Danh sách phản ánh phía Ban quản lý (UC03)}
+\label{fig:feedbacks}
+\end{figure}
+
+\subsubsection{UC04 -- Công việc bảo trì}
+
+Ban quản lý theo dõi thiết bị, lịch bảo trì định kỳ và các công việc bảo trì đã phân công; kỹ thuật viên chỉ thấy việc của mình và cập nhật tiến độ.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{maintenance.jpg}
+\caption{Danh sách công việc bảo trì (UC04)}
+\label{fig:maintenance}
+\end{figure}
+
+\subsubsection{UC05 -- Phí gửi xe}
+
+Ban quản lý quản lý phương tiện đã đăng ký và phí gửi xe hằng tháng; cư dân gửi yêu cầu đăng ký xe để được duyệt và cấp thẻ.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{vehicles.jpg}
+\caption{Quản lý phương tiện và phí gửi xe (UC05)}
+\label{fig:vehicles}
+\end{figure}
+
+Ban quản lý duyệt các yêu cầu đăng ký gửi xe của cư dân tại màn hình riêng (route \texttt{/vehicles/registrations}); từ một yêu cầu được duyệt, hệ thống tạo hồ sơ phương tiện và cấp thẻ gửi xe tại màn hình thẻ xe (\texttt{/vehicles/cards}). Phía cư dân, API tự khóa vào hộ của tài khoản đăng nhập nên cư dân không thể xem hay tạo yêu cầu cho hộ khác.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{vehicle-registrations.jpg}
+\caption{Duyệt yêu cầu đăng ký gửi xe (UC05)}
+\label{fig:vehicle-registrations}
+\end{figure}
+
+\subsubsection{Cổng cư dân}
+
+Trang chủ cư dân tổng hợp hóa đơn, phản ánh, đăng ký gửi xe và thông báo gần đây của hộ.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{resident-home.jpg}
+\caption{Trang chủ cổng cư dân}
+\label{fig:resident-home}
+\end{figure}
+
+Cư dân xem thông tin hộ và nhân khẩu của mình; hệ thống tự xác định hộ từ tài khoản đăng nhập.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{resident-household.jpg}
+\caption{Thông tin ``Hộ của tôi'' của cư dân (UC01)}
+\label{fig:resident-household}
+\end{figure}
+
+Trang ``Hóa đơn của tôi'' hiển thị phiếu thu và hóa đơn dịch vụ của đúng hộ đăng nhập, kèm số còn thiếu và nút nộp tiền cho các phiếu chưa nộp đủ.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{resident-bills.jpg}
+\caption{Hóa đơn của tôi -- phiếu thu và thu hộ của hộ cư dân (UC02)}
+\label{fig:resident-bills}
+\end{figure}
+
+Lịch sử giao dịch hiển thị từng lần nộp tiền với phương thức, trạng thái xử lý và mã biên lai \texttt{GD-<yyyyMM>-<id>} để cư dân đối chiếu.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{resident-history.jpg}
+\caption{Lịch sử giao dịch và mã biên lai của cư dân (UC02)}
+\label{fig:resident-history}
+\end{figure}
+
+Cư dân gửi phản ánh mới và theo dõi trạng thái/phản hồi trong danh sách phản ánh của mình.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{resident-feedbacks.jpg}
+\caption{Gửi và theo dõi phản ánh của cư dân (UC03)}
+\label{fig:resident-feedbacks}
+\end{figure}
+
+% ============================ CHUONG 6 =============================
+\newpage
+\section{CHƯƠNG 6. KIỂM THỬ CHƯƠNG TRÌNH}
+
+\subsection{Mục tiêu và phương pháp kiểm thử}
+
+Kiểm thử được thực hiện ở bốn cấp:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Kiểm thử đơn vị/tích hợp backend:} các lớp test JUnit 5 và Spring Boot Test chạy trên MySQL thật, bao phủ service của từng nghiệp vụ (phản ánh, bảo trì, gửi xe, biến động, thống kê, thông báo\dots) và các controller dùng chung.
+  \item \textbf{Kiểm thử API:} bộ sưu tập Postman cho từng nghiệp vụ (đặc biệt \texttt{tests/postman/uc02.json} với 27 request), chạy tự động bằng Newman gồm cả các trường hợp biên và lỗi nghiệp vụ.
+  \item \textbf{Kiểm thử bổ sung bằng script:} tập kiểm tra 37 khẳng định gọi trực tiếp API để kiểm tra các trường hợp biên chưa có trong Postman (số tiền 0, phương thức không hợp lệ, nộp tiền cho phiếu đã đóng, duyệt hai lần\dots).
+  \item \textbf{Kiểm thử chức năng qua trình duyệt:} thao tác thật trên giao diện với các tài khoản demo (đăng nhập từng vai trò, nộp tiền, duyệt giao dịch, tạo khoản thu, gửi phản ánh), kiểm tra cả dữ liệu hiển thị, thông báo và console của trình duyệt.
+\end{itemize}
+
+Môi trường kiểm thử: MySQL đang chạy với CSDL \texttt{bluemoon\_db} đã áp dụng toàn bộ migration, backend tại cổng 8080, frontend tại cổng 5173. Lệnh chạy kiểm thử backend:
+
+\begin{lstlisting}
+mvn -f backend/pom.xml test
+\end{lstlisting}
+
+\subsection{Kiểm thử backend tự động}
+
+\begin{center}\small
+\begin{tabular}{|p{5.4cm}|p{6.2cm}|c|}
+\hline
+\textbf{Nhóm kiểm thử} & \textbf{Nội dung chính} & \textbf{Kết quả} \\
+\hline
+Cư dân \& biến động (UC01) & CRUD hộ/nhân khẩu/biến động, validate trùng mã, trạng thái hộ & Pass \\
+Phản ánh (UC03) & Tạo phản ánh, chuyển trạng thái, phản hồi, gộp trùng, giới hạn theo hộ & Pass \\
+Bảo trì (UC04) & Thiết bị, lịch, công việc, phân công và nghiệm thu, trạng thái không hợp lệ & Pass \\
+Gửi xe (UC05) & Đăng ký, duyệt/từ chối kèm lý do, cấp/khóa/cấp lại thẻ & Pass \\
+Thông báo & Đồng bộ thông báo hệ thống theo nghiệp vụ, đánh dấu đã đọc & Pass \\
+Thống kê & Tổng quan, doanh thu, công nợ theo khoản thu & Pass \\
+Phạm vi cư dân dùng chung & \texttt{ResidentScope}: suy hộ/nhân khẩu từ tài khoản, bỏ qua \texttt{householdId} giả mạo do client gửi & Pass \\
+Controller dùng chung & Xác thực (sai mật khẩu 401, khóa tài khoản), health check,/smoke test & Pass \\
+\hline
+\end{tabular}
+\end{center}
+
+Kết quả lần chạy gần nhất trên mã nguồn sau khi hợp nhất UC03 vào UC02:
+
+\begin{lstlisting}
+[INFO] Tests run: 100, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+\end{lstlisting}
+
+\subsection{Kiểm thử API nghiệp vụ thu phí (UC02)}
+
+Bộ Postman UC02 gồm 27 request chạy tuần tự theo kịch bản: đăng nhập quản trị $\rightarrow$ tạo khoản thu $\rightarrow$ sinh hóa đơn $\rightarrow$ tạo giao dịch một phần (kiểm tra có \texttt{transactionCode}) $\rightarrow$ duyệt giao dịch $\rightarrow$ các trường hợp lỗi (duyệt lại 409, nộp vượt dư nợ 409, sinh hóa đơn cho khoản thu đã đóng 409, xóa khoản thu đã có hóa đơn 409) $\rightarrow$ hủy khoản thu $\rightarrow$ thu hộ (tạo, ghi nhận đã thu, xóa) $\rightarrow$ kiểm tra chưa đăng nhập (401), kỹ thuật viên bị cấm đọc phí (403) $\rightarrow$ luồng cư dân tự phục vụ (chỉ xem hộ mình, tự nộp tiền, không được duyệt, bị từ chối giao dịch, không nộp được cho hộ khác).
+
+\begin{lstlisting}
+npx newman run tests/postman/uc02.json --reporters cli
+requests   executed 27   failed 0
+assertions executed 27   failed 0
+\end{lstlisting}
+
+Tập kiểm tra bổ sung (37 khẳng định) đạt kết quả 37/37, trong đó có các điểm đáng chú ý: cư dân liệt kê gửi kèm \texttt{householdId} của hộ khác bị trả 404; nộp số tiền 0 trả 400 \texttt{VALIDATION\_ERROR}; phương thức ngoài \texttt{CASH/BANK\_TRANSFER} trả 400; nộp tiền cho phiếu đã đóng đủ trả 409 \texttt{PAYMENT\_OVERPAY}; duyệt giao dịch đã duyệt trả 409 \texttt{TRANSACTION\_ALREADY\_APPROVED}; quản lý tạo giao dịch bị cấm (403) nhưng vẫn đọc được danh sách phiếu thu.
+
+\subsection{Kiểm thử chức năng qua trình duyệt}
+
+\begin{center}
+\footnotesize
+\begin{longtable}{|c|p{3.4cm}|p{4.4cm}|p{3.6cm}|p{3.2cm}|c|}
+\hline
+\textbf{Mã} & \textbf{Chức năng} & \textbf{Các bước thực hiện} & \textbf{Kết quả mong đợi} & \textbf{Kết quả thực tế} & \textbf{Đánh giá} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Mã} & \textbf{Chức năng} & \textbf{Các bước thực hiện} & \textbf{Kết quả mong đợi} & \textbf{Kết quả thực tế} & \textbf{Đánh giá} \\
+\hline
+\endhead
+TC01 & Đăng nhập cư dân & Đăng nhập \texttt{cudan/123456} & Vào cổng cư dân, hiển thị trang chủ & Vào đúng cổng cư dân, chào ``Phạm Văn Thái'' & Pass \\
+\hline
+TC02 & Xem hóa đơn của mình & Mở \texttt{/resident/bills} & Chỉ hiển thị phiếu thu/hóa đơn của hộ BM-0601 & Chỉ có dữ liệu hộ 1; không thấy hộ 2 & Pass \\
+\hline
+TC03 & Xem lịch sử \& mã biên lai & Mở ``Lịch sử'' của một phiếu thu & Thấy các lần nộp kèm mã \texttt{GD-202612-*} & Hiển thị đúng mã giao dịch từng lần nộp & Pass \\
+\hline
+TC04 & Cư dân tự nộp một phần & Tại phiếu gửi xe chưa nộp, nộp 30.000đ chuyển khoản & Tạo giao dịch chờ duyệt kèm mã biên lai & Tạo giao dịch \texttt{PENDING} mã \texttt{GD-202612-16} & Pass \\
+\hline
+TC05 & Bảo toàn dữ liệu sau F5 & Tải lại trang hóa đơn & Dữ liệu vẫn còn (lưu ở máy chủ) & Phiếu và giao dịch vẫn hiển thị & Pass \\
+\hline
+TC06 & Kế toán duyệt giao dịch & Đăng nhập \texttt{ketoan}, mở chi tiết phiếu, nhấn ``Duyệt'' & Số đã nộp tăng, trạng thái chuyển ``Nộp một phần'' & Đã nộp 30.000đ, trạng thái ``Nộp một phần'' & Pass \\
+\hline
+TC07 & Tạo \& sinh hóa đơn khoản thu & Tại trang Khoản thu tạo phí mới, nhấn ``Sinh'' & Sinh phiếu thu cho các hộ đang ở & Tạo các phiếu \texttt{UNPAID} 50.000đ cho từng hộ & Pass \\
+\hline
+TC08 & Đóng khoản thu & Nhấn ``Đóng'' trên khoản thu vừa tạo & Trạng thái ``Đã kết thúc'', mất nút sinh/thu & Đóng thành công trong lần thử đầu & Pass \\
+\hline
+TC09 & Ghi nhận đã thu hộ & Tại trang Thu hộ nhấn ``Đã thu'' & Hóa đơn chuyển ``Đã nộp'' & Chuyển trạng thái ngay, mất nút ``Đã thu'' & Pass \\
+\hline
+TC10 & Cư dân gửi phản ánh & Gửi phản ánh thang máy tại cổng cư dân & Phản ánh xuất hiện với mã riêng, trạng thái mới & Tạo \texttt{PA-0001} trạng thái ``Mới'' & Pass \\
+\hline
+TC11 & Ban quản lý xem phản ánh & Đăng nhập \texttt{admin}, mở mục Phản ánh & Thấy phản ánh của cư dân gửi & Hiển thị \texttt{PA-0001} của hộ BM-0601 & Pass \\
+\hline
+TC12 & Chặn kỹ thuật viên vào cổng cư dân & Đang đăng nhập \texttt{kythuat}, truy cập \texttt{/resident/bills} & Bị chuyển hướng về khu vực kỹ thuật & Chuyển về danh sách công việc bảo trì & Pass \\
+\hline
+\end{longtable}
+\end{center}
+
+Trong các lần kiểm thử trên, console của trình duyệt không ghi nhận lỗi (error) ở các trang đã thử.
+
+\subsection{Kiểm thử phân quyền}
+
+\begin{center}\small
+\begin{tabular}{|p{6.4cm}|p{3.4cm}|p{2.2cm}|c|}
+\hline
+\textbf{Tình huống} & \textbf{Tài khoản} & \textbf{Kỳ vọng} & \textbf{Kết quả} \\
+\hline
+Đọc danh sách phiếu thu của hộ khác & cudan & 404 (không lộ tồn tại) & Pass \\
+Nộp tiền cho phiếu thu hộ khác & cudan & 404 & Pass \\
+Duyệt giao dịch thanh toán của chính mình & cudan & 403 & Pass \\
+Xem danh sách khoản thu & kythuat & 403 & Pass \\
+Tạo giao dịch thanh toán & quanly (MANAGER) & 403 (chỉ đọc) & Pass \\
+Tạo khoản thu mới & quanly (MANAGER) & 403 & Pass \\
+Gọi API khi chưa đăng nhập & -- & 401 & Pass \\
+Đọc phiếu thu của hộ khác (để đối soát) & ketoan & 200 & Pass \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Đánh giá kết quả kiểm thử}
+
+Toàn bộ kiểm thử tự động (100 test backend, 27 request Postman với 27 khẳng định, 37 kiểm tra bổ sung) và kiểm thử trình duyệt đều đạt yêu cầu. Các lỗi phát hiện trong quá trình kiểm thử đều thuộc khâu tích hợp (ví dụ thứ tự matcher phân quyền khiến cư dân bị chặn ở bước nộp tiền, hoặc xác thực của bộ Postman) và đã được sửa trước khi mở PR. Hạn chế còn lại: frontend chưa có kiểm thử giao diện tự động (nhóm kiểm thử thủ công bằng trình duyệt theo checklist), và các test backend yêu cầu MySQL đang chạy như quy ước của dự án.
+
+% ============================ CHUONG 7 =============================
+\newpage
+\section{CHƯƠNG 7. HƯỚNG DẪN CÀI ĐẶT VÀ SỬ DỤNG}
+
+\subsection{Đối tượng và phạm vi sử dụng}
+
+\begin{center}\small
+\begin{tabular}{|p{3.4cm}|p{11.4cm}|}
+\hline
+\textbf{Người dùng} & \textbf{Phạm vi sử dụng} \\
+\hline
+Quản trị viên & Toàn bộ hệ thống, quản lý tài khoản nhân viên \\
+Ban quản lý & Hộ, nhân khẩu, biến động, phản ánh, bảo trì, gửi xe; xem báo cáo và công nợ \\
+Kế toán & Khoản thu, thu phí, duyệt giao dịch, thu hộ, báo cáo tài chính \\
+Kỹ thuật viên & Công việc bảo trì được giao, tiến độ và kết quả \\
+Cư dân & Hóa đơn của hộ mình, nộp tiền, phản ánh, đăng ký gửi xe, thông báo \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Yêu cầu cài đặt}
+
+\begin{center}\small
+\begin{tabular}{|p{4.2cm}|p{10.6cm}|}
+\hline
+\textbf{Hạng mục} & \textbf{Yêu cầu} \\
+\hline
+Phần cứng tối thiểu & CPU 2 nhân, RAM 4 GB, ổ cứng trống 2 GB (máy phát triển thông thường đáp ứng) \\
+JDK & Java 21 \\
+Công cụ build backend & Maven 3.9 (đi kèm wrapper khi dùng IDE) \\
+Node.js \& npm & Node.js 20 trở lên, npm 10 trở lên \\
+Cơ sở dữ liệu & MySQL 8.0 trở lên (hoặc MariaDB tương đương), cổng mặc định 3306 \\
+Công cụ tùy chọn & Postman/Newman để chạy bộ kiểm thử API UC02 \\
+Cổng sử dụng & Backend 8080, frontend 5173, MySQL 3306 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Các bước cài đặt}
+
+\textbf{Bước 1 -- Lấy mã nguồn:}
+
+\begin{lstlisting}
+git clone <repository-url>
+cd IT3180_blue_moon
+\end{lstlisting}
+
+\textbf{Bước 2 -- Tạo cơ sở dữ liệu và chạy dữ liệu khởi tạo:}
+
+\begin{lstlisting}
+mysql -u root -p < database/init_database.sql
+\end{lstlisting}
+
+\textbf{Bước 3 -- Chạy các migration tăng dần và seed nghiệp vụ} (máy đã có dữ liệu chỉ cần bước này):
+
+PowerShell:
+
+\begin{lstlisting}
+Get-ChildItem database/migrations/*.sql | Sort-Object Name |
+  ForEach-Object { cmd /c "mysql --default-character-set=utf8mb4 -u root -p bluemoon_db < $($_.FullName)" }
+Get-ChildItem database/seed/*.sql | Sort-Object Name |
+  ForEach-Object { cmd /c "mysql --default-character-set=utf8mb4 -u root -p bluemoon_db < $($_.FullName)" }
+\end{lstlisting}
+
+Bash:
+
+\begin{lstlisting}
+for f in database/migrations/*.sql; do mysql -u root -p bluemoon_db < "$f"; done
+for f in database/seed/*.sql;        do mysql -u root -p bluemoon_db < "$f"; done
+\end{lstlisting}
+
+Mỗi file migration chỉ chạy đúng một lần trên cơ sở dữ liệu sạch; các file seed dùng \texttt{INSERT IGNORE} với id cố định nên chạy lại không tạo trùng.
+
+\textbf{Bước 4 -- Khai báo biến môi trường} (tạo file \texttt{.env} ở thư mục gốc của dự án, không commit file này):
+
+\begin{lstlisting}
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=bluemoon_db
+DB_USER=root
+DB_PASS=<mat-khau-mysql>
+JWT_SECRET=<khoa-bi-mat-dai-ngau-nhien>
+JWT_EXPIRATION=28800000
+CORS_ALLOWED_ORIGINS=http://localhost:5173
+\end{lstlisting}
+
+\textbf{Bước 5 -- Chạy backend:}
+
+\begin{lstlisting}
+mvn -f backend/pom.xml spring-boot:run
+curl -s http://localhost:8080/api/health
+# ket qua mong doi: status UP, dbConnected true
+\end{lstlisting}
+
+\textbf{Bước 6 -- Chạy frontend:}
+
+\begin{lstlisting}
+cd frontend
+npm install
+npm run dev
+# mo trinh duyet tai http://localhost:5173
+\end{lstlisting}
+
+\textbf{Bước 7 -- Kiểm tra nhanh:} đăng nhập \texttt{admin/123456}, mở trang Thu phí; đăng xuất và đăng nhập \texttt{cudan/123456}, mở mục Hóa đơn. Nếu cần chạy toàn bộ kiểm thử tự động:
+
+\begin{lstlisting}
+mvn -f backend/pom.xml test
+cd frontend && npm run build
+npx newman run tests/postman/uc02.json
+\end{lstlisting}
+
+\subsection{Hướng dẫn sử dụng phần mềm}
+
+\textbf{Đăng nhập:} nhập tên đăng nhập và mật khẩu ở màn hình đăng nhập. Sai thông tin hệ thống báo lỗi 401; token hết hạn (8 giờ) hệ thống tự đưa về trang đăng nhập.
+
+\textbf{Luồng Ban quản lý/Kế toán (UC02):}
+
+\begin{enumerate}[leftmargin=*]
+  \item Tại \textbf{Khoản thu}, nhấn ``Tạo khoản thu'', nhập mã, loại phí, cách tính (theo diện tích/cố định/theo phương tiện), đơn giá, kỳ và hạn nộp.
+  \item Nhấn ``Sinh'' để hệ thống sinh phiếu thu cho các hộ đang ở; theo dõi tiến độ đã thu.
+  \item Tại \textbf{Thu phí}, nhấn ``Thu tiền'' trên phiếu chưa nộp đủ để ghi nhận thu tại quầy; nhấn ``Chi tiết'' để xem lịch sử giao dịch và duyệt/từ chối giao dịch chờ xử lý.
+  \item Tại \textbf{Thu hộ điện, nước}, nhấn ``Thêm hóa đơn'', nhập chỉ số và thành tiền, sau đó nhấn ``Đã thu'' khi thu hộ xong.
+  \item Đóng khoản thu khi kết thúc đợt thu bằng nút ``Đóng''.
+\end{enumerate}
+
+\textbf{Luồng Cư dân (UC02):}
+
+\begin{enumerate}[leftmargin=*]
+  \item Đăng nhập bằng tài khoản cư dân, mở mục \textbf{Hóa đơn}.
+  \item Xem số phải nộp, đã nộp, còn thiếu của từng phiếu và các hóa đơn điện/nước/internet của hộ.
+  \item Nhấn ``Nộp tiền'', nhập số tiền (không vượt số còn thiếu), chọn tiền mặt/chuyển khoản, ghi chú và xác nhận. Giao dịch được ghi ở trạng thái chờ duyệt kèm mã biên lai.
+  \item Nhấn ``Lịch sử'' để xem từng lần nộp và chờ ban quản lý duyệt; số đã nộp trên phiếu chỉ tăng sau khi được duyệt.
+\end{enumerate}
+
+\textbf{Các luồng còn lại:} Ban quản lý quản lý hộ/nhân khẩu/biến động tại các mục tương ứng; cư dân gửi phản ánh tại mục \textbf{Phản ánh} (điền loại, ưu tiên, nội dung) và theo dõi phản hồi tại đây; kỹ thuật viên cập nhật tiến độ tại mục \textbf{Việc của tôi}; đăng ký gửi xe được duyệt tại mục gửi xe phía quản trị.
+
+\subsection{Một số lưu ý và lỗi thường gặp}
+
+\begin{center}\small
+\begin{tabular}{|p{4.6cm}|p{10.2cm}|}
+\hline
+\textbf{Hiện tượng} & \textbf{Cách xử lý} \\
+\hline
+Trang báo lỗi kết nối máy chủ & Kiểm tra backend đã chạy và \texttt{/api/health} trả \texttt{dbConnected: true}; frontend mặc định gọi API qua cổng 5173 (proxy tới 8080) \\
+\hline
+Đăng nhập sai bị báo 401 & Kiểm tra đúng tài khoản demo (mật khẩu \texttt{123456}) hoặc tài khoản đã được cấp; tài khoản bị khóa cần quản trị viên mở lại \\
+\hline
+Migration báo trùng cột khi chạy lại & Mỗi migration chỉ chạy một lần trên cơ sở dữ liệu sạch theo đúng thứ tự; không chạy lại thủ công file đã áp dụng \\
+\hline
+Cổng 8080/5173 đã có tiến trình khác chiếm & Tắt tiến trình cũ hoặc đổi cổng backend bằng \texttt{server.port} trong \texttt{application.properties} tương ứng \texttt{VITE\_API\_BASE\_URL} ở frontend \\
+\hline
+Cư dân không thấy phiếu thu & Kiểm tra tài khoản cư dân đã liên kết nhân khẩu qua \texttt{users.resident\_id}; phiếu thu chỉ hiển thị cho đúng hộ của tài khoản \\
+\hline
+\end{tabular}
+\end{center}
+
+% ========================== KET LUAN ===============================
+\newpage
+\section*{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+\addcontentsline{toc}{section}{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+
+Sau quá trình phân tích, thiết kế và triển khai, nhóm đã xây dựng được phần mềm quản lý chung cư BlueMoon chạy thực tế với hai cổng người dùng (Ban quản lý và Cư dân), năm nghiệp vụ chính và các phân hệ dùng chung. Hệ thống đáp ứng các mục tiêu đặt ra: dữ liệu hộ, nhân khẩu, khoản thu, phiếu thu, giao dịch, phản ánh, bảo trì và gửi xe được quản lý tập trung trên MySQL; phân quyền được kiểm tra ở backend theo vai trò và theo hộ; cư dân tự xem hóa đơn, tự nộp tiền và xem mã biên lai; kế toán duyệt giao dịch trước khi số liệu công nợ thay đổi.
+
+Chất lượng được bảo đảm bằng kiểm thử tự động ở nhiều cấp: 100 test backend, bộ Postman UC02 với 27 request và 37 kiểm tra API bổ sung đều đạt, cùng kiểm thử trình duyệt cho các luồng chính của từng vai trò. Quy trình làm việc theo nhiệm vụ nhỏ, nhánh riêng và review trước khi hợp nhất giúp năm thành viên làm việc song song mà hạn chế xung đột.
+
+\textbf{Hạn chế hiện tại.} Thanh toán mới ở mức ghi nhận nộp tiền (tiền mặt/chuyển khoản ngoài hệ thống) chờ duyệt, chưa tích hợp cổng thanh toán trực tuyến; thông báo mới ở trong ứng dụng, chưa gửi email/SMS; API danh sách chưa phân trang đầy đủ; frontend chưa có kiểm thử giao diện tự động; một số trang nhân viên cũ vẫn còn dữ liệu mẫu dự phòng khi API lỗi.
+
+\textbf{Hướng phát triển:}
+
+\begin{itemize}[leftmargin=*]
+  \item Tích hợp cổng thanh toán (ví/Napas/VNPay) để cư dân nộp tiền trực tuyến và tự động đối soát giao dịch, kết hợp xuất biên lai PDF/QR.
+  \item Gửi thông báo qua email/SMS/push notification khi có hóa đơn mới, giao dịch được duyệt/từ chối, phản ánh được phản hồi.
+  \item Hoàn thiện phân trang, tìm kiếm phía máy chủ và xuất báo cáo Excel/PDF cho kế toán.
+  \item Kiểm thử giao diện tự động (Playwright/Cypress), CI chạy test khi mở PR, đóng gói bằng Docker Compose để cài đặt một lệnh.
+  \item Phiên bản di động/PWA cho cư dân: nhận thông báo đẩy, thanh toán nhanh, quét mã biên lai.
+\end{itemize}
+
+\section*{TÀI LIỆU THAM KHẢO}
+\addcontentsline{toc}{section}{TÀI LIỆU THAM KHẢO}
+
+\begin{enumerate}[leftmargin=*]
+  \item Spring Boot Documentation -- \url{https://docs.spring.io/spring-boot/}
+  \item Spring Security Reference -- \url{https://docs.spring.io/spring-security/reference/}
+  \item React Documentation -- \url{https://react.dev/}
+  \item Vite Documentation -- \url{https://vite.dev/}
+  \item MySQL 8.0 Reference Manual -- \url{https://dev.mysql.com/doc/}
+  \item JSON Web Tokens (jwt.io) -- \url{https://jwt.io/introduction}
+  \item Postman Learning Center -- \url{https://learning.postman.com/}
+  \item Tài liệu nội bộ dự án: \texttt{docs/kien-truc-he-thong.md}, \texttt{docs/ke-hoach-chia-viec.md}, \texttt{docs/chi-tiet-cong-viec.md}, \texttt{docs/quy-uoc-code.md}
+\end{enumerate}
+
+\appendix
+\section{PHỤ LỤC}
+
+\subsection{Cấu trúc thư mục chính}
+
+\begin{lstlisting}
+backend/src/main/java/com/bluemoon/
+  controller/   service/   repository/   entity/   dto/
+  security/     exception/ config/       enums/
+frontend/src/
+  pages/        app/       components/
+  features/     fees/ households/ feedbacks/ maintenance/
+  lib/          apiClient.js, resources.js, auth.js, format.js
+database/
+  init_database.sql        migrations/        seed/
+tests/postman/
+  uc00.json  uc01.json  uc02.json  uc03.json  uc04.json
+\end{lstlisting}
+
+\subsection{Kịch bản minh họa nghiệp vụ UC02}
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Kế toán} đăng nhập, tạo khoản thu ``Phí dịch vụ tháng 12/2026'' (tính theo diện tích, 5.000đ/m²) và nhấn ``Sinh'' để phát hành hóa đơn cho các hộ.
+  \item \textbf{Cư dân} đăng nhập, mở ``Hóa đơn của tôi'', thấy phiếu thu mới ở trạng thái chưa nộp và nộp trước một phần bằng chuyển khoản.
+  \item Hệ thống tạo giao dịch chờ duyệt kèm mã biên lai; cư dân xem được mã này trong lịch sử giao dịch.
+  \item \textbf{Kế toán} mở chi tiết phiếu thu, duyệt giao dịch; số đã nộp tăng, trạng thái phiếu chuyển ``Nộp một phần''.
+  \item \textbf{Ban quản lý} xem bảng điều khiển và công nợ theo khoản thu để đối soát cuối kỳ; đóng khoản thu khi thu xong.
+\end{enumerate}
+
+\end{document}
+
+
+
+
+\end{document}
