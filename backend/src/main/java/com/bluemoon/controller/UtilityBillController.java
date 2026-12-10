@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,13 +35,15 @@ public class UtilityBillController {
             @RequestParam(required = false) Integer householdId,
             @RequestParam(required = false) Integer month,
             @RequestParam(required = false) Integer year,
-            @RequestParam(required = false) String status) {
-        return ResponseEntity.ok(utilityBillService.findAll(householdId, month, year, status));
+            @RequestParam(required = false) String status,
+            Authentication authentication) {
+        return ResponseEntity.ok(utilityBillService.findAll(householdId, month, year, status,
+                authentication.getName()));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UtilityBillResponse> get(@PathVariable Integer id) {
-        return ResponseEntity.ok(utilityBillService.findById(id));
+    public ResponseEntity<UtilityBillResponse> get(@PathVariable Integer id, Authentication authentication) {
+        return ResponseEntity.ok(utilityBillService.findById(id, authentication.getName()));
     }
 
     @PostMapping
