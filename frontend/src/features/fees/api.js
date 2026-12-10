@@ -58,3 +58,6 @@ export const utilityBillsApi = {
 export const householdLookupApi = {
   list: () => apiClient.request(listPath('households')).then((payload) => normalizeMany('households', payload))
 }
+
+// Cư dân: hộ gắn với tài khoản đang đăng nhập (GET /households/me).
+export const householdsMe = () => apiClient.request('/households/me')
