@@ -114,7 +114,14 @@ public class SecurityConfig {
                         .requestMatchers("/api/technicians", "/api/technicians/**")
                         .hasAnyRole("ADMIN", "MANAGER")
 
-                        // UC05 — gửi xe/thẻ: kế toán chỉ đọc phương tiện; kỹ thuật không có quyền.
+                        // UC05 — gửi xe/thẻ: kế toán chỉ đọc; kỹ thuật không có quyền.
+                        // Cư dân tự gửi yêu cầu đăng ký và xem yêu cầu/thẻ của hộ mình (hộ lấy từ token).
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/vehicle-registrations", "/api/vehicle-registrations/*",
+                                "/api/parking-cards", "/api/parking-cards/*")
+                        .hasAnyRole("ADMIN", "MANAGER", "ACCOUNTANT", "RESIDENT")
+                        .requestMatchers(HttpMethod.POST, "/api/vehicle-registrations")
+                        .hasAnyRole("ADMIN", "MANAGER", "RESIDENT")
                         .requestMatchers(HttpMethod.GET,
                                 "/api/vehicle-registrations", "/api/vehicle-registrations/**",
                                 "/api/parking-cards", "/api/parking-cards/**")

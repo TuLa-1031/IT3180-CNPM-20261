@@ -31,6 +31,8 @@ import MaintenanceHistory from './features/maintenance/pages/MaintenanceHistory'
 import TemplatePage from './features/_template/pages/TemplatePage'
 import MyHousehold from './features/households/pages/MyHousehold'
 import MyBills from './features/fees/pages/MyBills'
+import VehicleRegistrations from './features/vehicles/pages/VehicleRegistrations'
+import ParkingCards from './features/vehicles/pages/ParkingCards'
 import { resourceKeys } from './lib/resources'
 
 const AppCtx = createContext(null)
@@ -243,8 +245,8 @@ function AppRoutes() {
           <Route path="/my-tasks" element={<MyTasks />} />
           <Route path="/maintenance-history" element={<MaintenanceHistory />} />
           <Route path="/vehicles" element={<Vehicles />} />
-          <Route path="/vehicles/registrations" element={<Placeholder title="Đăng ký gửi xe" sub="Duyệt yêu cầu đăng ký gửi xe của cư dân" />} />
-          <Route path="/vehicles/cards" element={<Placeholder title="Thẻ gửi xe" sub="Cấp, khóa và cấp lại thẻ gửi xe" />} />
+          <Route path="/vehicles/registrations" element={<VehicleRegistrations />} />
+          <Route path="/vehicles/cards" element={<ParkingCards />} />
           <Route path="/account" element={<Account />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/template" element={<TemplatePage />} />

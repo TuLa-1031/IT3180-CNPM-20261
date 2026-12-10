@@ -84,14 +84,15 @@ kỹ thuật) sẽ được kiểm trong service khi endpoint của UC đó đư
 |---|:--:|:--:|:--:|:--:|:--:|
 | `/api/users/**` | F | — | — | — | — |
 | `/api/households/**`, `/api/residents/**`, `/api/residence-changes/**` | F | F | R | — | — |
-| `/api/fees/**`, `/api/payments/**`, `/api/utility-bills/**` | F | R | F | — | — |
+| `/api/fees/**` | F | R | F | — | — |
+| `/api/payments/**`, `/api/utility-bills/**` | F | R | F | — | O |
 | `/api/transactions/**` | F | R | F | — | — |
 | `/api/stats/**` | F | F | F | — | — |
 | `/api/feedbacks/**` | F | F | — | R | O + tạo mới |
 | `/api/equipment/**`, `/api/maintenance-schedules/**` | F | F | — | R | — |
 | `/api/maintenance-tasks/**` | F | F | — | O + cập nhật | — |
 | `/api/technicians/**` | F | F | — | — | — |
-| `/api/vehicle-registrations/**`, `/api/parking-cards/**` | F | F | R | — | — |
+| `/api/vehicle-registrations/**`, `/api/parking-cards/**` | F | F | R | — | O + tạo mới |
 | `/api/vehicles/**` | F | F | R | — | — |
 | `/api/notifications/**` | O | O | O | O | O |
 
