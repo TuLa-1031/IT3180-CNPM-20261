@@ -8,6 +8,8 @@ import com.bluemoon.entity.UtilityBillEntity;
 import com.bluemoon.exception.BusinessException;
 import com.bluemoon.exception.ResourceNotFoundException;
 import com.bluemoon.repository.HouseholdRepository;
+import com.bluemoon.repository.ResidentRepository;
+import com.bluemoon.repository.UserRepository;
 import com.bluemoon.repository.UtilityBillRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -28,9 +30,19 @@ public class UtilityBillService {
 
     private final UtilityBillRepository utilityBillRepository;
     private final HouseholdRepository householdRepository;
+    private final UserRepository userRepository;
+    private final ResidentRepository residentRepository;
 
     @Transactional(readOnly = true)
-    public List<UtilityBillResponse> findAll(Integer householdId, Integer month, Integer year, String status) {
+    public List<UtilityBillResponse> findAll(Integer householdId, Integer month, Integer year, String status,
+                                             String username) {
+        Integer ownHouseholdId = residentHouseholdId(username);
+        if (ownHouseholdId != null) {
+            if (householdId != null && !ownHouseholdId.equals(householdId)) {
+                throw new ResourceNotFoundException("Không tìm thấy hóa đơn của hộ gia đình khác");
+            }
+            householdId = ownHouseholdId;
+        }
         List<UtilityBillEntity> bills = utilityBillRepository.search(householdId, month, year, normalize(status));
         Map<Integer, HouseholdEntity> households = householdRepository.findAll().stream()
                 .collect(Collectors.toMap(HouseholdEntity::getId, Function.identity()));
@@ -38,8 +50,27 @@ public class UtilityBillService {
     }
 
     @Transactional(readOnly = true)
-    public UtilityBillResponse findById(Integer id) {
-        return toResponse(findEntity(id));
+    public UtilityBillResponse findById(Integer id, String username) {
+        UtilityBillEntity entity = findEntity(id);
+        Integer ownHouseholdId = residentHouseholdId(username);
+        if (ownHouseholdId != null && !ownHouseholdId.equals(entity.getHouseholdId())) {
+            throw new ResourceNotFoundException("Không tìm thấy hóa đơn với id = " + id);
+        }
+        return toResponse(entity);
+    }
+
+    /** null nếu không phải cư dân; ngược lại là household_id gắn với tài khoản. */
+    private Integer residentHouseholdId(String username) {
+        if (username == null) return null;
+        var user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản " + username));
+        if (!"RESIDENT".equals(user.getRole())) return null;
+        if (user.getResidentId() == null) {
+            throw new ResourceNotFoundException("Tài khoản cư dân chưa được liên kết với nhân khẩu");
+        }
+        return residentRepository.findById(user.getResidentId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhân khẩu"))
+                .getHouseholdId();
     }
 
     @Transactional

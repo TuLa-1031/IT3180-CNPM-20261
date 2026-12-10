@@ -15,6 +15,7 @@ import com.bluemoon.repository.FeeRepository;
 import com.bluemoon.repository.HouseholdRepository;
 import com.bluemoon.repository.PaymentRepository;
 import com.bluemoon.repository.PaymentTransactionRepository;
+import com.bluemoon.repository.ResidentRepository;
 import com.bluemoon.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -42,21 +43,29 @@ public class PaymentService {
     private final HouseholdRepository householdRepository;
     private final FeeRepository feeRepository;
     private final UserRepository userRepository;
+    private final ResidentRepository residentRepository;
 
     @Transactional(readOnly = true)
-    public List<PaymentResponse> findAll(Integer feeId, Integer householdId, String status) {
+    public List<PaymentResponse> findAll(Integer feeId, Integer householdId, String status, String username) {
+        Integer ownHouseholdId = residentHouseholdId(username);
+        if (ownHouseholdId != null) {
+            if (householdId != null && !ownHouseholdId.equals(householdId)) {
+                throw new ResourceNotFoundException("Không tìm thấy phiếu thu của hộ gia đình khác");
+            }
+            householdId = ownHouseholdId;
+        }
         List<PaymentEntity> payments = paymentRepository.search(feeId, householdId, normalize(status));
         return toResponses(payments);
     }
 
     @Transactional(readOnly = true)
-    public PaymentResponse findById(Integer id) {
-        return toResponse(findEntity(id));
+    public PaymentResponse findById(Integer id, String username) {
+        return toResponse(findEntityForCaller(id, username));
     }
 
     @Transactional(readOnly = true)
-    public List<PaymentTransactionResponse> findTransactions(Integer paymentId) {
-        findEntity(paymentId);
+    public List<PaymentTransactionResponse> findTransactions(Integer paymentId, String username) {
+        findEntityForCaller(paymentId, username);
         return transactionRepository.findByPaymentId(paymentId).stream()
                 .map(this::toResponse)
                 .toList();
@@ -66,7 +75,7 @@ public class PaymentService {
     @Transactional
     public PaymentTransactionResponse createTransaction(Integer paymentId, PaymentTransactionRequest request,
                                                       String username) {
-        PaymentEntity payment = findEntity(paymentId);
+        PaymentEntity payment = findEntityForCaller(paymentId, username);
         UserEntity user = findUser(username);
 
         BigDecimal outstanding = outstanding(payment);
@@ -158,6 +167,29 @@ public class PaymentService {
     private PaymentEntity findEntity(Integer id) {
         return paymentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu thu với id = " + id));
+    }
+
+    /** Cư dân chỉ thao tác trên phiếu thu của hộ mình; hộ khác trả 404 để không lộ sự tồn tại. */
+    private PaymentEntity findEntityForCaller(Integer id, String username) {
+        PaymentEntity payment = findEntity(id);
+        Integer ownHouseholdId = residentHouseholdId(username);
+        if (ownHouseholdId != null && !ownHouseholdId.equals(payment.getHouseholdId())) {
+            throw new ResourceNotFoundException("Không tìm thấy phiếu thu với id = " + id);
+        }
+        return payment;
+    }
+
+    /** null nếu không phải cư dân; ngược lại là household_id gắn với tài khoản. */
+    private Integer residentHouseholdId(String username) {
+        if (username == null) return null;
+        UserEntity user = findUser(username);
+        if (!"RESIDENT".equals(user.getRole())) return null;
+        if (user.getResidentId() == null) {
+            throw new ResourceNotFoundException("Tài khoản cư dân chưa được liên kết với nhân khẩu");
+        }
+        return residentRepository.findById(user.getResidentId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhân khẩu"))
+                .getHouseholdId();
     }
 
     private PaymentTransactionEntity findTransaction(Integer id) {

@@ -67,6 +67,15 @@ public class SecurityConfig {
                                 "/api/residence-changes", "/api/residence-changes/**")
                         .hasAnyRole("ADMIN", "MANAGER")
 
+                        // UC02 — cư dân xem phiếu thu/hóa đơn của hộ mình và tự nộp tiền;
+                        // service giới hạn theo hộ. Không mở /api/fees hay duyệt giao dịch cho cư dân.
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/payments", "/api/payments/*", "/api/payments/*/transactions",
+                                "/api/utility-bills", "/api/utility-bills/*")
+                        .hasAnyRole("ADMIN", "MANAGER", "ACCOUNTANT", "RESIDENT")
+                        .requestMatchers(HttpMethod.POST, "/api/payments/*/transactions")
+                        .hasAnyRole("ADMIN", "ACCOUNTANT", "RESIDENT")
+
                         // UC02 — tài chính: kỹ thuật không có quyền; quản lý chỉ đọc; kế toán ghi.
                         .requestMatchers(HttpMethod.GET,
                                 "/api/fees", "/api/fees/**",

@@ -32,18 +32,20 @@ public class PaymentController {
     public ResponseEntity<List<PaymentResponse>> getAll(
             @RequestParam(required = false) Integer feeId,
             @RequestParam(required = false) Integer householdId,
-            @RequestParam(required = false) String status) {
-        return ResponseEntity.ok(paymentService.findAll(feeId, householdId, status));
+            @RequestParam(required = false) String status,
+            Authentication authentication) {
+        return ResponseEntity.ok(paymentService.findAll(feeId, householdId, status, authentication.getName()));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PaymentResponse> get(@PathVariable Integer id) {
-        return ResponseEntity.ok(paymentService.findById(id));
+    public ResponseEntity<PaymentResponse> get(@PathVariable Integer id, Authentication authentication) {
+        return ResponseEntity.ok(paymentService.findById(id, authentication.getName()));
     }
 
     @GetMapping("/{id}/transactions")
-    public ResponseEntity<List<PaymentTransactionResponse>> transactions(@PathVariable Integer id) {
-        return ResponseEntity.ok(paymentService.findTransactions(id));
+    public ResponseEntity<List<PaymentTransactionResponse>> transactions(@PathVariable Integer id,
+                                                                         Authentication authentication) {
+        return ResponseEntity.ok(paymentService.findTransactions(id, authentication.getName()));
     }
 
     @PostMapping("/{id}/transactions")
