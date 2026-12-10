@@ -282,7 +282,7 @@ class FeedbackServiceTest {
         when(feedbackRepository.searchByResident(eq(5), any(), any(), any(org.springframework.data.domain.Pageable.class)))
                 .thenReturn(org.springframework.data.domain.Page.empty());
 
-        assertEquals(0, service.listByResident(5, null, null, 0, 20).totalElements());
+        assertEquals(0, service.listByResident(5, null, null, 0, 20).getTotalElements());
         verify(feedbackRepository).searchByResident(eq(5), any(), any(), any(org.springframework.data.domain.Pageable.class));
         verify(feedbackRepository, never()).search(any(), any(), any(), any(), any());
     }
