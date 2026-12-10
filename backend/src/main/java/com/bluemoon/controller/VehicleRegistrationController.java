@@ -5,6 +5,7 @@ import com.bluemoon.dto.VehicleRegistrationRejectRequest;
 import com.bluemoon.dto.VehicleRegistrationRequest;
 import com.bluemoon.dto.VehicleRegistrationResponse;
 import com.bluemoon.entity.VehicleRegistrationEntity;
+import com.bluemoon.service.ResidentScope;
 import com.bluemoon.service.VehicleRegistrationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,14 +28,21 @@ import org.springframework.web.bind.annotation.RestController;
 public class VehicleRegistrationController {
 
     private final VehicleRegistrationService registrationService;
+    private final ResidentScope residentScope;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','ACCOUNTANT','RESIDENT')")
     public PageResponse<VehicleRegistrationResponse> list(
             @RequestParam(required = false) VehicleRegistrationEntity.Status status,
             @RequestParam(required = false) Integer householdId,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "20") int size,
+            Authentication authentication) {
+        if (ResidentScope.isResident(authentication)) {
+            // Cư dân luôn bị khóa vào hộ của mình, bất kể householdId trên URL.
+            Integer ownHousehold = residentScope.of(authentication.getName()).householdId();
+            return registrationService.list(status, ownHousehold, page, size);
+        }
         return registrationService.list(status, householdId, page, size);
     }
 
@@ -45,11 +53,17 @@ public class VehicleRegistrationController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','RESIDENT')")
     public ResponseEntity<VehicleRegistrationResponse> create(
             @Valid @RequestBody VehicleRegistrationRequest request, Authentication authentication) {
+        VehicleRegistrationRequest effective = request;
+        if (ResidentScope.isResident(authentication)) {
+            effective = new VehicleRegistrationRequest(
+                    residentScope.of(authentication.getName()).householdId(),
+                    request.licensePlate(), request.vehicleType(), request.brand(), request.ownerName());
+        }
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(registrationService.create(request, authentication.getName()));
+                .body(registrationService.create(effective, authentication.getName()));
     }
 
     @PatchMapping("/{id}/approve")

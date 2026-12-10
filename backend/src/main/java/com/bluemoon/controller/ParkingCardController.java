@@ -6,11 +6,13 @@ import com.bluemoon.dto.ParkingCardRequest;
 import com.bluemoon.dto.ParkingCardResponse;
 import com.bluemoon.entity.ParkingCardEntity;
 import com.bluemoon.service.ParkingCardService;
+import com.bluemoon.service.ResidentScope;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,14 +28,20 @@ import org.springframework.web.bind.annotation.RestController;
 public class ParkingCardController {
 
     private final ParkingCardService cardService;
+    private final ResidentScope residentScope;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','ACCOUNTANT','RESIDENT')")
     public PageResponse<ParkingCardResponse> list(
             @RequestParam(required = false) ParkingCardEntity.Status status,
             @RequestParam(required = false) Integer vehicleId,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "20") int size,
+            Authentication authentication) {
+        if (ResidentScope.isResident(authentication)) {
+            Integer ownHousehold = residentScope.of(authentication.getName()).householdId();
+            return cardService.listByHousehold(ownHousehold, status, page, size);
+        }
         return cardService.list(status, vehicleId, page, size);
     }
 

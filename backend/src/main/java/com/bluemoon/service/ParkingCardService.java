@@ -40,6 +40,17 @@ public class ParkingCardService {
                 result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());
     }
 
+    /** Cư dân chỉ thấy thẻ của xe thuộc hộ mình. */
+    @Transactional(readOnly = true)
+    public PageResponse<ParkingCardResponse> listByHousehold(Integer householdId, ParkingCardEntity.Status status,
+                                                             int page, int size) {
+        int safeSize = size <= 0 ? DEFAULT_SIZE : Math.min(size, MAX_SIZE);
+        Page<ParkingCardEntity> result = cardRepository.searchByHousehold(
+                householdId, status, PageRequest.of(Math.max(page, 0), safeSize));
+        return new PageResponse<>(result.getContent().stream().map(this::toResponse).toList(),
+                result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());
+    }
+
     @Transactional(readOnly = true)
     public ParkingCardResponse get(Integer id) {
         return toResponse(findOrThrow(id));

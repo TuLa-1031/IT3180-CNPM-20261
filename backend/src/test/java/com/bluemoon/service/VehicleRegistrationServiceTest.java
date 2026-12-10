@@ -223,4 +223,12 @@ class VehicleRegistrationServiceTest {
                 () -> service.reject(10, new VehicleRegistrationRejectRequest("x"), "manager"));
         assertEquals("REGISTRATION_NOT_PENDING", ex.getCode());
     }
+
+    @Test
+    void create_withoutHouseholdId_throws400() {
+        BusinessException ex = assertThrows(BusinessException.class, () -> service.create(
+                new VehicleRegistrationRequest(null, "29A-12345", VehicleRegistrationEntity.VehicleType.MOTORBIKE,
+                        null, "Phạm Văn Thái"), "manager"));
+        assertEquals("VALIDATION_ERROR", ex.getCode());
+    }
 }

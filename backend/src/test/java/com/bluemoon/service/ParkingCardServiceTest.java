@@ -23,6 +23,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -130,5 +131,14 @@ class ParkingCardServiceTest {
         card(1, ParkingCardEntity.Status.REPLACED);
 
         assertThrows(BusinessException.class, () -> service.reissue(1));
+    }
+
+    @Test
+    void listByHousehold_queriesOnlyThatHousehold() {
+        when(cardRepository.searchByHousehold(eq(1), any(), any(org.springframework.data.domain.Pageable.class)))
+                .thenReturn(org.springframework.data.domain.Page.empty());
+
+        assertEquals(0, service.listByHousehold(1, null, 0, 20).totalElements());
+        org.mockito.Mockito.verify(cardRepository).searchByHousehold(eq(1), any(), any(org.springframework.data.domain.Pageable.class));
     }
 }
