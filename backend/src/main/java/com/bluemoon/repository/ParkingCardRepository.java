@@ -24,6 +24,16 @@ public interface ParkingCardRepository extends JpaRepository<ParkingCardEntity, 
                                    @Param("vehicleId") Integer vehicleId,
                                    Pageable pageable);
 
+    @Query("""
+            select c from ParkingCardEntity c
+            where c.vehicleId in (select v.id from VehicleEntity v where v.householdId = :householdId)
+              and (:status is null or c.status = :status)
+            order by c.createdAt desc, c.id desc
+            """)
+    Page<ParkingCardEntity> searchByHousehold(@Param("householdId") Integer householdId,
+                                              @Param("status") ParkingCardEntity.Status status,
+                                              Pageable pageable);
+
     List<ParkingCardEntity> findByVehicleId(Integer vehicleId);
 
     Optional<ParkingCardEntity> findByCardCode(String cardCode);

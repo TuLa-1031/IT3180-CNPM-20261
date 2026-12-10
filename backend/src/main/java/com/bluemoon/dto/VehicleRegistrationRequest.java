@@ -6,11 +6,11 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * Gửi yêu cầu đăng ký gửi xe. Ở Đợt 2 người gửi là MANAGER/ADMIN nên cần householdId;
- * khi mở cho cư dân (G3-D2) householdId lấy từ token, không nhận từ client.
+ * Gửi yêu cầu đăng ký gửi xe. MANAGER/ADMIN phải gửi householdId; cư dân thì bỏ trống,
+ * server lấy hộ từ tài khoản đăng nhập (xem ResidentScope).
  */
 public record VehicleRegistrationRequest(
-        @NotNull(message = "Chọn hộ gia đình") Integer householdId,
+        Integer householdId,
         @NotBlank(message = "Nhập biển số xe")
         @Size(max = 20, message = "Biển số tối đa 20 ký tự") String licensePlate,
         @NotNull(message = "Chọn loại xe") VehicleRegistrationEntity.VehicleType vehicleType,

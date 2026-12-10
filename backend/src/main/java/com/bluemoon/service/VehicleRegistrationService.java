@@ -42,6 +42,9 @@ public class VehicleRegistrationService {
 
     @Transactional
     public VehicleRegistrationResponse create(VehicleRegistrationRequest request, String username) {
+        if (request.householdId() == null) {
+            throw new BusinessException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST, "Chọn hộ gia đình");
+        }
         HouseholdEntity household = householdRepository.findById(request.householdId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hộ gia đình"));
         if (!"ACTIVE".equals(household.getStatus())) {
