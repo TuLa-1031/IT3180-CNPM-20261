@@ -9,7 +9,7 @@ mysql --default-character-set=utf8mb4 -u root -p < database/init_database.sql
 `--default-character-set=utf8mb4` là **bắt buộc** nếu terminal đang dùng charset khác:
 thiếu cờ này, dữ liệu tiếng Việt sẽ bị lỗi font khi nạp (dù file đã lưu UTF-8).
 
-File `init_database.sql` (v3.1, 10/12) tạo database `bluemoon_db`, **17 bảng** và dữ liệu
+File `init_database.sql` (v3.2, 11/12) tạo database `bluemoon_db`, **17 bảng** và dữ liệu
 mẫu, gồm:
 
 | Nhóm | Bảng |
@@ -38,8 +38,8 @@ Mật khẩu của cả 5 tài khoản là `123456`.
 
 ## `database/migrations/` — chỉ là lịch sử
 
-Từ v3.1, toàn bộ nội dung migration đã được gộp vào `init_database.sql`. Các file trong
-`migrations/` được giữ để tra cứu lịch sử, **không chạy lại** trên database đã tạo bằng v3.1:
+Từ v3.2, toàn bộ nội dung migration đã được gộp vào `init_database.sql`. Các file trong
+`migrations/` được giữ để tra cứu lịch sử, **không chạy lại** trên database đã tạo bằng v3.2:
 
 | File | Nội dung | Đã gộp |
 |---|---|---|
@@ -52,10 +52,10 @@ Từ v3.1, toàn bộ nội dung migration đã được gộp vào `init_databa
 | `20261210-uc02-transaction-code.sql` | `payment_transactions.transaction_code` | ✅ |
 
 Lý do không chạy lại: `20261127-uc00-auth.sql` dùng `ALTER TABLE ... ADD COLUMN resident_id`
-nên sẽ báo lỗi trùng cột trên database v3.1. Trước v3.1, quy trình là chạy `init` rồi chạy
+nên sẽ báo lỗi trùng cột trên database v3.1. Trước v3.2, quy trình là chạy `init` rồi chạy
 lần lượt từng migration; quy trình đó đã thay bằng một file duy nhất.
 
 ## `database/seed/`
 
-Seed riêng của từng nghiệp vụ, dùng `INSERT IGNORE` để chạy lại không lỗi. Seed UC01 và UC04 đã
-được gộp sẵn vào `init_database.sql`; seed UC02/UC03/UC05 sẽ được bổ sung khi có (G4 ngày 1–2).
+Seed riêng của từng nghiệp vụ, dùng `INSERT IGNORE` để chạy lại không lỗi. Seed UC01, UC02 và UC04 đã
+được gộp sẵn vào `init_database.sql`; seed UC03/UC05 sẽ được bổ sung khi có.

@@ -1,7 +1,7 @@
 -- ============================================================================
 -- TẬP LỆNH KHỞI TẠO CƠ SỞ DỮ LIỆU QUẢN LÝ CHUNG CƯ BLUEMOON (MySQL 8)
--- Phiên bản: v3.1 — 2026-12-10 (G4) hợp nhất init + toàn bộ migration + seed
--- (v3.1 gộp thêm 20261210-uc02-transaction-code: mã biên lai giao dịch)
+-- Phiên bản: v3.2 — 2026-12-11 (G4) hợp nhất init + toàn bộ migration + seed
+-- (v3.1: mã biên lai 20261210-uc02-transaction-code; v3.2: gộp seed UC02)
 --
 -- Dùng cho máy sạch: chỉ cần chạy đúng file này.
 --   mysql --default-character-set=utf8mb4 -u root -p < database/init_database.sql
@@ -494,6 +494,44 @@ INSERT IGNORE INTO utility_bills (id, household_id, fee_id, service_type, billin
 (1, 1, NULL, 'ELECTRICITY', 10, 2026, 1250, 1430, 180, 450000.00, 'EVN Hà Nội', 'PAID', '2026-10-12 10:00:00', 'Thu hộ tiền điện tháng 10/2026'),
 (2, 1, NULL, 'WATER', 10, 2026, 310, 325, 15, 135000.00, 'Nước sạch Hà Đông', 'UNPAID', NULL, 'Thu hộ tiền nước tháng 10/2026'),
 (3, 2, NULL, 'INTERNET', 10, 2026, 0, 0, 1, 220000.00, 'VNPT', 'UNPAID', NULL, 'Gói cước cố định hàng tháng');
+
+-- ----- UC02: seed thu phí/công nợ/biên lai (seed/uc02.sql) -------------------
+INSERT IGNORE INTO fees (id, fee_code, name, fee_type, is_mandatory, calculation_method, unit_price,
+                         billing_month, billing_year, start_date, due_date, description, status, created_by) VALUES
+(5, 'GUI-XE-2026-12', 'Phí gửi xe tháng 12/2026', 'PARKING', TRUE, 'BY_VEHICLE', 70000.00, 12, 2026,
+ '2026-12-01', '2026-12-31', 'Phí gửi xe máy tháng 12/2026', 'OPEN', 1),
+(6, 'DV-2026-12', 'Phí dịch vụ chung cư tháng 12/2026', 'SERVICE', TRUE, 'PER_AREA', 5000.00, 12, 2026,
+ '2026-12-01', '2026-12-31', 'Phí vệ sinh, cảnh quan và an ninh tháng 12/2026', 'OPEN', 1);
+
+INSERT IGNORE INTO payments (id, household_id, fee_id, amount_due, amount_paid, payment_date,
+                             payment_method, status, collected_by, note) VALUES
+(5, 1, 5, 70000.00, 0.00, NULL, 'CASH', 'UNPAID', NULL, 'Phí gửi xe tháng 12/2026'),
+(6, 1, 6, 377500.00, 100000.00, '2026-12-05 10:00:00', 'BANK_TRANSFER', 'PARTIAL', 2,
+ 'Cư dân nộp một phần phí dịch vụ'),
+(7, 2, 6, 460000.00, 0.00, NULL, 'CASH', 'UNPAID', NULL, 'Hộ 2 chưa nộp phí dịch vụ tháng 12/2026');
+
+INSERT IGNORE INTO payment_transactions (id, transaction_code, payment_id, amount, method, paid_at,
+                                         status, recorded_by, approved_by, approved_at, note) VALUES
+(1, 'GD-202610-1', 1, 377500.00, 'BANK_TRANSFER', '2026-10-05 09:30:00', 'APPROVED', 2, 2,
+ '2026-10-05 09:35:00', 'Thanh toán phí dịch vụ tháng 10'),
+(2, 'GD-202610-2', 2, 528500.00, 'BANK_TRANSFER', '2026-10-05 09:30:00', 'APPROVED', 2, 2,
+ '2026-10-05 09:35:00', 'Thanh toán phí quản lý tháng 10'),
+(3, 'GD-202610-3', 3, 100000.00, 'CASH', '2026-10-06 14:15:00', 'APPROVED', 2, 2,
+ '2026-10-06 14:20:00', 'Đóng góp tự nguyện'),
+(4, 'GD-202610-4', 4, 460000.00, 'CASH', '2026-10-08 08:00:00', 'REJECTED', 2, 2,
+ '2026-10-08 08:30:00', 'Sai số tiền, đề nghị nộp lại'),
+(5, 'GD-202610-5', 4, 200000.00, 'BANK_TRANSFER', '2026-10-09 16:00:00', 'PENDING', 2, NULL,
+ NULL, 'Hộ 2 nộp một phần'),
+(6, 'GD-202612-6', 5, 70000.00, 'CASH', '2026-12-06 09:00:00', 'REJECTED', 5, 2,
+ '2026-12-06 09:30:00', 'Thiếu chứng từ'),
+(7, 'GD-202612-7', 5, 50000.00, 'BANK_TRANSFER', '2026-12-07 10:00:00', 'PENDING', 5, NULL,
+ NULL, 'Cư dân tự nộp phí gửi xe'),
+(8, 'GD-202612-8', 6, 100000.00, 'BANK_TRANSFER', '2026-12-05 10:00:00', 'APPROVED', 2, 2,
+ '2026-12-05 10:10:00', 'Duyệt nộp một phần phí dịch vụ'),
+(9, 'GD-202612-9', 6, 100000.00, 'CASH', '2026-12-08 15:00:00', 'PENDING', 5, NULL,
+ NULL, 'Cư dân nộp thêm'),
+(10, 'GD-202612-10', 7, 460000.00, 'BANK_TRANSFER', '2026-12-09 11:00:00', 'REJECTED', 2, 2,
+ '2026-12-09 11:30:00', 'Chưa đối chiếu được chuyển khoản');
 
 -- ----- UC04: thiết bị, kỹ thuật viên, lịch bảo trì, công việc (seed/uc04.sql) -----
 INSERT IGNORE INTO equipment (id, name, location, status, installed_at, note) VALUES
