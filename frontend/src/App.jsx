@@ -33,6 +33,7 @@ import MyHousehold from './features/households/pages/MyHousehold'
 import MyBills from './features/fees/pages/MyBills'
 import VehicleRegistrations from './features/vehicles/pages/VehicleRegistrations'
 import ParkingCards from './features/vehicles/pages/ParkingCards'
+import MyRegistration from './features/vehicles/pages/MyRegistration'
 import { resourceKeys } from './lib/resources'
 
 const AppCtx = createContext(null)
@@ -257,7 +258,7 @@ function AppRoutes() {
           <Route path="household" element={<MyHousehold />} />
           <Route path="bills" element={<MyBills />} />
           <Route path="feedbacks" element={<MyFeedbacks />} />
-          <Route path="vehicles" element={<Placeholder title="Gửi xe" sub="Đăng ký gửi xe và xem thẻ gửi xe" />} />
+          <Route path="vehicles" element={<MyRegistration />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="account" element={<Account />} />
         </Route>
