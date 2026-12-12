@@ -513,31 +513,49 @@ Hệ thống được phân cấp thành các chức năng lớn tương ứng v
 
 \begin{figure}[h]
 \centering
-\begin{tikzpicture}[font=\footnotesize, >=Stealth]
-  \node[blockbox, fill=primaryblue, text=white, minimum width=4.2cm] (root) at (0,0)
+% Moi o deu co text width co dinh (2.15cm) va tam cach nhau 2.7cm nen chieu
+% rong thuc cua o (~2.43cm) nho hon khoang cach tam: khong tran o, khong
+% chong cac o canh nhau. Tang yC tu -2.75 len -3.85 de cum chu tang 3
+% nam duoi hoan toan duoi day o tang 2, khong de len chuoi noi.
+% resizebox chi la lop bao dam cuoi: so do khong bao gio vuot qua \textwidth.
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize, >=Stealth,
+  level1/.style={blockbox, fill=primaryblue, text=white,
+    font=\footnotesize\bfseries, text width=5.4cm, align=center, inner sep=6pt},
+  level2/.style={blockbox, font=\scriptsize, text width=2.15cm, align=center,
+    minimum height=1.25cm, inner sep=4pt},
+  level3/.style={font=\scriptsize, text width=2.15cm, align=center, inner sep=2pt},
+  conn/.style={thick, color=primaryblue}]
+  \node[level1] (root) at (0,0)
     {\textbf{Hệ thống QL Chung cư BlueMoon}};
-  \def\yB{-1.7}
-  \def\yC{-2.75}
-  \node[blockbox, minimum width=2.35cm] (a1) at (-6.5,\yB) {UC01\\Cư dân \& căn hộ};
-  \node[blockbox, minimum width=2.35cm] (a2) at (-3.9,\yB) {UC02\\Thu phí \& công nợ};
-  \node[blockbox, minimum width=2.35cm] (a3) at (-1.3,\yB) {UC03\\Phản ánh};
-  \node[blockbox, minimum width=2.35cm] (a4) at (1.3,\yB) {UC04\\Bảo trì};
-  \node[blockbox, minimum width=2.35cm] (a5) at (3.9,\yB) {UC05\\Gửi xe \& thẻ};
-  \node[blockbox, minimum width=2.35cm] (a6) at (6.5,\yB) {Dùng chung\\Auth, TB, Thống kê};
-  \foreach \a in {a1,a2,a3,a4,a5,a6} \draw[thick, color=primaryblue] (root) -- (\a);
-  \node[align=center] (a1c) at (-6.5,\yC) {Hộ gia đình\\Nhân khẩu\\Biến động};
-  \node[align=center] (a2c) at (-3.9,\yC) {Khoản thu\\Phiếu thu\\Duyệt giao dịch\\Thu hộ};
-  \node[align=center] (a3c) at (-1.3,\yC) {Gửi phản ánh\\Phân loại\\Phản hồi\\Gộp trùng};
-  \node[align=center] (a4c) at (1.3,\yC) {Thiết bị\\Lịch bảo trì\\Công việc};
-  \node[align=center] (a5c) at (3.9,\yC) {Đăng ký xe\\Duyệt yêu cầu\\Cấp/khóa thẻ};
-  \node[align=center] (a6c) at (6.5,\yC) {Đăng nhập\\Thông báo\\Báo cáo};
-  \draw[thick, color=primaryblue] (a1) -- (a1c);
-  \draw[thick, color=primaryblue] (a2) -- (a2c);
-  \draw[thick, color=primaryblue] (a3) -- (a3c);
-  \draw[thick, color=primaryblue] (a4) -- (a4c);
-  \draw[thick, color=primaryblue] (a5) -- (a5c);
-  \draw[thick, color=primaryblue] (a6) -- (a6c);
-\end{tikzpicture}
+  \def\yB{-1.95}
+  \def\yC{-3.85}
+  \node[level2] (a1) at (-6.75,\yB) {\textbf{UC01}\\Cư dân \&\\căn hộ};
+  \node[level2] (a2) at (-4.05,\yB) {\textbf{UC02}\\Thu phí \&\\công nợ};
+  \node[level2] (a3) at (-1.35,\yB) {\textbf{UC03}\\Phản ánh};
+  \node[level2] (a4) at ( 1.35,\yB) {\textbf{UC04}\\Bảo trì};
+  \node[level2] (a5) at ( 4.05,\yB) {\textbf{UC05}\\Gửi xe \& thẻ};
+  \node[level2] (a6) at ( 6.75,\yB) {\textbf{Dùng chung}\\Auth, TB,\\Thống kê};
+  % Noi root xuong cac o tang 2 bang truc ngang + duong roi doc (org chart):
+  % duong cheo thang root->a1/a6 se cat qua goc o a2/a5 nam giua.
+  \draw[conn] (root.south) -- (0,-0.95);
+  \draw[conn] (-6.75,-0.95) -- (6.75,-0.95);
+  \foreach \x/\a in {-6.75/a1,-4.05/a2,-1.35/a3,1.35/a4,4.05/a5,6.75/a6}
+    \draw[conn] (\x,-0.95) -- (\a.north);
+  \node[level3] (a1c) at (-6.75,\yC) {Hộ gia đình\\Nhân khẩu\\Biến động};
+  \node[level3] (a2c) at (-4.05,\yC) {Khoản thu\\Phiếu thu\\Duyệt giao dịch\\Thu hộ};
+  \node[level3] (a3c) at (-1.35,\yC) {Gửi phản ánh\\Phân loại\\Phản hồi\\Gộp trùng};
+  \node[level3] (a4c) at ( 1.35,\yC) {Thiết bị\\Lịch bảo trì\\Công việc};
+  \node[level3] (a5c) at ( 4.05,\yC) {Đăng ký xe\\Duyệt yêu cầu\\Cấp/khóa thẻ};
+  \node[level3] (a6c) at ( 6.75,\yC) {Đăng nhập\\Thông báo\\Báo cáo};
+  \draw[conn] (a1) -- (a1c);
+  \draw[conn] (a2) -- (a2c);
+  \draw[conn] (a3) -- (a3c);
+  \draw[conn] (a4) -- (a4c);
+  \draw[conn] (a5) -- (a5c);
+  \draw[conn] (a6) -- (a6c);
+\end{tikzpicture}%
+}
 \caption{Biểu đồ phân cấp chức năng của hệ thống}
 \label{fig:phan-cap}
 \end{figure}
@@ -647,44 +665,55 @@ Biểu đồ dưới đây thể hiện hai phân hệ chính của sản phẩm
 
 \begin{figure}[h]
 \centering
-\begin{tikzpicture}[font=\small]
-  \draw[boundary] (-5.4,-5.05) rectangle (5.4,5.15);
-  \node[font=\bfseries] at (0,4.78) {Hệ thống Quản lý Chung cư BlueMoon};
-  \node[usecase, minimum width=4.3cm] (g1) at (0, 3.95) {Đăng nhập};
-  \node[usecase, minimum width=4.3cm] (g2) at (0, 2.83) {Quản lý tài khoản};
-  \node[usecase, minimum width=4.3cm] (g3) at (0, 1.71) {Quản lý hộ \& nhân khẩu};
-  \node[usecase, minimum width=4.3cm] (g4) at (0, 0.59) {Quản lý thu phí \& công nợ};
-  \node[usecase, minimum width=4.3cm] (g5) at (0,-0.53) {Gửi \& xử lý phản ánh};
-  \node[usecase, minimum width=4.3cm] (g6) at (0,-1.65) {Quản lý bảo trì};
-  \node[usecase, minimum width=4.3cm] (g7) at (0,-2.77) {Đăng ký \& cấp thẻ gửi xe};
-  \node[usecase, minimum width=4.3cm] (g8) at (0,-3.89) {Xem thống kê báo cáo};
-  \vactor{-6.9}{3.55}{Quản trị viên\\(ADMIN)}
-  \vactor{-6.9}{1.35}{Ban quản lý\\(MANAGER)}
-  \vactor{-6.9}{-0.75}{Kế toán\\(ACCOUNTANT)}
-  \vactor{6.9}{1.3}{Kỹ thuật viên\\(TECHNICIAN)}
-  \vactor{6.9}{-0.9}{Cư dân\\(RESIDENT)}
-  % Moi tac nhan mot kenh doc rieng (x=-5.0 / -4.65 / -4.3 ben trai, x=4.65 / 5.0 ben phai):
-  % duong ngang tu kenh vao dung tam use case, khong co duong cheo.
-  % ADMIN: g1, g2, g3, g4, g8
-  \draw[actorlink] (-6.6,3.8) -- (-5.0,3.8);
-  \draw[actorlink] (-5.0,3.95) -- (-5.0,-3.89);
-  \foreach \y in {3.95,2.83,1.71,0.59,-3.89} \draw[actorlink] (-5.0,\y) -- (-2.15,\y);
-  % MANAGER: g1, g3, g4, g5, g6, g7, g8
-  \draw[actorlink] (-6.6,1.6) -- (-4.65,1.6);
-  \draw[actorlink] (-4.65,3.95) -- (-4.65,-3.89);
-  \foreach \y in {3.95,1.71,0.59,-0.53,-1.65,-2.77,-3.89} \draw[actorlink] (-4.65,\y) -- (-2.15,\y);
-  % ACCOUNTANT: g1, g3, g4, g8
-  \draw[actorlink] (-6.6,-0.5) -- (-4.3,-0.5);
-  \draw[actorlink] (-4.3,3.95) -- (-4.3,-3.89);
-  \foreach \y in {3.95,1.71,0.59,-3.89} \draw[actorlink] (-4.3,\y) -- (-2.15,\y);
-  % TECHNICIAN: g1, g5, g6
-  \draw[actorlink] (6.6,1.55) -- (4.65,1.55);
-  \draw[actorlink] (4.65,3.95) -- (4.65,-1.65);
-  \foreach \y in {3.95,-0.53,-1.65} \draw[actorlink] (4.65,\y) -- (2.15,\y);
-  % RESIDENT: g1, g3, g4, g5, g7
-  \draw[actorlink] (6.6,-0.65) -- (5.0,-0.65);
-  \draw[actorlink] (5.0,3.95) -- (5.0,-2.77);
-  \foreach \y in {3.95,1.71,0.59,-0.53,-2.77} \draw[actorlink] (5.0,\y) -- (2.15,\y);
+\begin{tikzpicture}[font=\small,
+  link/.style={color=primaryblue!60, line width=0.7pt}]
+  % Mot actor mot kenh doc (cach nhau 0.6cm; truoc day chi 0.35cm nen chen
+  % chuc). Duong cap tu actor di vao dung dau mut cua kenh cua minh:
+  % ADMIN vao tu tren (y=4.07, tren het cac muc g), ACCOUNTANT vao tu duoi
+  % (y=-3.91, duoi het cac muc g), MANAGER vao kenh ngoai cung ben trai;
+  % TECHNICIAN vao tu tren, RESIDENT vao kenh ngoai cung ben phai.
+  % Nho vay khong duong cap nao cat qua kenh cua actor khac.
+  % Moi use case chi nhan mot doan ngang tu kenh vao dung muc cua no.
+  \draw[boundary] (-4.85,-4.18) rectangle (4.85,4.78);
+  \node[font=\bfseries] at (0,4.42) {Hệ thống Quản lý Chung cư BlueMoon};
+  \node[usecase, minimum width=4.5cm, minimum height=0.88cm] (g1) at (0, 3.65) {Đăng nhập};
+  \node[usecase, minimum width=4.5cm, minimum height=0.88cm] (g2) at (0, 2.63) {Quản lý tài khoản};
+  \node[usecase, minimum width=4.5cm, minimum height=0.88cm] (g3) at (0, 1.61) {Quản lý hộ \& nhân khẩu};
+  \node[usecase, minimum width=4.5cm, minimum height=0.88cm] (g4) at (0, 0.59) {Quản lý thu phí \& công nợ};
+  \node[usecase, minimum width=4.5cm, minimum height=0.88cm] (g5) at (0,-0.43) {Gửi \& xử lý phản ánh};
+  \node[usecase, minimum width=4.5cm, minimum height=0.88cm] (g6) at (0,-1.45) {Quản lý bảo trì};
+  \node[usecase, minimum width=4.5cm, minimum height=0.88cm] (g7) at (0,-2.47) {Đăng ký \& cấp thẻ gửi xe};
+  \node[usecase, minimum width=4.5cm, minimum height=0.88cm] (g8) at (0,-3.49) {Xem thống kê báo cáo};
+  \vactor{-6.6}{3.82}{Quản trị viên\\(ADMIN)}
+  \vactor{-6.6}{0.80}{Ban quản lý\\(MANAGER)}
+  \vactor{-6.6}{-4.16}{Kế toán\\(ACCOUNTANT)}
+  \vactor{6.6}{3.82}{Kỹ thuật viên\\(TECHNICIAN)}
+  \vactor{6.6}{-2.47}{Cư dân\\(RESIDENT)}
+  % Kenh doc + duong cap (goc bo tron o cho gap tu duong cap xuong kenh):
+  % ADMIN: kenh trong ben trai x=-3.25, cap vao tu tren.
+  \draw[link, rounded corners=5pt] (-6.3,4.07) -| (-3.25,-3.49);
+  % MANAGER: kenh ngoai cung ben trai x=-4.45, cap ngang o giua.
+  \draw[link] (-6.3,1.05) -- (-4.45,1.05);
+  \draw[link] (-4.45,3.65) -- (-4.45,-3.49);
+  % ACCOUNTANT: kenh giua ben trai x=-3.85, cap vao tu duoi.
+  \draw[link, rounded corners=5pt] (-6.3,-3.91) -| (-3.85,3.65);
+  % TECHNICIAN: kenh trong ben phai x=3.85, cap vao tu tren.
+  \draw[link, rounded corners=5pt] (6.3,4.07) -| (3.85,-1.45);
+  % RESIDENT: kenh ngoai cung ben phai x=4.45, cap ngang o giua.
+  \draw[link] (6.3,-2.22) -- (4.45,-2.22);
+  \draw[link] (4.45,3.65) -- (4.45,-2.47);
+  % Doan ngang tu kenh vao dung tam use case (diem cuoi la mep west/east
+  % cua ellipse; |- neo theo chieu doc cua dung node do).
+  % ADMIN kenh x=-3.25: g1, g2, g3, g4, g8
+  \foreach \g in {g1,g2,g3,g4,g8} \draw[link] (-3.25,0) |- (\g.west);
+  % MANAGER kenh x=-4.45: g1, g3, g4, g5, g6, g7, g8
+  \foreach \g in {g1,g3,g4,g5,g6,g7,g8} \draw[link] (-4.45,0) |- (\g.west);
+  % ACCOUNTANT kenh x=-3.85: g1, g3, g4, g8
+  \foreach \g in {g1,g3,g4,g8} \draw[link] (-3.85,0) |- (\g.west);
+  % TECHNICIAN kenh x=3.85: g1, g5, g6
+  \foreach \g in {g1,g5,g6} \draw[link] (3.85,0) |- (\g.east);
+  % RESIDENT kenh x=4.45: g1, g3, g4, g5, g7
+  \foreach \g in {g1,g3,g4,g5,g7} \draw[link] (4.45,0) |- (\g.east);
 \end{tikzpicture}
 \caption{Biểu đồ use case tổng quát}
 \label{fig:uc-tong-quat}
@@ -696,40 +725,46 @@ UC02 là nghiệp vụ trọng tâm về tài chính, có sự tham gia của k�
 
 \begin{figure}[h]
 \centering
-\begin{tikzpicture}[font=\small]
-  \draw[boundary] (-5.4,-5.95) rectangle (5.4,4.35);
-  \node[font=\bfseries] at (0,4.0) {UC02 -- Quản lý thu phí \& công nợ};
-  \node[usecase, minimum width=4.4cm] (u1) at (0, 3.30) {Tạo khoản thu mới};
-  \node[usecase, minimum width=4.4cm] (u2) at (0, 2.28) {Sinh hóa đơn hàng loạt};
-  \node[usecase, minimum width=4.4cm] (u3) at (0, 1.26) {Ghi nhận thu tiền tại quầy};
-  \node[usecase, minimum width=4.4cm] (u4) at (0, 0.24) {Duyệt / từ chối giao dịch};
-  \node[usecase, minimum width=4.4cm] (u5) at (0,-0.78) {Tự nộp tiền (chờ duyệt)};
-  \node[usecase, minimum width=4.4cm] (u6) at (0,-1.80) {Xem công nợ \& lịch sử giao dịch};
-  \node[usecase, minimum width=4.4cm] (u7) at (0,-2.82) {Tạo hóa đơn thu hộ};
-  \node[usecase, minimum width=4.4cm] (u8) at (0,-3.84) {Ghi nhận đã thu hộ};
-  \node[usecaseS, minimum width=3.5cm] (u9)  at (-2.45,-5.10) {Sinh mã biên lai giao dịch};
-  \node[usecaseS, minimum width=3.5cm] (u10) at ( 2.45,-5.10) {Cập nhật số đã nộp \&\\trạng thái phiếu thu};
-  \vactor{-6.9}{1.0}{Kế toán\\(ACCOUNTANT)}
-  \vactor{6.9}{2.3}{Ban quản lý\\(MANAGER)}
-  \vactor{6.9}{-0.4}{Cư dân\\(RESIDENT)}
-  % ACCOUNTANT qua kenh doc trai x=-4.65: u1,u2,u3,u4,u7,u8
-  \draw[actorlink] (-6.6,1.25) -- (-4.65,1.25);
-  \draw[actorlink] (-4.65,3.30) -- (-4.65,-3.84);
-  \foreach \y in {3.30,2.28,1.26,0.24,-2.82,-3.84} \draw[actorlink] (-4.65,\y) -- (-2.2,\y);
-  % MANAGER (chi doc) qua kenh x=4.65: u6
-  \draw[actorlink] (6.6,2.55) -- (4.65,2.55);
-  \draw[actorlink] (4.65,2.55) -- (4.65,-1.80);
-  \draw[actorlink] (4.65,-1.80) -- (2.2,-1.80);
-  % RESIDENT qua kenh x=5.0: u5,u6
-  \draw[actorlink] (6.6,-0.15) -- (5.0,-0.15);
-  \draw[actorlink] (5.0,-0.15) -- (5.0,-1.80);
-  \foreach \y in {-0.78,-1.80} \draw[actorlink] (5.0,\y) -- (2.2,\y);
-  % include: Duyet -> Cap nhat so da nop (kenh phai x=3.35);
-  % Tu nop tien -> Sinh ma bien lai (kenh trai x=-3.35)
-  \draw[includearrow] (u4.east) -- (4.65,0.24) -- (4.65,-5.10) -- (u10.east);
-  \node[font=\scriptsize, rotate=90, anchor=south] at (4.82,-2.4) {\guillemotright\ include};
-  \draw[includearrow] (u5.west) -- (-4.65,-0.78) -- (-4.65,-5.10) -- (u9.west);
-  \node[font=\scriptsize, rotate=90, anchor=south] at (-4.82,-2.9) {\guillemotright\ include};
+\begin{tikzpicture}[font=\small,
+  link/.style={color=primaryblue!60, line width=0.7pt},
+  inclabel/.style={font=\scriptsize, rotate=90, fill=white, inner sep=2pt, anchor=center}]
+  % Moi stub dung anchor west/east cua dung ellipse do (khong dung toa do
+  % cung +-2.2 nhu truoc: ellipse bi chu dai keo rong hon minimum width
+  % nen duong thang co dinh se choi vao trong long oval).
+  % Kenh include dut net nam ngoai cung, tach khoi kenh actor toi thieu
+  % 0.7cm; nhan include dat o khoang giua hai kenh, nen trang, ve sau cung.
+  \draw[boundary] (-5.6,-5.95) rectangle (5.6,4.78);
+  \node[font=\bfseries] at (0,4.42) {UC02 -- Quản lý thu phí \& công nợ};
+  \node[usecase, minimum width=4.6cm, minimum height=0.90cm] (u1) at (0, 3.62) {Tạo khoản thu mới};
+  \node[usecase, minimum width=4.6cm, minimum height=0.90cm] (u2) at (0, 2.54) {Sinh hóa đơn hàng loạt};
+  \node[usecase, minimum width=4.6cm, minimum height=0.90cm] (u3) at (0, 1.46) {Ghi nhận thu tiền tại quầy};
+  \node[usecase, minimum width=4.6cm, minimum height=0.90cm] (u4) at (0, 0.38) {Duyệt / từ chối giao dịch};
+  \node[usecase, minimum width=4.6cm, minimum height=0.90cm] (u5) at (0,-0.70) {Tự nộp tiền (chờ duyệt)};
+  \node[usecase, minimum width=4.6cm, minimum height=0.90cm] (u6) at (0,-1.78) {Xem công nợ \& lịch sử giao dịch};
+  \node[usecase, minimum width=4.6cm, minimum height=0.90cm] (u7) at (0,-2.86) {Tạo hóa đơn thu hộ};
+  \node[usecase, minimum width=4.6cm, minimum height=0.90cm] (u8) at (0,-3.94) {Ghi nhận đã thu hộ};
+  \node[usecaseS, minimum width=3.9cm, minimum height=0.92cm] (u9)  at (-2.20,-5.20) {Sinh mã biên lai giao dịch};
+  \node[usecaseS, minimum width=3.9cm, minimum height=0.92cm] (u10) at ( 2.20,-5.20) {Cập nhật số đã nộp \&\\trạng thái phiếu thu};
+  \vactor{-6.75}{1.46}{Kế toán\\(ACCOUNTANT)}
+  \vactor{6.75}{3.85}{Ban quản lý\\(MANAGER)}
+  \vactor{6.75}{-1.24}{Cư dân\\(RESIDENT)}
+  % ACCOUNTANT: kenh trong ben trai x=-4.25: u1,u2,u3,u4,u7,u8
+  \draw[link] (-6.45,1.71) -- (-4.25,1.71);
+  \draw[link] (-4.25,3.62) -- (-4.25,-3.94);
+  \foreach \g in {u1,u2,u3,u4,u7,u8} \draw[link] (-4.25,0) |- (\g.west);
+  % MANAGER (chi doc): kenh trong ben phai x=3.55, cap vao tu tren: u6
+  \draw[link, rounded corners=5pt] (6.45,4.10) -| (3.55,-1.78);
+  \draw[link] (3.55,0) |- (u6.east);
+  % RESIDENT: kenh giua ben phai x=4.25: u5,u6
+  \draw[link] (6.45,-0.99) -- (4.25,-0.99);
+  \draw[link] (4.25,-0.70) -- (4.25,-1.78);
+  \foreach \g in {u5,u6} \draw[link] (4.25,0) |- (\g.east);
+  % include: Duyet -> Cap nhat so da nop (kenh ngoai cung ben phai x=4.95);
+  % Tu nop tien -> Sinh ma bien lai (kenh ngoai cung ben trai x=-4.95)
+  \draw[includearrow, rounded corners=4pt] (u4.east) -- (4.95,0.38) -- (4.95,-5.20) -- (u10.east);
+  \draw[includearrow, rounded corners=4pt] (u5.west) -- (-4.95,-0.70) -- (-4.95,-5.20) -- (u9.west);
+  \node[inclabel] at (-4.72,-2.95) {\guillemotright\ include};
+  \node[inclabel] at (4.72,-2.41) {\guillemotright\ include};
 \end{tikzpicture}
 \caption{Biểu đồ use case phân rã UC02 -- Thu phí và công nợ}
 \label{fig:uc-uc02}
@@ -739,37 +774,40 @@ UC02 là nghiệp vụ trọng tâm về tài chính, có sự tham gia của k�
 
 \begin{figure}[h]
 \centering
-\begin{tikzpicture}[font=\small]
-  \draw[boundary] (-5.4,-4.45) rectangle (5.4,4.05);
-  \node[font=\bfseries] at (0,3.70) {UC01 -- Quản lý cư dân \& căn hộ};
-  \node[usecase, minimum width=4.4cm] (v1) at (0, 2.95) {Thêm hộ gia đình};
-  \node[usecase, minimum width=4.4cm] (v2) at (0, 1.93) {Thêm nhân khẩu};
-  \node[usecase, minimum width=4.4cm] (v3) at (0, 0.91) {Ghi nhận biến động nhân khẩu};
-  \node[usecase, minimum width=4.4cm] (v4) at (0,-0.11) {Tìm kiếm \& lọc hộ};
-  \node[usecase, minimum width=4.4cm] (v5) at (0,-1.13) {Xem hộ của mình};
-  \node[usecase, minimum width=4.4cm] (v6) at (0,-2.15) {Xem thông tin nhân khẩu};
-  \node[usecase, minimum width=4.4cm] (v7) at (0,-3.60) {Kiểm tra trùng mã hộ / CCCD};
-  \vactor{-6.9}{1.4}{Ban quản lý\\(MANAGER)}
-  \vactor{6.9}{2.4}{Kế toán\\(ACCOUNTANT)}
-  \vactor{6.9}{-0.5}{Cư dân\\(RESIDENT)}
-  % MANAGER qua kenh trai x=-4.65: v1..v4
-  \draw[actorlink] (-6.6,1.65) -- (-4.65,1.65);
-  \draw[actorlink] (-4.65,2.95) -- (-4.65,-0.11);
-  \foreach \y in {2.95,1.93,0.91,-0.11} \draw[actorlink] (-4.65,\y) -- (-2.2,\y);
-  % ACCOUNTANT (chi doc) qua kenh x=4.65: v4
-  \draw[actorlink] (6.6,2.65) -- (4.65,2.65);
-  \draw[actorlink] (4.65,2.65) -- (4.65,-0.11);
-  \draw[actorlink] (4.65,-0.11) -- (2.2,-0.11);
-  % RESIDENT qua kenh x=5.0: v5, v6
-  \draw[actorlink] (6.6,-0.25) -- (5.0,-0.25);
-  \draw[actorlink] (5.0,-0.25) -- (5.0,-2.15);
-  \foreach \y in {-1.13,-2.15} \draw[actorlink] (5.0,\y) -- (2.2,\y);
-  % include: Them ho -> Kiem tra trung (kenh phai x=4.65);
-  % Them nhan khau -> Kiem tra trung (kenh trai x=-4.65)
-  \draw[includearrow] (v1.east) -- (4.65,2.95) -- (4.65,-3.60) -- (v7.east);
-  \node[font=\scriptsize, rotate=90, anchor=south] at (4.82,-0.3) {\guillemotright\ include};
-  \draw[includearrow] (v2.west) -- (-4.65,1.93) -- (-4.65,-3.60) -- (v7.west);
-  \node[font=\scriptsize, rotate=90, anchor=south] at (-4.82,-0.8) {\guillemotright\ include};
+\begin{tikzpicture}[font=\small,
+  link/.style={color=primaryblue!60, line width=0.7pt},
+  inclabel/.style={font=\scriptsize, rotate=90, fill=white, inner sep=2pt, anchor=center}]
+  % Cung mau voi UC02: stub neo anchor west/east cua tung ellipse (khong
+  % dung toa do cung +-2.2), kenh include nam ngoai cung tach khoi kenh
+  % actor, nhan include dat giua hai kenh voi nen trang.
+  \draw[boundary] (-5.6,-4.45) rectangle (5.6,4.85);
+  \node[font=\bfseries] at (0,4.48) {UC01 -- Quản lý cư dân \& căn hộ};
+  \node[usecase, minimum width=4.6cm, minimum height=0.90cm] (v1) at (0, 3.70) {Thêm hộ gia đình};
+  \node[usecase, minimum width=4.6cm, minimum height=0.90cm] (v2) at (0, 2.62) {Thêm nhân khẩu};
+  \node[usecase, minimum width=4.6cm, minimum height=0.90cm] (v3) at (0, 1.54) {Ghi nhận biến động nhân khẩu};
+  \node[usecase, minimum width=4.6cm, minimum height=0.90cm] (v4) at (0, 0.46) {Tìm kiếm \& lọc hộ};
+  \node[usecase, minimum width=4.6cm, minimum height=0.90cm] (v5) at (0,-0.62) {Xem hộ của mình};
+  \node[usecase, minimum width=4.6cm, minimum height=0.90cm] (v6) at (0,-1.70) {Xem thông tin nhân khẩu};
+  \node[usecase, minimum width=5.0cm, minimum height=0.95cm] (v7) at (0,-3.60) {Kiểm tra trùng mã hộ / CCCD};
+  \vactor{-6.75}{2.95}{Ban quản lý\\(MANAGER)}
+  \vactor{6.75}{3.65}{Kế toán\\(ACCOUNTANT)}
+  \vactor{6.75}{-1.16}{Cư dân\\(RESIDENT)}
+  % MANAGER: kenh trong ben trai x=-4.25, cap vao tu tren: v1..v4
+  \draw[link, rounded corners=5pt] (-6.45,3.20) -| (-4.25,0.46);
+  \foreach \g in {v1,v2,v3,v4} \draw[link] (-4.25,0) |- (\g.west);
+  % RESIDENT: kenh trong ben phai x=3.55: v5, v6
+  \draw[link] (6.45,-0.91) -- (3.55,-0.91);
+  \draw[link] (3.55,-0.62) -- (3.55,-1.70);
+  \foreach \g in {v5,v6} \draw[link] (3.55,0) |- (\g.east);
+  % ACCOUNTANT (chi doc): kenh giua ben phai x=4.25, cap vao tu tren: v4
+  \draw[link, rounded corners=5pt] (6.45,3.90) -| (4.25,0.46);
+  \draw[link] (4.25,0) |- (v4.east);
+  % include: Them ho -> Kiem tra trung (kenh ngoai cung ben phai x=4.95);
+  % Them nhan khau -> Kiem tra trung (kenh ngoai cung ben trai x=-4.95)
+  \draw[includearrow, rounded corners=4pt] (v1.east) -- (4.95,3.70) -- (4.95,-3.60) -- (v7.east);
+  \draw[includearrow, rounded corners=4pt] (v2.west) -- (-4.95,2.62) -- (-4.95,-3.60) -- (v7.west);
+  \node[inclabel] at (-4.72,-0.49) {\guillemotright\ include};
+  \node[inclabel] at (4.72,0.05) {\guillemotright\ include};
 \end{tikzpicture}
 \caption{Biểu đồ use case phân rã UC01 -- Cư dân và căn hộ}
 \label{fig:uc-uc01}
