@@ -143,7 +143,7 @@
 \hline
 3 & Phạm Trung Kiên & 202416252 & kien.pt2416252@sis.hust.edu.vn & UC01 -- Quản lý cư dân và căn hộ: hộ gia đình, nhân khẩu, biến động nhân khẩu. \\
 \hline
-4 & Nguyễn Minh Đức & 202416162 & duc.nm2416162@sis.hust.edu.vn & UC03 -- Quản lý phản ánh, yêu cầu dịch vụ; UC05 -- Quản lý đăng ký gửi xe và thẻ gửi xe. \\
+4 & Nguyễn Minh Đức & 202416162 & duc.nm2416162@sis.hust.edu.vn & UC03 -- Quản lý phản ánh, yêu cầu dịch vụ; UC05 -- Quản lý đăng ký gửi xe và thẻ gửi xe, trang cư dân «Gửi xe» đăng ký xe mới và bộ kiểm thử Postman UC05. \\
 \hline
 5 & Vũ Tùng Sơn & 202416337 & son.vt2416337@sis.hust.edu.vn & UC04 -- Quản lý bảo trì và vận hành: thiết bị, lịch bảo trì, công việc bảo trì, kỹ thuật viên. \\
 \hline
@@ -273,7 +273,7 @@ Dương Đức Anh & UC02 thu phí và công nợ: khoản thu, phiếu thu, gia
 \hline
 Phạm Trung Kiên & UC01 cư dân và căn hộ: hộ gia đình, nhân khẩu, biến động nhân khẩu, trang ``Hộ của tôi'' cho cư dân. & Hoàn thành tốt \\
 \hline
-Nguyễn Minh Đức & UC03 phản ánh và yêu cầu dịch vụ; UC05 đăng ký gửi xe và thẻ gửi xe. & Hoàn thành tốt \\
+Nguyễn Minh Đức & UC03 phản ánh và yêu cầu dịch vụ; UC05 đăng ký gửi xe và thẻ gửi xe, gồm trang cư dân «Gửi xe» (\texttt{/resident/vehicles}) và bộ kiểm thử Postman UC05. & Hoàn thành tốt \\
 \hline
 Vũ Tùng Sơn & UC04 bảo trì và vận hành: thiết bị, lịch bảo trì, công việc bảo trì, kỹ thuật viên. & Hoàn thành tốt \\
 \hline
@@ -1062,7 +1062,8 @@ Cơ sở dữ liệu BlueMoon được thiết kế theo hướng chuẩn hóa v
   \item Trạng thái dùng \texttt{ENUM} chữ HOA; khi thêm giá trị phải sửa cả script SQL và enum/entity Java.
   \item Không xóa cứng dữ liệu đã phát sinh tài chính; dùng trạng thái hoặc \texttt{ON DELETE SET NULL} cho tham chiếu mềm.
   \item Chỉ mục cho các cột thường tra cứu: \texttt{payment\_transactions(payment\_id, status)}, \texttt{feedbacks(status, created\_at)}, \texttt{maintenance\_tasks(technician\_id, status)}, \texttt{notifications(user\_id, is\_read)}\dots
-  \item Schema do script SQL quản lý (\texttt{init\_database.sql} cho máy mới, \texttt{migrations/} cho máy đã có dữ liệu, đặt tên \texttt{YYYYMMDD-<uc>-<mo-ta>.sql}); JPA đặt \texttt{ddl-auto=none} để không tự thay đổi cấu trúc bảng. Từ phiên bản \texttt{init\_database.sql} v3.1, cột \texttt{transaction\_code} của bảng \texttt{payment\_transactions} đã được gộp vào script khởi tạo; file migration tương ứng chỉ còn ý nghĩa với cơ sở dữ liệu đã tồn tại trước thay đổi này.
+  \item Schema do script SQL quản lý. Máy mới chỉ cần chạy một file \texttt{init\_database.sql} (bản v3.2, 11/12): file này đã gộp toàn bộ \texttt{migrations/} (đặt tên \texttt{YYYYMMDD-<uc>-<mo-ta>.sql}) và dữ liệu mẫu UC01, UC02, UC04; các lệnh dùng \texttt{INSERT IGNORE} nên chạy lại an toàn.
+  \item Các file \texttt{migrations/} và \texttt{seed/} chỉ còn để tra cứu lịch sử hoặc bổ sung cho cơ sở dữ liệu có từ trước v3.2; không chạy lại trên cơ sở dữ liệu đã tạo bằng v3.2 vì migration cũ dùng \texttt{ADD COLUMN} sẽ báo trùng cột. Seed UC03/UC05 chưa được gộp, sẽ bổ sung khi có. JPA đặt \texttt{ddl-auto=none} để không tự thay đổi cấu trúc bảng; cột \texttt{transaction\_code} của \texttt{payment\_transactions} đã gộp từ v3.1.
 \end{itemize}
 
 \begin{figure}[h]
@@ -1386,9 +1387,9 @@ Cơ chế bảo mật gồm ba lớp: (1) \texttt{SecurityConfig} khai báo matc
 
 \subsection{Đánh giá thiết kế}
 
-\textbf{Điểm mạnh.} Tách lớp controller--service--repository giúp nghiệp vụ (duyệt giao dịch, tính dư nợ, giới hạn trạng thái) tập trung ở service và dễ kiểm thử; DTO tách khỏi entity tránh lộ cấu trúc bảng; migration bằng script giúp kiểm soát thay đổi schema theo từng đợt; dữ liệu mẫu theo từng nghiệp vụ giúp demo và kiểm thử độc lập.
+\textbf{Điểm mạnh.} Tách lớp controller--service--repository giúp nghiệp vụ (duyệt giao dịch, tính dư nợ, giới hạn trạng thái) tập trung ở service và dễ kiểm thử; DTO tách khỏi entity tránh lộ cấu trúc bảng; migration bằng script giúp kiểm soát thay đổi schema theo từng đợt; dữ liệu mẫu của UC01, UC02, UC04 được gộp trong \texttt{init\_database.sql} v3.2 giúp demo và kiểm thử độc lập ngay trên cơ sở dữ liệu sạch.
 
-\textbf{Hạn chế đã biết.} Một số migration cũ chưa hoàn toàn idempotent (chạy lại có thể báo trùng cột) nên quy trình cài đặt phải chạy đúng thứ tự một lần trên cơ sở dữ liệu sạch; các API danh sách chưa phân trang đầy đủ; một số trang nhân viên cũ vẫn có dữ liệu mẫu dự phòng khi API lỗi để giao diện không trống, trong khi các trang theo \texttt{features/} đã dùng dữ liệu thật từ API. Các hạn chế này được ghi nhận để xử lý ở các đợt phát triển tiếp theo (Chương Kết luận).
+\textbf{Hạn chế đã biết.} Các file migration cũ chưa hoàn toàn idempotent (chạy lại có thể báo trùng cột) nên chỉ áp dụng cho cơ sở dữ liệu đã tồn tại trước v3.2, mỗi file đúng một lần theo thứ tự; cơ sở dữ liệu mới tạo bằng \texttt{init\_database.sql} v3.2 thì không chạy lại \texttt{migrations/}. Các API danh sách chưa phân trang đầy đủ. Trang ``Phí gửi xe'' (UC05) trước đây đọc dữ liệu mẫu tại trình duyệt, nay đã chuyển sang API thật (\texttt{GET/POST /api/vehicles}, chỉ ADMIN/MANAGER được thêm phương tiện) giống các trang theo \texttt{features/}; cơ chế nạp dữ liệu dự phòng trong \texttt{lib/data.js} của App (dùng khi API lỗi để giao diện quản trị không trống) vẫn còn. Các hạn chế này được ghi nhận để xử lý ở các đợt phát triển tiếp theo (Chương Kết luận).
 
 % ============================ CHUONG 5 =============================
 \newpage
@@ -1396,7 +1397,7 @@ Cơ chế bảo mật gồm ba lớp: (1) \texttt{SecurityConfig} khai báo matc
 
 \subsection{Kết quả chương trình}
 
-Chương trình chạy với backend tại \texttt{http://localhost:8080} và frontend tại \texttt{http://localhost:5173}, kết nối MySQL thật (không dùng dữ liệu mẫu trong giao diện cho các luồng nghiệp vụ chính). Cơ sở dữ liệu khởi tạo bằng \texttt{init\_database.sql} rồi chạy các migration và seed theo từng nghiệp vụ.
+Chương trình chạy với backend tại \texttt{http://localhost:8080} và frontend tại \texttt{http://localhost:5173}, kết nối MySQL thật (không dùng dữ liệu mẫu trong giao diện cho các luồng nghiệp vụ chính, kể cả trang ``Phí gửi xe'' của UC05 đã chuyển sang API thật). Trên máy sạch, cơ sở dữ liệu được tạo bằng đúng một lệnh chạy file \texttt{init\_database.sql} v3.2 (đã gồm toàn bộ migration và dữ liệu mẫu UC01, UC02, UC04); máy đã có cơ sở dữ liệu từ trước v3.2 mới cần chạy bổ sung các file trong \texttt{migrations/} còn thiếu và \texttt{seed/uc0X.sql} tương ứng theo \texttt{database/README.md}.
 
 \begin{center}\small
 \begin{tabular}{|p{3.2cm}|p{3.4cm}|p{2.6cm}|p{5.6cm}|}
@@ -1412,7 +1413,7 @@ cudan & RESIDENT & 123456 & Chỉ dữ liệu của hộ BM-0601 \\
 \end{tabular}
 \end{center}
 
-Dữ liệu mẫu sau khi chạy seed gồm: 8 hộ gia đình, 13 nhân khẩu, 6 khoản thu, 7 phiếu thu (gồm phiếu chưa nộp và nộp một phần của hộ cư dân để demo luồng nộp tiền), 10 giao dịch thanh toán ở cả ba trạng thái chờ duyệt/đã duyệt/từ chối kèm mã biên lai, 3 hóa đơn thu hộ, 4 thiết bị với 3 công việc bảo trì và 2 phương tiện gửi xe.
+Dữ liệu mẫu trong \texttt{init\_database.sql} v3.2 gồm: 8 hộ gia đình, 13 nhân khẩu, 6 khoản thu, 7 phiếu thu (gồm phiếu chưa nộp và nộp một phần của hộ cư dân để demo luồng nộp tiền), 10 giao dịch thanh toán ở cả ba trạng thái chờ duyệt/đã duyệt/từ chối kèm mã biên lai, 3 hóa đơn thu hộ, 4 thiết bị với 3 công việc bảo trì và 2 phương tiện gửi xe.
 
 \subsection{Giao diện minh họa cho các chức năng}
 
@@ -1533,7 +1534,7 @@ Ban quản lý theo dõi thiết bị, lịch bảo trì định kỳ và các c
 
 \subsubsection{UC05 -- Phí gửi xe}
 
-Ban quản lý quản lý phương tiện đã đăng ký và phí gửi xe hằng tháng; cư dân gửi yêu cầu đăng ký xe để được duyệt và cấp thẻ.
+Ban quản lý quản lý phương tiện đã đăng ký và phí gửi xe hằng tháng; cư dân gửi yêu cầu đăng ký xe để được duyệt và cấp thẻ. Trang ``Phí gửi xe'' đọc danh sách phương tiện từ API (\texttt{GET /api/vehicles}) và thêm phương tiện qua \texttt{POST /api/vehicles} (giao diện chỉ hiện nút thêm cho ADMIN/MANAGER, kế toán chỉ xem; phí tháng để trống sẽ được backend tính theo loại xe), có đủ trạng thái đang tải, rỗng và lỗi kèm nút thử lại.
 
 \begin{figure}[h]
 \centering
@@ -1542,7 +1543,7 @@ Ban quản lý quản lý phương tiện đã đăng ký và phí gửi xe hằ
 \label{fig:vehicles}
 \end{figure}
 
-Ban quản lý duyệt các yêu cầu đăng ký gửi xe của cư dân tại màn hình riêng (route \texttt{/vehicles/registrations}); từ một yêu cầu được duyệt, hệ thống tạo hồ sơ phương tiện và cấp thẻ gửi xe tại màn hình thẻ xe (\texttt{/vehicles/cards}). Phía cư dân, API tự khóa vào hộ của tài khoản đăng nhập nên cư dân không thể xem hay tạo yêu cầu cho hộ khác.
+Ban quản lý duyệt các yêu cầu đăng ký gửi xe của cư dân tại màn hình riêng (route \texttt{/vehicles/registrations}); từ một yêu cầu được duyệt, hệ thống tạo hồ sơ phương tiện và cấp thẻ gửi xe tại màn hình thẻ xe (\texttt{/vehicles/cards}). Phía cư dân, API tự khóa vào hộ của tài khoản đăng nhập nên cư dân không thể xem hay tạo yêu cầu cho hộ khác; trang ``Gửi xe'' của cư dân (\texttt{/resident/vehicles}, xem ở mục Cổng cư dân) gồm biểu mẫu đăng ký xe mới, danh sách yêu cầu của hộ kèm trạng thái và lý do từ chối, cùng danh sách thẻ gửi xe đã được cấp.
 
 \begin{figure}[h]
 \centering
@@ -1598,6 +1599,8 @@ Cư dân gửi phản ánh mới và theo dõi trạng thái/phản hồi trong 
 \label{fig:resident-feedbacks}
 \end{figure}
 
+Trang ``Gửi xe'' của cư dân (\texttt{/resident/vehicles}) gồm biểu mẫu đăng ký xe mới (biển số, loại xe, hãng xe; chủ xe được điền sẵn tên từ tài khoản đăng nhập), danh sách các yêu cầu đăng ký của hộ mình kèm trạng thái và lý do từ chối nếu có, và danh sách thẻ gửi xe đã được cấp. Khi gửi biểu mẫu, hệ thống tạo yêu cầu ở trạng thái chờ duyệt; thẻ chỉ xuất hiện ở danh sách bên dưới sau khi ban quản lý duyệt yêu cầu. Toàn bộ dữ liệu trên trang được khóa theo hộ của tài khoản đăng nhập.
+
 % ============================ CHUONG 6 =============================
 \newpage
 \section{CHƯƠNG 6. KIỂM THỬ CHƯƠNG TRÌNH}
@@ -1608,12 +1611,12 @@ Kiểm thử được thực hiện ở bốn cấp:
 
 \begin{itemize}[leftmargin=*]
   \item \textbf{Kiểm thử đơn vị/tích hợp backend:} các lớp test JUnit 5 và Spring Boot Test chạy trên MySQL thật, bao phủ service của từng nghiệp vụ (phản ánh, bảo trì, gửi xe, biến động, thống kê, thông báo\dots) và các controller dùng chung.
-  \item \textbf{Kiểm thử API:} bộ sưu tập Postman cho từng nghiệp vụ (đặc biệt \texttt{tests/postman/uc02.json} với 27 request), chạy tự động bằng Newman gồm cả các trường hợp biên và lỗi nghiệp vụ.
+  \item \textbf{Kiểm thử API:} bộ sưu tập Postman cho từng nghiệp vụ (\texttt{tests/postman/uc00.json} đến \texttt{uc05.json}; riêng \texttt{uc02.json} có 27 request và \texttt{uc05.json} của nghiệp vụ gửi xe có 36 request với 56 khẳng định), chạy tự động bằng Newman gồm cả các trường hợp biên và lỗi nghiệp vụ.
   \item \textbf{Kiểm thử bổ sung bằng script:} tập kiểm tra 37 khẳng định gọi trực tiếp API để kiểm tra các trường hợp biên chưa có trong Postman (số tiền 0, phương thức không hợp lệ, nộp tiền cho phiếu đã đóng, duyệt hai lần\dots).
   \item \textbf{Kiểm thử chức năng qua trình duyệt:} thao tác thật trên giao diện với các tài khoản demo (đăng nhập từng vai trò, nộp tiền, duyệt giao dịch, tạo khoản thu, gửi phản ánh), kiểm tra cả dữ liệu hiển thị, thông báo và console của trình duyệt.
 \end{itemize}
 
-Môi trường kiểm thử: MySQL đang chạy với CSDL \texttt{bluemoon\_db} đã áp dụng toàn bộ migration, backend tại cổng 8080, frontend tại cổng 5173. Lệnh chạy kiểm thử backend:
+Môi trường kiểm thử: MySQL đang chạy với CSDL \texttt{bluemoon\_db} tạo bằng \texttt{init\_database.sql} v3.2 (đã gồm toàn bộ migration và dữ liệu mẫu UC01, UC02, UC04), backend tại cổng 8080, frontend tại cổng 5173. Lệnh chạy kiểm thử backend:
 
 \begin{lstlisting}
 mvn -f backend/pom.xml test
@@ -1657,6 +1660,10 @@ assertions executed 27   failed 0
 
 Tập kiểm tra bổ sung (37 khẳng định) đạt kết quả 37/37, trong đó có các điểm đáng chú ý: cư dân liệt kê gửi kèm \texttt{householdId} của hộ khác bị trả 404; nộp số tiền 0 trả 400 \texttt{VALIDATION\_ERROR}; phương thức ngoài \texttt{CASH/BANK\_TRANSFER} trả 400; nộp tiền cho phiếu đã đóng đủ trả 409 \texttt{PAYMENT\_OVERPAY}; duyệt giao dịch đã duyệt trả 409 \texttt{TRANSACTION\_ALREADY\_APPROVED}; quản lý tạo giao dịch bị cấm (403) nhưng vẫn đọc được danh sách phiếu thu.
 
+\subsection{Kiểm thử API nghiệp vụ gửi xe (UC05)}
+
+Nghiệp vụ gửi xe có bộ sưu tập riêng \texttt{tests/postman/uc05.json} gồm 36 request với 56 khẳng định (\texttt{pm.test}), chạy tuần tự theo kịch bản: đăng nhập ban quản lý $\rightarrow$ cư dân (mô phỏng qua API nhân viên) gửi yêu cầu đăng ký $\rightarrow$ các trường hợp lỗi (trùng biển số đang chờ 409, thiếu biển số/hộ 400, hộ không tồn tại 404) $\rightarrow$ từ chối không kèm lý do (400), từ chối có lý do, duyệt yêu cầu đã từ chối (409) $\rightarrow$ gửi yêu cầu thứ hai và duyệt để tạo hồ sơ phương tiện kèm thẻ \texttt{ACTIVE} $\rightarrow$ duyệt lại (409), khóa thẻ, khóa lại thẻ đã khóa (409), cấp lại thẻ (thẻ cũ chuyển \texttt{REPLACED}; cấp lại thẻ đã thay 400; cấp thẻ cho xe đã có thẻ \texttt{ACTIVE} 409) $\rightarrow$ thêm/sửa/xóa phương tiện (trùng biển số 409, xóa xe còn thẻ 409) $\rightarrow$ luồng cư dân tự phục vụ (đăng nhập cư dân, gửi yêu cầu không gửi \texttt{householdId} để hệ thống tự khóa theo hộ, chỉ xem yêu cầu và thẻ của hộ mình, bị cấm duyệt yêu cầu/khóa thẻ/xem danh sách xe 403) $\rightarrow$ kiểm tra chưa đăng nhập (401).
+
 \subsection{Kiểm thử chức năng qua trình duyệt}
 
 \begin{center}
@@ -1694,6 +1701,8 @@ TC11 & Ban quản lý xem phản ánh & Đăng nhập \texttt{admin}, mở mục
 \hline
 TC12 & Chặn kỹ thuật viên vào cổng cư dân & Đang đăng nhập \texttt{kythuat}, truy cập \texttt{/resident/bills} & Bị chuyển hướng về khu vực kỹ thuật & Chuyển về danh sách công việc bảo trì & Pass \\
 \hline
+TC13 & Cư dân xem trang Gửi xe & Đăng nhập \texttt{cudan/123456}, mở \texttt{/resident/vehicles} & Hiển thị biểu mẫu đăng ký xe, danh sách yêu cầu của hộ và danh sách thẻ & Biểu mẫu với chủ xe ``Phạm Văn Thái'', yêu cầu \texttt{YC-0001} trạng thái ``Chờ xử lý'', mục thẻ trống ``Chưa có thẻ gửi xe'' & Pass \\
+\hline
 \end{longtable}
 \end{center}
 
@@ -1720,7 +1729,7 @@ Gọi API khi chưa đăng nhập & -- & 401 & Pass \\
 
 \subsection{Đánh giá kết quả kiểm thử}
 
-Toàn bộ kiểm thử tự động (100 test backend, 27 request Postman với 27 khẳng định, 37 kiểm tra bổ sung) và kiểm thử trình duyệt đều đạt yêu cầu. Các lỗi phát hiện trong quá trình kiểm thử đều thuộc khâu tích hợp (ví dụ thứ tự matcher phân quyền khiến cư dân bị chặn ở bước nộp tiền, hoặc xác thực của bộ Postman) và đã được sửa trước khi mở PR. Hạn chế còn lại: frontend chưa có kiểm thử giao diện tự động (nhóm kiểm thử thủ công bằng trình duyệt theo checklist), và các test backend yêu cầu MySQL đang chạy như quy ước của dự án.
+Toàn bộ kiểm thử tự động (100 test backend, bộ Postman UC02 với 27 request/27 khẳng định kèm 37 kiểm tra bổ sung, bộ Postman UC05 với 36 request/56 khẳng định) và kiểm thử trình duyệt đều đạt yêu cầu. Các lỗi phát hiện trong quá trình kiểm thử đều thuộc khâu tích hợp (ví dụ thứ tự matcher phân quyền khiến cư dân bị chặn ở bước nộp tiền, hoặc xác thực của bộ Postman) và đã được sửa trước khi mở PR. Hạn chế còn lại: frontend chưa có kiểm thử giao diện tự động (nhóm kiểm thử thủ công bằng trình duyệt theo checklist), và các test backend yêu cầu MySQL đang chạy như quy ước của dự án.
 
 % ============================ CHUONG 7 =============================
 \newpage
@@ -1754,7 +1763,7 @@ JDK & Java 21 \\
 Công cụ build backend & Maven 3.9 (đi kèm wrapper khi dùng IDE) \\
 Node.js \& npm & Node.js 20 trở lên, npm 10 trở lên \\
 Cơ sở dữ liệu & MySQL 8.0 trở lên (hoặc MariaDB tương đương), cổng mặc định 3306 \\
-Công cụ tùy chọn & Postman/Newman để chạy bộ kiểm thử API UC02 \\
+Công cụ tùy chọn & Postman/Newman để chạy các bộ kiểm thử API (UC02, UC05\dots) \\
 Cổng sử dụng & Backend 8080, frontend 5173, MySQL 3306 \\
 \hline
 \end{tabular}
@@ -1769,13 +1778,13 @@ git clone <repository-url>
 cd IT3180_blue_moon
 \end{lstlisting}
 
-\textbf{Bước 2 -- Tạo cơ sở dữ liệu và chạy dữ liệu khởi tạo:}
+\textbf{Bước 2 -- Tạo cơ sở dữ liệu và chạy dữ liệu khởi tạo} (máy sạch chỉ cần bước này; file v3.2 đã gồm toàn bộ migration và dữ liệu mẫu UC01, UC02, UC04, chạy lại an toàn nhờ \texttt{CREATE TABLE IF NOT EXISTS} và \texttt{INSERT IGNORE}; cờ \texttt{--default-character-set=utf8mb4} là bắt buộc khi terminal dùng charset khác để không lỗi font tiếng Việt):
 
 \begin{lstlisting}
-mysql -u root -p < database/init_database.sql
+mysql --default-character-set=utf8mb4 -u root -p < database/init_database.sql
 \end{lstlisting}
 
-\textbf{Bước 3 -- Chạy các migration tăng dần và seed nghiệp vụ} (máy đã có dữ liệu chỉ cần bước này):
+\textbf{Bước 3 -- Bổ sung migration/seed cho cơ sở dữ liệu đã có từ trước v3.2} (máy đã tạo bằng v3.2 bỏ qua bước này và \textbf{không} chạy lại các file trong \texttt{migrations/}, vì migration cũ dùng \texttt{ADD COLUMN} sẽ báo trùng cột; seed UC03/UC05 khi bổ sung sẽ nằm trong \texttt{database/seed/}):
 
 PowerShell:
 
@@ -1793,7 +1802,7 @@ for f in database/migrations/*.sql; do mysql -u root -p bluemoon_db < "$f"; done
 for f in database/seed/*.sql;        do mysql -u root -p bluemoon_db < "$f"; done
 \end{lstlisting}
 
-Mỗi file migration chỉ chạy đúng một lần trên cơ sở dữ liệu sạch; các file seed dùng \texttt{INSERT IGNORE} với id cố định nên chạy lại không tạo trùng.
+Trên cơ sở dữ liệu có từ trước v3.2, mỗi file migration chỉ chạy đúng một lần theo đúng thứ tự; các file seed dùng \texttt{INSERT IGNORE} với id cố định nên chạy lại không tạo trùng. Cơ sở dữ liệu tạo mới bằng v3.2 đã chứa sẵn các migration và seed UC01, UC02, UC04 nên không cần chạy lại hai thư mục này.
 
 \textbf{Bước 4 -- Khai báo biến môi trường} (tạo file \texttt{.env} ở thư mục gốc của dự án, không commit file này):
 
@@ -1825,12 +1834,13 @@ npm run dev
 # mo trinh duyet tai http://localhost:5173
 \end{lstlisting}
 
-\textbf{Bước 7 -- Kiểm tra nhanh:} đăng nhập \texttt{admin/123456}, mở trang Thu phí; đăng xuất và đăng nhập \texttt{cudan/123456}, mở mục Hóa đơn. Nếu cần chạy toàn bộ kiểm thử tự động:
+\textbf{Bước 7 -- Kiểm tra nhanh:} đăng nhập \texttt{admin/123456}, mở trang Thu phí; đăng xuất và đăng nhập \texttt{cudan/123456}, mở mục Hóa đơn và mục Gửi xe. Nếu cần chạy toàn bộ kiểm thử tự động:
 
 \begin{lstlisting}
 mvn -f backend/pom.xml test
 cd frontend && npm run build
 npx newman run tests/postman/uc02.json
+npx newman run tests/postman/uc05.json
 \end{lstlisting}
 
 \subsection{Hướng dẫn sử dụng phần mềm}
@@ -1856,7 +1866,7 @@ npx newman run tests/postman/uc02.json
   \item Nhấn ``Lịch sử'' để xem từng lần nộp và chờ ban quản lý duyệt; số đã nộp trên phiếu chỉ tăng sau khi được duyệt.
 \end{enumerate}
 
-\textbf{Các luồng còn lại:} Ban quản lý quản lý hộ/nhân khẩu/biến động tại các mục tương ứng; cư dân gửi phản ánh tại mục \textbf{Phản ánh} (điền loại, ưu tiên, nội dung) và theo dõi phản hồi tại đây; kỹ thuật viên cập nhật tiến độ tại mục \textbf{Việc của tôi}; đăng ký gửi xe được duyệt tại mục gửi xe phía quản trị.
+\textbf{Các luồng còn lại:} Ban quản lý quản lý hộ/nhân khẩu/biến động tại các mục tương ứng; cư dân gửi phản ánh tại mục \textbf{Phản ánh} (điền loại, ưu tiên, nội dung) và theo dõi phản hồi tại đây; cư dân đăng ký gửi xe tại mục \textbf{Gửi xe} (điền biển số, loại xe, hãng xe rồi nhấn ``Gửi yêu cầu''; theo dõi trạng thái yêu cầu và thẻ được cấp trong hai danh sách ngay trên trang); kỹ thuật viên cập nhật tiến độ tại mục \textbf{Việc của tôi}; yêu cầu đăng ký gửi xe của cư dân được ban quản lý duyệt tại mục gửi xe phía quản trị, khi duyệt hệ thống tự tạo hồ sơ phương tiện và cấp thẻ.
 
 \subsection{Một số lưu ý và lỗi thường gặp}
 
@@ -1869,7 +1879,7 @@ Trang báo lỗi kết nối máy chủ & Kiểm tra backend đã chạy và \te
 \hline
 Đăng nhập sai bị báo 401 & Kiểm tra đúng tài khoản demo (mật khẩu \texttt{123456}) hoặc tài khoản đã được cấp; tài khoản bị khóa cần quản trị viên mở lại \\
 \hline
-Migration báo trùng cột khi chạy lại & Mỗi migration chỉ chạy một lần trên cơ sở dữ liệu sạch theo đúng thứ tự; không chạy lại thủ công file đã áp dụng \\
+Migration báo trùng cột khi chạy lại & Không chạy lại \texttt{migrations/} trên cơ sở dữ liệu đã tạo bằng \texttt{init\_database.sql} v3.2 (mọi migration đã gộp trong file này); trên cơ sở dữ liệu cũ mỗi migration chỉ chạy một lần theo đúng thứ tự, không chạy lại thủ công file đã áp dụng \\
 \hline
 Cổng 8080/5173 đã có tiến trình khác chiếm & Tắt tiến trình cũ hoặc đổi cổng backend bằng \texttt{server.port} trong \texttt{application.properties} tương ứng \texttt{VITE\_API\_BASE\_URL} ở frontend \\
 \hline
@@ -1885,7 +1895,7 @@ Cư dân không thấy phiếu thu & Kiểm tra tài khoản cư dân đã liên
 
 Sau quá trình phân tích, thiết kế và triển khai, nhóm đã xây dựng được phần mềm quản lý chung cư BlueMoon chạy thực tế với hai cổng người dùng (Ban quản lý và Cư dân), năm nghiệp vụ chính và các phân hệ dùng chung. Hệ thống đáp ứng các mục tiêu đặt ra: dữ liệu hộ, nhân khẩu, khoản thu, phiếu thu, giao dịch, phản ánh, bảo trì và gửi xe được quản lý tập trung trên MySQL; phân quyền được kiểm tra ở backend theo vai trò và theo hộ; cư dân tự xem hóa đơn, tự nộp tiền và xem mã biên lai; kế toán duyệt giao dịch trước khi số liệu công nợ thay đổi.
 
-Chất lượng được bảo đảm bằng kiểm thử tự động ở nhiều cấp: 100 test backend, bộ Postman UC02 với 27 request và 37 kiểm tra API bổ sung đều đạt, cùng kiểm thử trình duyệt cho các luồng chính của từng vai trò. Quy trình làm việc theo nhiệm vụ nhỏ, nhánh riêng và review trước khi hợp nhất giúp năm thành viên làm việc song song mà hạn chế xung đột.
+Chất lượng được bảo đảm bằng kiểm thử tự động ở nhiều cấp: 100 test backend, bộ Postman UC02 với 27 request và 37 kiểm tra API bổ sung đều đạt, bộ Postman UC05 với 36 request/56 khẳng định bao quát đăng ký/duyệt gửi xe và cấp, khóa, cấp lại thẻ, cùng kiểm thử trình duyệt cho các luồng chính của từng vai trò. Quy trình làm việc theo nhiệm vụ nhỏ, nhánh riêng và review trước khi hợp nhất giúp năm thành viên làm việc song song mà hạn chế xung đột.
 
 \textbf{Hạn chế hiện tại.} Thanh toán mới ở mức ghi nhận nộp tiền (tiền mặt/chuyển khoản ngoài hệ thống) chờ duyệt, chưa tích hợp cổng thanh toán trực tuyến; thông báo mới ở trong ứng dụng, chưa gửi email/SMS; API danh sách chưa phân trang đầy đủ; frontend chưa có kiểm thử giao diện tự động; một số trang nhân viên cũ vẫn còn dữ liệu mẫu dự phòng khi API lỗi.
 
@@ -1924,12 +1934,12 @@ backend/src/main/java/com/bluemoon/
   security/     exception/ config/       enums/
 frontend/src/
   pages/        app/       components/
-  features/     fees/ households/ feedbacks/ maintenance/
+  features/     fees/ households/ feedbacks/ maintenance/ vehicles/
   lib/          apiClient.js, resources.js, auth.js, format.js
 database/
   init_database.sql        migrations/        seed/
 tests/postman/
-  uc00.json  uc01.json  uc02.json  uc03.json  uc04.json
+  uc00.json  uc01.json  uc02.json  uc03.json  uc04.json  uc05.json
 \end{lstlisting}
 
 \subsection{Kịch bản minh họa nghiệp vụ UC02}
