@@ -1666,9 +1666,9 @@ Nghiệp vụ gửi xe có bộ sưu tập riêng \texttt{tests/postman/uc05.jso
 
 \subsection{Kiểm thử chức năng qua trình duyệt}
 
-\begin{center}
 \footnotesize
-\begin{longtable}{|c|p{3.4cm}|p{4.4cm}|p{3.6cm}|p{3.2cm}|c|}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|p{0.95cm}|p{2.55cm}|p{3.35cm}|p{2.85cm}|p{2.95cm}|p{1.35cm}|}
 \hline
 \textbf{Mã} & \textbf{Chức năng} & \textbf{Các bước thực hiện} & \textbf{Kết quả mong đợi} & \textbf{Kết quả thực tế} & \textbf{Đánh giá} \\
 \hline
@@ -1704,7 +1704,8 @@ TC12 & Chặn kỹ thuật viên vào cổng cư dân & Đang đăng nhập \tex
 TC13 & Cư dân xem trang Gửi xe & Đăng nhập \texttt{cudan/123456}, mở \texttt{/resident/vehicles} & Hiển thị biểu mẫu đăng ký xe, danh sách yêu cầu của hộ và danh sách thẻ & Biểu mẫu với chủ xe ``Phạm Văn Thái'', yêu cầu \texttt{YC-0001} trạng thái ``Chờ xử lý'', mục thẻ trống ``Chưa có thẻ gửi xe'' & Pass \\
 \hline
 \end{longtable}
-\end{center}
+\normalsize
+\setlength{\tabcolsep}{6pt}
 
 Trong các lần kiểm thử trên, console của trình duyệt không ghi nhận lỗi (error) ở các trang đã thử.
 
