@@ -1,10 +1,11 @@
 import { apiClient } from '../../lib/apiClient'
-import { listPath, normalizeMany } from '../../lib/resources'
+import { actionPath, listPath, normalizeMany } from '../../lib/resources'
 
 export const householdsApi = {
   list: (params) => apiClient.request(listPath('households', params))
     .then((payload) => normalizeMany('households', payload)),
   me: () => apiClient.request('/households/me'),
+  residentsMe: () => apiClient.request(actionPath('households', 'residentsMe')),
   create: (body) => apiClient.request('/households', { method: 'POST', body }),
   update: (id, body) => apiClient.request(`/households/${id}`, { method: 'PUT', body }),
   delete: (id) => apiClient.request(`/households/${id}`, { method: 'DELETE' })

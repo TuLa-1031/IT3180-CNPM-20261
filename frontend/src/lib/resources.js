@@ -38,7 +38,8 @@ export const RESOURCES = {
       ...r, id: n(r.id), floor: z(r.floor), area: z(r.area)
     })),
     actions: {
-      residents: { method: 'GET', path: (id) => `/households/${id}/residents` }
+      residents: { method: 'GET', path: (id) => `/households/${id}/residents` },
+      residentsMe: { method: 'GET', path: '/households/me/residents' }
     }
   },
   residents: {

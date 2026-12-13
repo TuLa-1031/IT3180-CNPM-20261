@@ -2,12 +2,12 @@ package com.bluemoon.controller;
 
 import com.bluemoon.dto.household.HouseholdResponse;
 import com.bluemoon.dto.household.HouseholdRequest;
+import com.bluemoon.dto.resident.ResidentResponse;
 import com.bluemoon.service.HouseholdService;
+import com.bluemoon.service.ResidentScope;
+import com.bluemoon.service.ResidentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import com.bluemoon.exception.ResourceNotFoundException;
-import com.bluemoon.repository.ResidentRepository;
-import com.bluemoon.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -31,19 +31,20 @@ import java.util.List;
 public class HouseholdController {
 
     private final HouseholdService householdService;
-    private final ResidentRepository residentRepository;
-    private final UserRepository userRepository;
+    private final ResidentService residentService;
+    private final ResidentScope residentScope;
 
     @GetMapping("/me")
     public ResponseEntity<HouseholdResponse> getMyHousehold(Authentication authentication) {
-        var user = userRepository.findByUsername(authentication.getName())
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản"));
-        if (user.getResidentId() == null) {
-            throw new ResourceNotFoundException("Tài khoản cư dân chưa được liên kết với nhân khẩu");
-        }
-        var resident = residentRepository.findById(user.getResidentId())
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhân khẩu"));
-        return ResponseEntity.ok(householdService.findById(resident.getHouseholdId()));
+        var scope = residentScope.of(authentication.getName());
+        return ResponseEntity.ok(householdService.findById(scope.householdId()));
+    }
+
+    /** Cư dân xem danh sách nhân khẩu trong hộ mình (G3-K2). */
+    @GetMapping("/me/residents")
+    public ResponseEntity<List<ResidentResponse>> getMyHouseholdResidents(Authentication authentication) {
+        var scope = residentScope.of(authentication.getName());
+        return ResponseEntity.ok(residentService.findAll(scope.householdId(), null, null));
     }
 
     @GetMapping
