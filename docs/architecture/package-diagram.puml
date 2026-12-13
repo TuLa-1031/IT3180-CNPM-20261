@@ -1,0 +1,84 @@
+@startuml
+' ============================================================================
+'  BlueMoon — Biểu đồ gói UML (UML package diagram)
+'  5 tầng + shared kernel. Mũi tên nét đứt: A ..> B = A phụ thuộc B («use»).
+'  Render: java -jar plantuml.jar -tpng -scale 2 package-diagram.puml
+'  Lưu ý: PlantUML cần Graphviz hoặc dùng !pragma layout smetana như dưới.
+' ============================================================================
+!pragma layout smetana
+
+title **BIỂU ĐỒ GÓI UML — KIẾN TRÚC PHÂN TẦNG BLUEMOON**
+caption 5 tầng · 14 gói · backend: com.bluemoon.* · frontend: src/*
+
+skinparam packageStyle folder
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor #4F6A8A
+skinparam ArrowFontColor #5C6B82
+skinparam ArrowFontSize 11
+skinparam PackageBackgroundColor #FFFFFF
+skinparam PackageBorderColor #14304F
+skinparam PackageFontColor #14304F
+skinparam NoteBackgroundColor #FBF6E9
+skinparam NoteBorderColor #B8860B
+
+package "TẦNG 1 · TRÌNH BÀY (React)" as L1 #F1F6FC {
+  package "ui.app"
+  package "ui.pages"
+  package "ui.features"
+  package "ui.components"
+  package "ui.lib"
+}
+package "TẦNG 2 · API" as L2 #F8F4E8 {
+  package "controller"
+  package "config"
+}
+package "TẦNG 3 · NGHIỆP VỤ" as L3 #F1F6FC {
+  package "service"
+  package "security"
+}
+package "TẦNG 4 · DỮ LIỆU" as L4 #F8F4E8 {
+  package "repository"
+  package "entity"
+}
+package "SHARED KERNEL" as K #FBF6E9 {
+  package "dto"
+  package "exception"
+  package "enums"
+}
+database "MySQL 8\nbluemoon_db" as DB
+
+' ---- Phụ thuộc trong cùng tầng (xếp ngang để giữ sơ đồ phẳng) --------------
+"ui.app" .right.> "ui.pages"
+"ui.pages" .right.> "ui.features"
+"ui.features" .right.> "ui.components"
+"ui.components" .right.> "ui.lib"
+"service" .right.> "security"
+"repository" .right.> "entity"
+' ---- Phụ thuộc giữa các tầng (chỉ đi xuống) --------------------------------
+"ui.lib" ..> "controller" : REST /api · JSON + JWT
+"controller" ..> "service" : gọi nghiệp vụ
+"controller" ..> "dto" : request/response
+"service" ..> "repository" : truy vấn
+"service" ..> "security" : cấp JWT
+"service" ..> "dto" : ánh xạ DTO
+"service" ..> "exception" : ném lỗi nghiệp vụ
+"security" ..> "repository" : tải tài khoản
+"repository" ..> DB : JPA / JDBC
+
+' ---- Phụ thuộc vào shared kernel (lá, không phụ thuộc tầng nào) -------------
+"entity" ..> "enums" : dùng enum
+"service" ..> "enums" : dùng enum
+"security" ..> "dto" : ErrorResponse
+
+legend bottom
+  **Quy ước:** A ..> B = gói A phụ thuộc gói B («use»). Không có phụ thuộc đi lên;
+  trong cùng tầng chỉ đi ngang. Không vòng lặp, không bỏ tầng.
+  Shared kernel là các gói lá, không phụ thuộc tầng nào.
+  **Tầng 1 (rút gọn):** app → pages, features, components, lib; pages → features, components, lib;
+  features → components, lib; components → lib.
+  **Nội bộ kernel:** exception → dto → enums (dto dùng enums).
+endlegend
+
+@enduml
