@@ -189,7 +189,7 @@ Không tự đặt mã mới nếu chưa cập nhật spec và bảng này.
 |---|---|---|---|
 | `auth` | `/auth` | `login`, `register`, `me`, `password` | Công khai / đã đăng nhập |
 | `users` | `/users` | `status` | ADMIN |
-| `households` | `/households` | `residents` | ADMIN, MANAGER; cư dân xem hộ mình |
+| `households` | `/households` | `residents`, `residentsMe` | ADMIN, MANAGER; cư dân xem hộ mình |
 | `residents` | `/residents` | `changes` | ADMIN, MANAGER |
 | `residenceChanges` | `/residence-changes` | — | ADMIN, MANAGER |
 | `fees` | `/fees` | `generate`, `close`, `debts` | ADMIN, ACCOUNTANT; MANAGER đọc |
@@ -309,6 +309,9 @@ Menu cư dân gồm Hộ của tôi và 4 mục nghiệp vụ (Hóa đơn, Phả
 ở chân sidebar nên không bị tính vào menu nghiệp vụ; chỉ trang Tài khoản gọi `PUT /api/auth/password`.
 
 Route guard chỉ điều hướng; quyền thật vẫn kiểm ở backend. Menu nhân viên được lọc theo vai trò: kỹ thuật chỉ thấy Phản ánh/Bảo trì, kế toán không thấy Phản ánh/Bảo trì.
+
+Kỹ thuật đọc được **toàn bộ** phản ánh vì phản ánh chưa liên kết với công việc bảo trì (spec §8.4);
+kỹ thuật không có quyền đổi trạng thái, trả lời, gộp hay thống kê phản ánh.
 
 ```js
 // features/fees/api.js

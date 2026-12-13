@@ -25,6 +25,9 @@ Thư mục này là nơi tra cứu chung của nhóm. `README.md` ở gốc đ�
 | [`AGENTS.md`](../AGENTS.md) | **Cách làm** — 8 bước, SCOPE, file ownership, review, AI | Trước mọi task |
 | [`README.md`](../README.md) | **Cài đặt** — MySQL, backend, frontend, tài khoản demo | Lần đầu và khi dựng máy |
 | [`frontend/README.md`](../frontend/README.md) | **Frontend** — cách chạy, cấu trúc, lớp gọi API | Khi sửa giao diện |
+| [`demo-script.md`](demo-script.md) | **Demo** — kịch bản 5 luồng, tài khoản, phương án dự phòng | Trước buổi demo |
+| [`user-guide.md`](user-guide.md) | **Hướng dẫn sử dụng** — theo vai trò, lỗi thường gặp | Khi dùng thử, nộp bài |
+| [`slides.md`](slides.md) | **Slide** — dàn ý thuyết trình (Marp) | Khi báo cáo/demo |
 
 ## Khi tài liệu lệch nhau
 
@@ -33,6 +36,13 @@ Thư mục này là nơi tra cứu chung của nhóm. `README.md` ở gốc đ�
 - **Kế hoạch/chi tiết** quyết định ai làm gì, khi nào, file nào.
 - **AGENTS.md** quyết định cách phối hợp: SCOPE, nhánh, PR, review.
 - Chỉ đạo trực tiếp của Lâm thắng các tài liệu; nếu vẫn mâu thuẫn, hỏi Lâm trước khi sửa.
+
+## Demo và nộp bài
+
+- Kịch bản demo 5 luồng: [`demo-script.md`](demo-script.md) (kèm Postman dự phòng trong `tests/postman/`).
+- Hướng dẫn theo vai trò: [`user-guide.md`](user-guide.md).
+- Dàn ý slide: [`slides.md`](slides.md) — xuất PDF bằng `npx @marp-team/marp-cli docs/slides.md -o docs/slides.pdf`.
+- Báo cáo đầy đủ: [`report/report.pdf`](report/report.pdf).
 
 ## Cập nhật tài liệu
 
