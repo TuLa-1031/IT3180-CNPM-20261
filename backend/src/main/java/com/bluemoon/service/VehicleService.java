@@ -19,6 +19,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -32,9 +37,18 @@ public class VehicleService {
     private final HouseholdRepository householdRepository;
     private final ParkingCardRepository parkingCardRepository;
 
+    /** Một query hộ cho cả danh sách (tránh N+1), trả kèm mã hộ và tên chủ hộ. */
     @Transactional(readOnly = true)
     public List<VehicleResponse> findAll() {
-        return vehicleRepository.findAll().stream().map(this::toResponse).toList();
+        List<VehicleEntity> vehicles = vehicleRepository.findAll();
+        Set<Integer> householdIds = vehicles.stream()
+                .map(VehicleEntity::getHouseholdId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<Integer, HouseholdEntity> households = householdIds.isEmpty() ? Map.of()
+                : householdRepository.findAllById(householdIds).stream()
+                        .collect(Collectors.toMap(HouseholdEntity::getId, Function.identity()));
+        return vehicles.stream().map(v -> toResponse(v, households.get(v.getHouseholdId()))).toList();
     }
 
     @Transactional(readOnly = true)
@@ -128,8 +142,22 @@ public class VehicleService {
     private VehicleResponse toResponse(VehicleEntity e, HouseholdEntity household) {
         return new VehicleResponse(e.getId(), e.getHouseholdId(),
                 household != null ? household.getHouseholdCode() : null,
+                household != null ? household.getOwnerName() : null,
                 e.getVehicleType(), e.getLicensePlate(), e.getBrand(), e.getMonthlyFee(),
                 e.getRegisteredDate(), e.getStatus(), e.getNote());
+    }
+
+    /** Đổi nhanh trạng thái phương tiện ACTIVE/INACTIVE (PATCH /api/vehicles/{id}/status). */
+    @Transactional
+    public VehicleResponse updateStatus(Integer id, String status) {
+        VehicleEntity entity = findOrThrow(id);
+        String normalized = status == null ? null : status.trim().toUpperCase(Locale.ROOT);
+        if (!"ACTIVE".equals(normalized) && !"INACTIVE".equals(normalized)) {
+            throw new BusinessException("VALIDATION_ERROR", HttpStatus.BAD_REQUEST,
+                    "Trạng thái phải là ACTIVE hoặc INACTIVE");
+        }
+        entity.setStatus(normalized);
+        return toResponse(vehicleRepository.save(entity));
     }
 
     private static String blankToNull(String value) {

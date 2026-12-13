@@ -49,9 +49,19 @@ export default function Vehicles() {
     return false
   }
 
+  const toggleStatus = (vehicle) => {
+    const next = vehicle.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'
+    vehiclesApi.setStatus(vehicle.id, next)
+      .then(() => {
+        notify(next === 'ACTIVE' ? 'Đã kích hoạt phương tiện' : 'Đã ngừng phương tiện')
+        load()
+      })
+      .catch((err) => notify(errorText(err), 'err'))
+  }
+
   const term = search.trim().toLowerCase()
   const filtered = rows.filter((v) => !term
-    || [v.licensePlate, v.brand, v.householdCode].some((x) => String(x || '').toLowerCase().includes(term)))
+    || [v.licensePlate, v.brand, v.householdCode, v.ownerName].some((x) => String(x || '').toLowerCase().includes(term)))
   const count = (type) => rows.filter((v) => v.vehicleType === type).length
 
   return (
@@ -68,27 +78,36 @@ export default function Vehicles() {
         <Toolbar value={search} onChange={setSearch} placeholder="Tìm biển số, hãng xe, hộ…" />
         <div className="table-wrap">
           <table className="data">
-            <thead><tr><th>Biển số</th><th>Loại xe</th><th>Hãng</th><th>Chủ xe (hộ)</th><th className="num">Phí/tháng</th><th>Ngày đăng ký</th><th>Trạng thái</th></tr></thead>
+            <thead><tr><th>Biển số</th><th>Loại xe</th><th>Hãng</th><th>Chủ hộ</th><th className="num">Phí/tháng</th><th>Ngày đăng ký</th><th>Trạng thái</th><th className="num">Thao tác</th></tr></thead>
             <tbody>
-              {state === 'loading' && <tr><td colSpan={7}><Empty title="Đang tải phương tiện…" /></td></tr>}
+              {state === 'loading' && <tr><td colSpan={8}><Empty title="Đang tải phương tiện…" /></td></tr>}
               {state === 'error' && (
-                <tr><td colSpan={7}>
+                <tr><td colSpan={8}>
                   <Empty title="Không tải được phương tiện" hint={error} />
                   <div style={{ textAlign: 'center' }}><button className="btn btn-ghost" onClick={load}>Thử lại</button></div>
                 </td></tr>
               )}
               {state === 'ready' && !filtered.length && (
-                <tr><td colSpan={7}><Empty title="Không tìm thấy phương tiện" hint="Thử thay đổi từ khóa tìm kiếm." /></td></tr>
+                <tr><td colSpan={8}><Empty title="Không tìm thấy phương tiện" hint="Thử thay đổi từ khóa tìm kiếm." /></td></tr>
               )}
               {state === 'ready' && filtered.map((v) => (
                 <tr key={v.id}>
                   <td className="cell-main">{v.licensePlate}</td>
                   <td>{VEHICLE_TYPE[v.vehicleType] || v.vehicleType}</td>
                   <td>{v.brand || '—'}</td>
-                  <td>{v.householdCode || '—'}</td>
+                  <td>{v.ownerName || v.householdCode || '—'}</td>
                   <td className="num">{money(v.monthlyFee)}</td>
                   <td>{date(v.registeredDate)}</td>
                   <td><StatusBadge value={v.status} /></td>
+                  <td>
+                    {canEdit ? (
+                      <div className="row-actions">
+                        <button className="mini-btn" onClick={() => toggleStatus(v)}>
+                          {v.status === 'ACTIVE' ? 'Ngừng' : 'Kích hoạt'}
+                        </button>
+                      </div>
+                    ) : <span style={{ color: 'var(--text-muted)' }}>—</span>}
+                  </td>
                 </tr>
               ))}
             </tbody>

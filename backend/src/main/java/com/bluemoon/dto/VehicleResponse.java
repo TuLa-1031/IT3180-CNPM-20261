@@ -8,6 +8,7 @@ public record VehicleResponse(
         Integer id,
         Integer householdId,
         String householdCode,
+        String ownerName,
         String vehicleType,
         String licensePlate,
         String brand,

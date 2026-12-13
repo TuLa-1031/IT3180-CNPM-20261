@@ -35,6 +35,10 @@ export const vehiclesApi = {
   list: () => call('vehicles', listPath('vehicles')),
   create: (body) => apiClient.request(entityPath('vehicles'), { method: 'POST', body })
     .then((payload) => normalizeOne('vehicles', payload)),
+  setStatus: (id, status) => apiClient.request(actionPath('vehicles', 'status', id), {
+    method: actionMethod('vehicles', 'status'),
+    body: { status }
+  }).then((payload) => normalizeOne('vehicles', payload)),
   // Danh sách hộ để chọn khi nhân viên thêm xe (dùng lib, không import chéo feature).
   households: () => call('households', listPath('households'))
 }
