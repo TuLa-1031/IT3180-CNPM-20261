@@ -1,7 +1,7 @@
 -- ============================================================================
 -- TẬP LỆNH KHỞI TẠO CƠ SỞ DỮ LIỆU QUẢN LÝ CHUNG CƯ BLUEMOON (MySQL 8)
--- Phiên bản: v3.2 — 2026-12-11 (G4) hợp nhất init + toàn bộ migration + seed
--- (v3.1: mã biên lai 20261210-uc02-transaction-code; v3.2: gộp seed UC02)
+-- Phiên bản: v3.3 — 2026-12-13 (G4) hợp nhất init + toàn bộ migration + seed
+-- (v3.1: mã biên lai 20261210-uc02-transaction-code; v3.2: seed UC02; v3.3: seed UC03/UC05)
 --
 -- Dùng cho máy sạch: chỉ cần chạy đúng file này.
 --   mysql --default-character-set=utf8mb4 -u root -p < database/init_database.sql
@@ -560,3 +560,46 @@ INSERT IGNORE INTO maintenance_tasks (
     'URGENT', '2026-11-29', NULL, 'PENDING', NULL),
 (3, 3, 3, 2, 'Kiểm tra máy phát điện tháng 11', 'Chạy không tải 15 phút, kiểm tra mức nhiên liệu',
     'MEDIUM', '2026-11-15', '2026-11-15', 'DONE', 'Hoạt động ổn định');
+
+-- ----- UC03: seed phản ánh demo (seed/uc03.sql) ------------------------------
+INSERT IGNORE INTO feedbacks
+    (id, household_id, resident_id, category, priority, content, status,
+     response, responded_by, responded_at, merged_into_id, attachment_url, created_at)
+VALUES
+(1, 1, 1, 'ELEVATOR', 'HIGH',
+    'Thang máy tòa A tầng 6 kêu to và rung khi di chuyển, đề nghị kiểm tra sớm.',
+    'NEW', NULL, NULL, NULL, NULL, NULL, '2026-12-07 08:15:00'),
+(2, 3, 6, 'WATER', 'MEDIUM',
+    'Vòi nước tầng 15 yếu vào buổi tối, nước đục khoảng 10 phút đầu.',
+    'IN_PROGRESS',
+    'Ban quản lý đã ghi nhận và chuyển bộ phận kỹ thuật kiểm tra máy bơm tăng áp.',
+    (SELECT id FROM users WHERE username = 'quanly' LIMIT 1), '2026-12-05 14:30:00', NULL, NULL,
+    '2026-12-04 19:40:00'),
+(3, 6, 10, 'CLEANING', 'LOW',
+    'Hành lang tầng 12 chưa được lau dọn trong hai ngày.',
+    'RESOLVED',
+    'Đã nhắc nhở tổ vệ sinh; hành lang đã được dọn sạch ngày 02/12.',
+    (SELECT id FROM users WHERE username = 'quanly' LIMIT 1), '2026-12-02 10:05:00', NULL, NULL,
+    '2026-12-01 07:50:00');
+
+-- ----- UC05: seed gửi xe demo (seed/uc05.sql) --------------------------------
+INSERT IGNORE INTO vehicles (id, household_id, vehicle_type, license_plate, brand, monthly_fee, registered_date, status, note) VALUES
+(1, 1, 'MOTORBIKE', '29E1-123.45', 'Honda Vision', 70000.00, '2024-01-10', 'ACTIVE', 'Gửi hầm B1'),
+(2, 2, 'CAR', '30A-678.90', 'Toyota Vios', 1200000.00, '2024-03-01', 'ACTIVE', 'Gửi hầm B2');
+
+INSERT IGNORE INTO parking_cards (id, vehicle_id, card_code, status, issued_date, locked_reason, replaced_by_id, note) VALUES
+(1, 1, 'PC-00001', 'ACTIVE', '2024-01-10', NULL, NULL, 'Thẻ xe máy hầm B1'),
+(2, 2, 'PC-00002', 'ACTIVE', '2024-03-01', NULL, NULL, 'Thẻ ô tô hầm B2');
+
+INSERT IGNORE INTO vehicle_registrations
+    (id, household_id, vehicle_id, license_plate, vehicle_type, brand, owner_name,
+     status, reject_reason, requested_by, processed_by, processed_at, created_at)
+VALUES
+(1, 1, 1, '29E1-123.45', 'MOTORBIKE', 'Honda Vision', 'Phạm Văn Thái',
+    'APPROVED', NULL,
+    (SELECT id FROM users WHERE username = 'cudan' LIMIT 1),
+    (SELECT id FROM users WHERE username = 'quanly' LIMIT 1), '2024-01-10 09:30:00', '2024-01-09 20:10:00'),
+(2, 5, NULL, '29B1-555.66', 'MOTORBIKE', 'Yamaha Exciter', 'Nguyễn Minh An',
+    'PENDING', NULL,
+    (SELECT id FROM users WHERE username = 'quanly' LIMIT 1), NULL, NULL, '2026-12-08 16:45:00');
+
