@@ -3,13 +3,13 @@ package com.bluemoon.controller;
 import com.bluemoon.dto.payment.PaymentResponse;
 import com.bluemoon.dto.payment.PaymentTransactionRequest;
 import com.bluemoon.dto.payment.PaymentTransactionResponse;
+import com.bluemoon.dto.PageResponse;
 import com.bluemoon.service.PaymentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @RequiredArgsConstructor
 @RequestMapping("/api/payments")
 public class PaymentController {
@@ -29,12 +28,15 @@ public class PaymentController {
     private final PaymentService paymentService;
 
     @GetMapping
-    public ResponseEntity<List<PaymentResponse>> getAll(
+    public ResponseEntity<PageResponse<PaymentResponse>> getAll(
             @RequestParam(required = false) Integer feeId,
             @RequestParam(required = false) Integer householdId,
             @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
             Authentication authentication) {
-        return ResponseEntity.ok(paymentService.findAll(feeId, householdId, status, authentication.getName()));
+        return ResponseEntity.ok(paymentService.findAll(feeId, householdId, status,
+                authentication.getName(), page, size));
     }
 
     @GetMapping("/{id}")
