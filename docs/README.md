@@ -32,6 +32,7 @@ Thư mục này là nơi tra cứu chung của nhóm. `README.md` ở gốc đ�
 | [Tài liệu kiểm thử phần mềm](<05 - Kiem thu/Tai lieu kiem thu phan mem.docx>) | **Kiểm thử** — kế hoạch, test case, kết quả | Khi kiểm thử, nộp bài |
 | [Hướng dẫn cài đặt và quản trị](<05 - Kiem thu/Tai lieu huong dan cai dat.docx>) | **Cài đặt** — môi trường, sao lưu, xử lý sự cố | Khi dựng máy, bàn giao |
 | [Bộ dữ liệu kiểm thử](<05 - Kiem thu/BlueMoon_TestItem.xlsx>) | **Test data** — test item, dữ liệu vào và kết quả mong đợi (kèm hai file `BlueMoon_TestData_*.xlsx`) | Khi chạy test case |
+| [Checklist nộp bài](20261_IT3180_Nhom_XX_Checklist_Template.xlsx) | **Checklist** — thành viên & đóng góp, commits/PRs, đầu mục giao nộp | Trước khi nộp bài |
 
 ## Khi tài liệu lệch nhau
 
