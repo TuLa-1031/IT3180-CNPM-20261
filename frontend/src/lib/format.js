@@ -75,4 +75,33 @@ export const SERVICE_TYPE = {
   INTERNET: ['Internet', 'green']
 }
 
+// Nhãn dùng chung cho UC03/UC04 (G1-L3) — tránh mỗi trang tự khai một bản.
+export const PRIORITY = {
+  LOW: ['Thấp', 'gray'],
+  MEDIUM: ['Trung bình', 'blue'],
+  HIGH: ['Cao', 'gold'],
+  URGENT: ['Khẩn cấp', 'red']
+}
+
+export const FREQUENCY = {
+  MONTHLY: ['Hàng tháng', 'blue'],
+  QUARTERLY: ['Hàng quý', 'blue'],
+  HALF_YEARLY: ['6 tháng', 'gold'],
+  YEARLY: ['Hàng năm', 'green']
+}
+
+export const CATEGORY = {
+  ELECTRICITY: ['Điện', 'gold'],
+  WATER: ['Nước', 'blue'],
+  INTERNET: ['Internet', 'green'],
+  ELEVATOR: ['Thang máy', 'blue'],
+  CLEANING: ['Vệ sinh', 'green'],
+  SECURITY: ['An ninh', 'red'],
+  PARKING: ['Gửi xe', 'gold'],
+  OTHER: ['Khác', 'gray']
+}
+
+export const enumMeta = (map, value) => map[value] || [value || '—', 'gray']
+export const enumLabel = (map, value) => enumMeta(map, value)[0]
+
 export const statusMeta = (value) => STATUS[value] || [value || '—', 'gray']

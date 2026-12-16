@@ -3,17 +3,10 @@ import { useApp } from '../../../App'
 import { Icon } from '../../../components/Icons'
 import { Modal } from '../../../components/Modal'
 import { Empty, Field, FilterSelect, FormGrid, PageHead, SelectField, StatusBadge, TableFoot, TextArea, Toolbar } from '../../../components/ui'
-import { date } from '../../../lib/format'
+import { date, enumLabel, FREQUENCY } from '../../../lib/format'
 import { equipmentApi, scheduleApi } from '../api'
 
-const FREQUENCY_LABELS = {
-  MONTHLY: 'Hàng tháng',
-  QUARTERLY: 'Hàng quý',
-  HALF_YEARLY: '6 tháng',
-  YEARLY: 'Hàng năm'
-}
-
-const FREQUENCY_OPTIONS = Object.entries(FREQUENCY_LABELS)
+const FREQUENCY_OPTIONS = Object.entries(FREQUENCY).map(([value, [label]]) => [value, label])
 
 const SCHEDULE_STATUS_OPTIONS = [
   ['PLANNED', 'Đã lên lịch'],
@@ -89,7 +82,7 @@ export default function ScheduleList() {
       const eq = equipmentMap.get(item.equipmentId)
       const eqName = eq?.name?.toLowerCase() || ''
       const note = item.note?.toLowerCase() || ''
-      const freq = (FREQUENCY_LABELS[item.frequency] || item.frequency || '').toLowerCase()
+      const freq = enumLabel(FREQUENCY, item.frequency).toLowerCase()
       return eqName.includes(q) || note.includes(q) || freq.includes(q)
     })
   }, [rows, search, equipmentMap])
@@ -207,7 +200,7 @@ export default function ScheduleList() {
                           </div>
                         </td>
                         <td>{date(item.plannedDate)}</td>
-                        <td>{FREQUENCY_LABELS[item.frequency] || item.frequency || '—'}</td>
+                        <td>{enumLabel(FREQUENCY, item.frequency)}</td>
                         <td><StatusBadge value={item.status} /></td>
                         {canManage && (
                           <td>

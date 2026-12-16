@@ -6,17 +6,10 @@ import { STATUS } from '../lib/format'
 const EMPTY_PASSWORD = { old: '', next: '', confirm: '' }
 
 export default function Account() {
-  const { user, updateProfile, changePassword } = useApp()
-  const [profile, setProfile] = useState({ fullName: user.fullName, email: user.email || '', phone: user.phone || '' })
+  const { user, changePassword } = useApp()
   const [password, setPassword] = useState(EMPTY_PASSWORD)
   const [saving, setSaving] = useState(false)
   const role = STATUS[user.role] || [user.role, 'blue']
-  const isResident = user.role === 'RESIDENT'
-
-  const saveProfile = (e) => {
-    e.preventDefault()
-    updateProfile(profile)
-  }
   const savePassword = async (e) => {
     e.preventDefault()
     setSaving(true)
@@ -33,36 +26,20 @@ export default function Account() {
       <div className="grid grid-2">
         <section className="card">
           <div className="card-head"><div><h3>Thông tin cá nhân</h3>
-            {isResident ? <p>Thông tin do Ban quản trị cập nhật</p> : <p>Chỉnh sửa thông tin hiển thị của bạn</p>}</div>
+            <p>Thông tin do Ban quản trị cập nhật</p></div>
             <Badge text={role[0]} tone={role[1]} /></div>
-          {isResident ? (
-            <div className="card-body">
-              <FormGrid>
-                <Field label="Tên đăng nhập" name="username" value={user.username} disabled full />
-                <Field label="Họ và tên" name="fullName" value={user.fullName} disabled full />
-                <Field label="Email" name="email" value={user.email || ''} disabled />
-                <Field label="Điện thoại" name="phone" value={user.phone || ''} disabled />
-                <Field label="Vai trò" name="role" value={role[0]} disabled full />
-              </FormGrid>
-              <p className="hint" style={{ marginTop: 14 }}>
-                Cần thay đổi họ tên, email hoặc số điện thoại? Liên hệ văn phòng Ban quản trị.
-              </p>
-            </div>
-          ) : (
-            <form className="card-body" onSubmit={saveProfile}>
-              <FormGrid>
-                <Field label="Tên đăng nhập" name="username" value={user.username} disabled full />
-                <Field label="Họ và tên" name="fullName" value={profile.fullName}
-                  onChange={(e) => setProfile({ ...profile, fullName: e.target.value })} required full />
-                <Field label="Email" name="email" type="email" value={profile.email}
-                  onChange={(e) => setProfile({ ...profile, email: e.target.value })} />
-                <Field label="Điện thoại" name="phone" value={profile.phone}
-                  onChange={(e) => setProfile({ ...profile, phone: e.target.value })} />
-                <Field label="Chức vụ" name="role" value={role[0]} disabled full />
-              </FormGrid>
-              <div style={{ marginTop: 20, textAlign: 'right' }}><button type="submit" className="btn btn-primary">Lưu thông tin</button></div>
-            </form>
-          )}
+          <div className="card-body">
+            <FormGrid>
+              <Field label="Tên đăng nhập" name="username" value={user.username} disabled full />
+              <Field label="Họ và tên" name="fullName" value={user.fullName} disabled full />
+              <Field label="Email" name="email" value={user.email || ''} disabled />
+              <Field label="Điện thoại" name="phone" value={user.phone || ''} disabled />
+              <Field label="Vai trò" name="role" value={role[0]} disabled full />
+            </FormGrid>
+            <p className="hint" style={{ marginTop: 14 }}>
+              Cần thay đổi họ tên, email hoặc số điện thoại? Liên hệ quản trị viên.
+            </p>
+          </div>
         </section>
         <section className="card">
           <div className="card-head"><div><h3>Đổi mật khẩu</h3><p>Mật khẩu mới tối thiểu 6 ký tự</p></div></div>

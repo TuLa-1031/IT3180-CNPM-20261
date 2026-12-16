@@ -3,15 +3,14 @@ import { useApp } from '../../../App'
 import { Icon } from '../../../components/Icons'
 import { Modal } from '../../../components/Modal'
 import { Badge, Empty, Field, FilterSelect, FormGrid, PageHead, SelectField, StatusBadge, TableFoot, TextArea, Toolbar } from '../../../components/ui'
-import { date } from '../../../lib/format'
+import { date, enumLabel, statusMeta } from '../../../lib/format'
 import { feedbacksApi } from '../api'
 import { CATEGORY, FEEDBACK_STATUS, PRIORITY, categoryOptions, priorityOptions } from '../constants'
-import { statusMeta } from '../../../lib/format'
 import FeedbackDetail from './FeedbackDetail'
 import FeedbackStats from './FeedbackStats'
 
 const STATUS_FILTER = [['', 'Mọi trạng thái'], ...FEEDBACK_STATUS.map((s) => [s, statusMeta(s)[0]])]
-const CATEGORY_FILTER = [['', 'Mọi loại'], ...Object.entries(CATEGORY)]
+const CATEGORY_FILTER = [['', 'Mọi loại'], ...Object.entries(CATEGORY).map(([value, [label]]) => [value, label])]
 
 export default function FeedbackList() {
   const { notify } = useApp()
@@ -127,7 +126,7 @@ export default function FeedbackList() {
                   <td className="cell-main">PA-{String(r.id).padStart(4, '0')}</td>
                   <td>{r.householdCode ? `${r.householdCode} · ${r.apartmentNumber}` : '—'}</td>
                   <td>{r.residentName || '—'}</td>
-                  <td>{CATEGORY[r.category] || r.category}</td>
+                  <td>{enumLabel(CATEGORY, r.category)}</td>
                   <td><Badge text={(PRIORITY[r.priority] || [r.priority])[0]} tone={(PRIORITY[r.priority] || [])[1]} /></td>
                   <td>
                     <StatusBadge value={r.status} />

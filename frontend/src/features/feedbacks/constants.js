@@ -1,23 +1,8 @@
-// Nhãn hiển thị cho UC03. Giá trị khớp enum backend (FeedbackCategory, Priority, trạng thái phản ánh).
-export const CATEGORY = {
-  ELECTRICITY: 'Điện',
-  WATER: 'Nước',
-  INTERNET: 'Internet',
-  ELEVATOR: 'Thang máy',
-  CLEANING: 'Vệ sinh',
-  SECURITY: 'An ninh',
-  PARKING: 'Gửi xe',
-  OTHER: 'Khác'
-}
-
-export const PRIORITY = {
-  LOW: ['Thấp', 'gray'],
-  MEDIUM: ['Trung bình', 'blue'],
-  HIGH: ['Cao', 'gold'],
-  URGENT: ['Khẩn cấp', 'red']
-}
+// Nhãn dùng chung nằm ở lib/format.js; file này chỉ giữ option cho các form UC03.
+import { CATEGORY, PRIORITY } from '../../lib/format'
+export { CATEGORY, PRIORITY }
 
 export const FEEDBACK_STATUS = ['NEW', 'IN_PROGRESS', 'RESOLVED', 'REJECTED']
 
-export const categoryOptions = Object.entries(CATEGORY).map(([value, label]) => ({ value, label }))
+export const categoryOptions = Object.entries(CATEGORY).map(([value, [label]]) => ({ value, label }))
 export const priorityOptions = Object.entries(PRIORITY).map(([value, [label]]) => ({ value, label }))

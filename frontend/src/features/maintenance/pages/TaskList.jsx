@@ -3,7 +3,7 @@ import { useApp } from '../../../App'
 import { Icon } from '../../../components/Icons'
 import { Modal } from '../../../components/Modal'
 import { Empty, Field, FilterSelect, FormGrid, PageHead, SelectField, StatusBadge, TableFoot, TextArea, Toolbar } from '../../../components/ui'
-import { date } from '../../../lib/format'
+import { date, PRIORITY } from '../../../lib/format'
 import { equipmentApi, taskApi, technicianApi } from '../api'
 
 const STATUS_OPTIONS = [
@@ -21,12 +21,7 @@ const statusOptionsFor = (role) => (role === 'TECHNICIAN'
   ? FORM_STATUS_OPTIONS.filter(([value]) => value !== 'CANCELLED')
   : FORM_STATUS_OPTIONS)
 
-const PRIORITY_OPTIONS = [
-  ['LOW', 'Thấp'],
-  ['MEDIUM', 'Trung bình'],
-  ['HIGH', 'Cao'],
-  ['URGENT', 'Khẩn cấp']
-]
+const PRIORITY_OPTIONS = Object.entries(PRIORITY).map(([value, [label]]) => [value, label])
 
 export default function TaskList() {
   const { user, notify } = useApp()
