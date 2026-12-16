@@ -437,6 +437,78 @@
           }
         }
       ]
+    },
+    {
+      "name": "List household residents by id",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/households/1/residents"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns residents of household 1', () => { pm.response.to.have.status(200); const rows = pm.response.json(); pm.expect(rows).to.be.an('array'); pm.expect(rows.length).to.be.above(0); rows.forEach((row) => pm.expect(row.householdId).to.eql(1)) })"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Household residents unknown id (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/households/99999/residents"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 404 NOT_FOUND', () => { pm.response.to.have.status(404); pm.expect(pm.response.json().code).to.eql('NOT_FOUND') })"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List residence changes by resident id",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/residents/5/changes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns changes of resident 5', () => { pm.response.to.have.status(200); const rows = pm.response.json(); pm.expect(rows).to.be.an('array'); pm.expect(rows.length).to.be.above(0); rows.forEach((row) => pm.expect(row.residentId).to.eql(5)) })"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resident changes unknown id (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/residents/99999/changes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns 404 NOT_FOUND', () => { pm.response.to.have.status(404); pm.expect(pm.response.json().code).to.eql('NOT_FOUND') })"
+            ]
+          }
+        }
+      ]
     }
   ],
   "variable": [

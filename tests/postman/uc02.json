@@ -63,7 +63,11 @@
             "exec": [
               "pm.test('returns fee list', () => {",
               "  pm.response.to.have.status(200)",
-              "  pm.expect(pm.response.json()).to.be.an('array')",
+              "  const body = pm.response.json()",
+              "  pm.expect(body.content).to.be.an('array')",
+              "  pm.expect(body.page).to.eql(0)",
+              "  pm.expect(body.size).to.eql(20)",
+              "  pm.expect(body.totalElements).to.be.at.least(body.content.length)",
               "})"
             ]
           }
@@ -586,7 +590,7 @@
             "exec": [
               "pm.test('resident sees only own household', () => {",
               "  pm.response.to.have.status(200)",
-              "  const rows = pm.response.json()",
+              "  const rows = pm.response.json().content",
               "  pm.expect(rows).to.be.an('array')",
               "  rows.forEach((row) => pm.expect(row.householdId).to.eql(1))",
               "})"
@@ -652,7 +656,7 @@
             "exec": [
               "pm.test('resident sees only own utility bills', () => {",
               "  pm.response.to.have.status(200)",
-              "  const rows = pm.response.json()",
+              "  const rows = pm.response.json().content",
               "  rows.forEach((row) => pm.expect(row.householdId).to.eql(1))",
               "})"
             ]

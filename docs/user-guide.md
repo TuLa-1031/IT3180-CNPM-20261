@@ -24,7 +24,7 @@ Phiên đăng nhập hết hạn sau 8 giờ hoặc khi bấm **Đăng xuất**.
 - **Trang chủ**: các thẻ tóm tắt hóa đơn sắp đến hạn, phản ánh đang xử lý, đăng ký xe, thông báo.
 - **Hộ của tôi**: thông tin hộ, hồ sơ của bạn và **danh sách thành viên trong hộ** (chỉ đọc).
 - **Hóa đơn**: phiếu thu của hộ, số còn thiếu; bấm **Nộp tiền** để gửi yêu cầu thanh toán
-  (chờ kế toán duyệt); **Lịch sử** xem các lần nộp kèm **mã giao dịch**.
+  (chờ kế toán duyệt); **Lịch sử** xem các lần nộp kèm **mã giao dịch** và bấm **Xem biên lai**.
 - **Phản ánh**: gửi phản ánh (loại, ưu tiên, nội dung) và theo dõi trạng thái, nội dung trả lời.
   Không cần chọn hộ — hệ thống tự lấy từ tài khoản của bạn.
 - **Gửi xe**: gửi yêu cầu đăng ký xe, xem trạng thái yêu cầu và thẻ gửi xe của hộ.
@@ -46,7 +46,8 @@ Phiên đăng nhập hết hạn sau 8 giờ hoặc khi bấm **Đăng xuất**.
   **Lịch sử bảo trì** để tra cứu.
 - **Phương tiện, Đăng ký gửi xe, Thẻ gửi xe**: quản lý xe, duyệt/từ chối yêu cầu (bắt buộc lý do khi từ chối),
   khóa/cấp lại thẻ.
-- **Thông báo, Tài khoản**: hộp thư và đổi mật khẩu.
+ - **Người dùng** (nhóm Hệ thống, chỉ ADMIN): thêm/sửa tài khoản, khóa/mở, gán tài khoản cư dân với nhân khẩu.
+ - **Thông báo, Tài khoản**: hộp thư và đổi mật khẩu.
 
 ### Kế toán
 

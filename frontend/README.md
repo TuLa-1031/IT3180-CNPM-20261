@@ -1,6 +1,6 @@
 # Giao diện quản lý chung cư BlueMoon (React + Vite)
 
-Frontend viết bằng React 19 + Vite 8, dùng react-router-dom để điều hướng theo hash.
+Frontend viết bằng React 19 + Vite 8, dùng react-router-dom (HashRouter) với hai cổng: Admin Portal và Resident WebApp.
 
 ## Cài đặt và chạy
 
@@ -14,59 +14,50 @@ npm run preview  # xem bản build
 
 ## Kết nối backend
 
-Mặc định dùng dữ liệu mẫu trùng với `database/init_database.sql` khi backend không chạy.
-Khi được phục vụ từ Spring Boot cùng cổng `8080`, ứng dụng tự gọi các API `/api/...`.
+Giao diện luôn gọi REST API thật tại `/api/...`; cần chạy backend cổng 8080 và MySQL trước.
+Khi chạy `npm run dev`, Vite proxy `/api` sang `http://localhost:8080` (đổi bằng
+`VITE_API_PROXY_TARGET` trong `.env.local`). Có thể đặt `VITE_API_BASE_URL` khi frontend chạy tách backend.
 
-Cấu hình tập trung trong `src/lib/config.js`, ưu tiên theo thứ tự:
+Không còn chế độ dữ liệu mẫu: khi API lỗi, màn hình hiện trạng thái lỗi và nút thử lại;
+không tự điền dữ liệu mẫu, không ghi dữ liệu nghiệp vụ vào `localStorage` (chỉ lưu token).
 
-1. `VITE_API_BASE_URL` (xem `.env.example`, copy sang `.env.local`)
-2. `window.BM_CONFIG.apiBase`
-3. `?api=1` trên URL
-4. Cùng origin, cổng `8080`
-
-### Mở rộng API sau này
-
-Lớp gọi API được tách thành 4 phần, mỗi phần một trách nhiệm:
+## Lớp gọi API
 
 | File | Việc cần sửa khi mở rộng |
 | --- | --- |
-| `src/lib/config.js` | Đổi base URL, timeout |
-| `src/lib/apiClient.js` | Thêm header/auth, retry, xử lý lỗi chung |
-| `src/lib/resources.js` | **Thêm resource mới / đổi path / đổi shape response ở đây** |
-| `src/lib/data.js` | Chỉ giữ seed và điều phối tải dữ liệu |
+| `src/lib/config.js` | Base URL, timeout API |
+| `src/lib/apiClient.js` | Header, token, parse lỗi chung |
+| `src/lib/resources.js` | **Khai báo path/action và chuẩn hoá response tại đây** |
+| `src/features/<domain>/api.js` | Hàm gọi API của từng phân hệ; component không gọi `fetch` trực tiếp |
 
-- Mỗi resource tải độc lập: một endpoint lỗi chỉ fallback resource đó sang dữ liệu mẫu.
-- Response được chuẩn hóa tại `resources.js` (`normalize`), component không phụ thuộc raw JSON.
-- Mọi thao tác ghi đều đi qua `commit(resource, mutation)` trong `App.jsx`. Khi backend có
-  `POST/PUT/DELETE`, chỉ cần gọi API tại đây dùng `writePath(resource, id)` rồi áp dụng mutation —
-  không sửa ở 8 trang.
-
-Backend hiện chỉ có API `GET`, nên thao tác thêm/sửa/thu tiền được lưu trong `localStorage`
-(`src/lib/storage.js`).
+`listPath`, `entityPath`, `actionPath`, `actionMethod` lấy đường dẫn từ `resources.js`.
+Response danh sách có thể là mảng hoặc `PageResponse` (`content`, `page`, `size`, `totalElements`, `totalPages`);
+`normalizeMany` trả mảng rows cho cả hai dạng. Token chỉ nằm ở `localStorage` key `bluemoon_token`.
 
 ## Tài khoản dùng thử
 
-- `admin` / `123456`
-- `ketoan` / `123456`
+- `admin` / `123456` — ADMIN (quản lý tài khoản tại `/users`)
+- `quanly` / `123456` — MANAGER
+- `ketoan` / `123456` — ACCOUNTANT
+- `kythuat` / `123456` — TECHNICIAN
+- `cudan` / `123456` — RESIDENT (gắn nhân khẩu 1)
 
-Có thể đăng ký tài khoản mới từ màn hình đăng nhập.
+Có thể đăng ký tài khoản cư dân mới từ màn hình đăng nhập; ADMIN cần vào `/users` để gán tài khoản với nhân khẩu trước khi cổng cư dân dùng được.
 
 ## Cấu trúc
 
 ```text
 src/
-├── main.jsx, App.jsx        # entry, provider, router, shell
-├── styles.css               # design system (đã tinh chỉnh chống AI-slop)
-├── lib/data.js              # dữ liệu mẫu + lớp gọi API
-├── lib/format.js            # định dạng tiền/ngày, nhãn enum
+├── main.jsx, App.jsx        # entry, provider, router, route guard
+├── app/                     # AdminLayout, ResidentLayout, ResidentHome
 ├── components/              # Icons, Modal, Toast, UI dùng chung
-└── pages/                   # 10 màn hình + đăng nhập
+├── features/<domain>/       # api.js + pages cho từng phân hệ
+├── pages/                   # các màn hình chính (Users, Fees, Households, ...)
+├── lib/                     # apiClient, resources, auth, format
+└── styles.css               # design system
 ```
 
-## Nguyên tắc thiết kế
+## Kiểm tra
 
-- Copy phẳng, đúng nghiệp vụ; không slogan hay câu chữ cảm tính.
-- Một hệ thống: bo góc 8/12/20px, một màu hành động, thẻ viền mảnh, không đổ bóng nút, không nhãn VIẾT HOA.
-- Chuyển động tiết chế: hero vào một lần khi tải, nút phản hồi con trỏ; tôn trọng `prefers-reduced-motion`.
-- Mỗi màn hình giữ một hành động chính; bỏ thành phần trang trí không có chức năng.
-- Hỗ trợ bàn phím: skip link, `aria-current`, `aria-expanded`, nhãn trường liên kết ô nhập, `<th scope="col">`.
+Frontend chưa có test runner tự động; kiểm tra bằng `npm run build` và chạy tay các luồng chính.
+Quy ước cập nhật tài liệu API: `docs/api-conventions.md`.

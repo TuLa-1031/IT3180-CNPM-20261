@@ -78,7 +78,7 @@ Mật khẩu mới tối thiểu 6 ký tự; sai mật khẩu cũ trả `400 VAL
 
 Backend chặn quyền thô theo nhóm endpoint trong `SecurityConfig`; frontend ẩn menu và chặn URL
 tương ứng, nhưng **backend mới là nơi quyết định**. Quyền sở hữu dữ liệu (hộ của cư dân, việc của
-kỹ thuật) sẽ được kiểm trong service khi endpoint của UC đó được làm ở GĐ2/GĐ3.
+kỹ thuật) được kiểm trong service.
 
 | Nhóm endpoint | ADMIN | MANAGER | ACCOUNTANT | TECHNICIAN | RESIDENT |
 |---|:--:|:--:|:--:|:--:|:--:|
@@ -100,11 +100,36 @@ Ký hiệu: **F** toàn quyền, **R** chỉ đọc, **O** dữ liệu của mì
 Kỹ thuật không đọc được dữ liệu tài chính/nhân khẩu; kế toán không đọc phản ánh/bảo trì. Vi phạm
 trả `403 FORBIDDEN`.
 
-Cổng cư dân hiện có `/resident/household` (đọc hộ và hồ sơ của mình qua `GET /api/households/me`,
-`GET /api/residents/me`) và `/resident/account` (đổi mật khẩu qua `PUT /api/auth/password`); hóa
-đơn/phản ánh/gửi xe còn là trang chờ nên cột RESIDENT của các bảng dữ liệu đó vẫn `—` cho tới khi
-UC tương ứng có endpoint lọc theo hộ. Backend lấy `householdId` từ token, không tin client gửi lên;
-trang chờ không gọi endpoint của nhân viên.
+Cổng cư dân gồm `/resident` (trang chủ), `/resident/household`, `/resident/bills`,
+`/resident/feedbacks`, `/resident/vehicles`, `/resident/notifications`, `/resident/account`. Các trang
+gọi endpoint dữ liệu của chính mình: `GET /api/households/me`, `GET /api/residents/me`,
+`GET /api/payments`, `GET /api/utility-bills`, `GET /api/feedbacks`,
+`GET /api/vehicle-registrations`, `GET /api/parking-cards`, `GET /api/notifications`.
+Backend lấy `householdId`/`residentId` từ token, không tin client gửi lên.
+
+### 2.5 Quản lý tài khoản (ADMIN)
+
+Chỉ ADMIN. Mỗi phần tử `UserDTO` có `id`, `username`, `fullName`, `email`, `phone`, `role`,
+`status`, `residentId`, `createdAt`; không bao giờ có `password`.
+
+| Endpoint | Việc | Thân yêu cầu |
+|---|---|---|
+| `GET /api/users` | Danh sách tài khoản | — |
+| `POST /api/users` | Tạo tài khoản | `username`, `password` (≥ 6), `fullName`, `email`?, `phone`?, `role`, `status`?, `residentId`? |
+| `PUT /api/users/{id}` | Cập nhật tài khoản | `fullName`, `email`?, `phone`?, `role`, `status`?, `residentId`?, `password`? (bỏ trống = giữ nguyên) |
+| `PATCH /api/users/{id}/status` | Khóa/mở khóa | `status` = `ACTIVE` hoặc `LOCKED` |
+
+`role` thuộc `ADMIN`, `MANAGER`, `ACCOUNTANT`, `TECHNICIAN`, `RESIDENT`; giá trị khác trả
+`400 VALIDATION_ERROR`. `residentId` chỉ gán cho tài khoản `RESIDENT`; nhân khẩu không tồn tại trả
+`404 NOT_FOUND`, nhân khẩu đã liên kết tài khoản khác trả `409 DUPLICATE_CODE`. Trùng
+`username`/`email` cũng trả `409 DUPLICATE_CODE` kèm `fieldErrors`.
+
+Tài khoản bị khóa không đăng nhập được (`403 ACCOUNT_LOCKED`); token cũ cũng mất hiệu lực vì
+`JwtAuthFilter` kiểm tra `UserDetails.isEnabled()`. Người dùng không phải ADMIN gọi nhóm này nhận
+`403 FORBIDDEN`.
+
+Màn hình ADMIN tại `/users` (nhóm Hệ thống): danh sách, tìm/lọc vai trò/trạng thái, thêm, sửa,
+khóa/mở khóa và gán nhân khẩu.
 
 ## 3. Định dạng phản hồi
 
@@ -127,6 +152,10 @@ Danh sách có phân trang trả `PageResponse<T>`:
   "totalPages": 3
 }
 ```
+
+`GET /api/fees`, `GET /api/payments`, `GET /api/utility-bills` trả `PageResponse<T>` với `page` mặc định 0,
+`size` mặc định 20 (tối đa 100). Các bộ lọc hiện có (`status`, `year`, `month`, `feeId`, `householdId`)
+đi kèm trong query string.
 
 `POST` tạo mới trả `201` kèm object vừa tạo; `DELETE` trả `204`; cập nhật trả `200`.
 
@@ -208,10 +237,12 @@ Không tự đặt mã mới nếu chưa cập nhật spec và bảng này.
 | `stats` | `/stats` | `overview`, `revenue`, `debts`, `feedbacks`, `maintenance`, `residents` | ADMIN, MANAGER, ACCOUNTANT |
 | `health` | `/health` | — | Công khai |
 
-Đã đối chiếu ngày 01/12 (G2-L1): mọi endpoint của spec §7.4 khi đó đều có đường dẫn tương ứng trong
-`resources.js`, không thiếu endpoint nào. Hai endpoint cùng path `/payments/{id}/transactions` dùng
-hai action: `transactions` (GET) và `createTransaction` (POST). Các endpoint thêm sau (UC04
-`/my-tasks`, `/maintenance-history`; UC05 đăng ký/thẻ) đã có route tương ứng trong `App.jsx`.
+Đã đối chiếu lại ngày 16/12: mọi endpoint của spec §7.4 đã có mapping backend, kể cả
+`GET/POST /api/users`, `PUT /api/users/{id}`, `PATCH /api/users/{id}/status`,
+`GET /api/households/{id}/residents` và `GET /api/residents/{id}/changes`. Hai endpoint cùng path
+`/payments/{id}/transactions` dùng hai action: `transactions` (GET) và `createTransaction` (POST).
+Các endpoint thêm sau (UC04 `/my-tasks`, `/maintenance-history`; UC05 đăng ký/thẻ) đã có route
+tương ứng trong `App.jsx`.
 
 Helper đi kèm:
 
@@ -302,6 +333,7 @@ Nhân viên dùng chung khung `AdminLayout`, cư dân dùng `ResidentLayout`. Ro
 | Nhân viên | `/vehicles`, `/vehicles/registrations`, `/vehicles/cards` | UC05 |
 | Nhân viên | `/notifications` | Hộp thư thông báo |
 | Nhân viên | `/account`, `/template` | Tài khoản, trang mẫu |
+| Quản trị | `/users` | Quản lý tài khoản (chỉ ADMIN) |
 | Cư dân | `/resident/household`, `/resident/bills`, `/resident/feedbacks`, `/resident/vehicles`, `/resident/notifications` | Cổng cư dân |
 | Cư dân | `/resident/account` | Tài khoản, đổi mật khẩu (chân sidebar) |
 
@@ -334,7 +366,7 @@ export const feesApi = {
 ## 7. Chạy thử nhanh
 
 ```bash
-# MySQL: DB sạch chỉ cần một file (v3.0 đã gộp toàn bộ migration + seed UC01/UC04)
+# MySQL: DB sạch chỉ cần một file (v3.3 đã gộp toàn bộ migration + seed)
 mysql --default-character-set=utf8mb4 -u root -p < database/init_database.sql
 mvn -f backend/pom.xml spring-boot:run
 
@@ -350,28 +382,28 @@ curl -s http://localhost:8080/api/auth/me -H "Authorization: Bearer <token>"
 Tài khoản demo (mật khẩu `123456`): `admin` (ADMIN), `quanly` (MANAGER), `ketoan` (ACCOUNTANT),
 `kythuat` (TECHNICIAN), `cudan` (RESIDENT, gắn nhân khẩu 1).
 
-### 7.1 Trạng thái kiểm tra (cập nhật 09/12)
+### 7.1 Trạng thái kiểm tra (cập nhật 16/12)
 
 | Hạng mục | Kết quả |
 |---|---|
-| `frontend && npm run build` | Pass (Vite, 68 module) |
+| `frontend && npm run build` | Pass (Vite, 76 module) |
 | `mvn -f backend/pom.xml -DskipTests compile` (JDK 21) | Pass |
-| `mvn -f backend/pom.xml test` trên MySQL 8.4 + JDK 21 | **86/86 test pass** |
-| `init_database.sql` v3.0 trên MySQL sạch | Pass, 17 bảng; chạy lại lần 2 không lỗi; seed 8 hộ/13 nhân khẩu/3 biến động |
+| `mvn -f backend/pom.xml test` trên MySQL 8.0.46 + JDK 21 | **117/117 test pass** |
+| `init_database.sql` v3.3 trên MySQL sạch | Pass, 17 bảng; chạy lại lần 2 không lỗi; seed 8 hộ/13 nhân khẩu/3 biến động |
 | Backend chạy thật + `GET /api/health` | `UP`, `dbConnected: true` |
 | `/api/notifications` (cư dân) | Hóa đơn nước, phản ánh đang xử lý, đăng ký xe chờ duyệt; gọi lại không nhân đôi; `read-all` → `204` |
 | `/api/notifications` (quản lý) | Nhận `FEEDBACK_NEW` và `REGISTRATION_NEW` khi có dữ liệu mới |
 | Quyền | `kythuat` đọc `/api/stats/overview` → `403`; `cudan` đọc `/api/households` → `403`; không token → `401` |
 | `/api/stats/overview`, `/revenue`, `/debts`, `/feedbacks`, `/maintenance`, `/residents` | `200`, số liệu khớp dữ liệu mẫu; `quarter=5` → `400` |
-| Postman `tests/postman/uc00.json` | Chưa chạy bằng Newman; đã gọi tương đương bằng `curl` |
-| Năm luồng demo | UC01, UC03, UC04, UC05 đã chạy thật trên MySQL; UC02 chưa chạy E2E (chỉ có Postman `uc02.json`) |
+| Postman 6 bộ `uc00`–`uc05` | Chạy Newman trên MySQL sạch: 185 request / 228 assertion, pass hết (gồm account API mới) |
+| Năm luồng demo | UC01–UC05 đã chạy theo báo cáo kiểm thử 15/12 và Postman 16/12 |
 
 Các bước "chưa chạy" không được tính là pass. Kiểm thử trên dùng MySQL 8.0.46 tạm (container),
 không phải MySQL local của từng máy.
 
 ### 7.2 Nạp dữ liệu — bắt buộc UTF-8
 
-`init_database.sql` (v3.0) và các file seed đều chứa tiếng Việt. Khi nạp phải chỉ định bộ ký tự:
+`init_database.sql` (v3.3) và các file seed đều chứa tiếng Việt. Khi nạp phải chỉ định bộ ký tự:
 
 ```bash
 mysql --default-character-set=utf8mb4 -u root -p < database/init_database.sql
@@ -381,8 +413,8 @@ mysql --default-character-set=utf8mb4 -u root -p bluemoon_db < database/seed/uc0
 Thiếu tùy chọn này, tên tiếng Việt bị lưu mojibake (`Phạm Văn Thái` → `Pháº¡m VÄƒn ThÃ¡i`) dù API
 vẫn trả `200`; đã gặp khi nạp bằng `docker exec … mysql` (client mặc định latin1).
 
-Từ v3.0, `init_database.sql` đã gộp toàn bộ migration + seed UC01/UC04 nên DB sạch **chỉ cần chạy
-một file**; xem `database/README.md`. Không chạy lại `database/migrations/` trên DB tạo bằng v3.0.
+Từ v3.3, `init_database.sql` đã gộp toàn bộ migration + seed nên DB sạch **chỉ cần chạy
+một file**; xem `database/README.md`. Không chạy lại `database/migrations/` trên DB tạo bằng v3.3.
 
 ## 8. Khi thay đổi API
 

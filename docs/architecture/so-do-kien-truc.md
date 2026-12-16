@@ -56,7 +56,7 @@ Ký hiệu: **API** là endpoint chính; **màn hình** là route trong `fronten
 | 1.2 | Đăng ký cư dân | CD | `username`, `password`, `fullName`, `email`, `phone` → hồ sơ | Chặn trùng username, băm mật khẩu, luôn gán `RESIDENT`, `ACTIVE`; chưa gắn `resident_id` | `POST /api/auth/register` · `/register` |
 | 1.3 | Khôi phục phiên & đăng xuất | Tất cả | Token trong `localStorage` → hồ sơ người dùng | Gọi `/auth/me`; token hỏng/hết hạn thì xóa và đưa về `/login`; đăng xuất xóa token phía client | `GET /api/auth/me` · route guard `Protected` |
 | 1.4 | Đổi mật khẩu | Tất cả | Mật khẩu cũ, mới → `204` | Kiểm tra mật khẩu cũ, mật khẩu mới phải khác, băm lại BCrypt | `PUT /api/auth/password` · `/account` |
-| 1.5 | Quản lý tài khoản nhân viên | ADM | Bộ lọc → danh sách tài khoản (không có mật khẩu) | Hiện có API đọc danh sách; khóa/mở và gán hồ sơ là phần mở rộng theo spec §7.4 | `GET /api/users` · màn hình quản trị tài khoản (GĐ2) |
+| 1.5 | Quản lý tài khoản nhân viên | ADM | Danh sách, tạo, sửa, khóa/mở tài khoản; gán tài khoản cư dân với nhân khẩu | CRUD tài khoản; `status` ACTIVE/LOCKED; `resident_id` duy nhất, chỉ gán cho RESIDENT; mật khẩu BCrypt, không trả ra API | `GET/POST /api/users`, `PUT /api/users/{id}`, `PATCH /api/users/{id}/status` · `/users` |
 
 #### UC01 — Cư dân & căn hộ
 
