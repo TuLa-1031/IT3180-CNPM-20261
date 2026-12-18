@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "BlueMoon UC00 shared (notifications, stats)",
+    "name": "BlueMoon UC00 shared (auth, accounts, notifications, stats)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -55,7 +55,10 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "url": "{{baseUrl}}/notifications"
+        "url": "{{baseUrl}}/notifications",
+        "auth": {
+          "type": "noauth"
+        }
       },
       "event": [
         {
@@ -80,7 +83,10 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "url": "{{baseUrl}}/notifications/read-all"
+        "url": "{{baseUrl}}/notifications/read-all",
+        "auth": {
+          "type": "noauth"
+        }
       },
       "event": [
         {
@@ -104,7 +110,10 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "url": "{{baseUrl}}/stats/overview"
+        "url": "{{baseUrl}}/stats/overview",
+        "auth": {
+          "type": "noauth"
+        }
       },
       "event": [
         {
@@ -134,7 +143,10 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "url": "{{baseUrl}}/stats/revenue"
+        "url": "{{baseUrl}}/stats/revenue",
+        "auth": {
+          "type": "noauth"
+        }
       },
       "event": [
         {
@@ -159,7 +171,10 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "url": "{{baseUrl}}/stats/debts"
+        "url": "{{baseUrl}}/stats/debts",
+        "auth": {
+          "type": "noauth"
+        }
       },
       "event": [
         {
@@ -184,7 +199,10 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "url": "{{baseUrl}}/stats/feedbacks"
+        "url": "{{baseUrl}}/stats/feedbacks",
+        "auth": {
+          "type": "noauth"
+        }
       },
       "event": [
         {
@@ -208,7 +226,10 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "url": "{{baseUrl}}/stats/maintenance"
+        "url": "{{baseUrl}}/stats/maintenance",
+        "auth": {
+          "type": "noauth"
+        }
       },
       "event": [
         {
@@ -232,7 +253,10 @@
             "value": "Bearer {{token}}"
           }
         ],
-        "url": "{{baseUrl}}/stats/residents"
+        "url": "{{baseUrl}}/stats/residents",
+        "auth": {
+          "type": "noauth"
+        }
       },
       "event": [
         {
@@ -287,7 +311,10 @@
             "value": "Bearer {{technicianToken}}"
           }
         ],
-        "url": "{{baseUrl}}/stats/overview"
+        "url": "{{baseUrl}}/stats/overview",
+        "auth": {
+          "type": "noauth"
+        }
       },
       "event": [
         {
@@ -342,7 +369,10 @@
             "value": "Bearer {{residentToken}}"
           }
         ],
-        "url": "{{baseUrl}}/notifications"
+        "url": "{{baseUrl}}/notifications",
+        "auth": {
+          "type": "noauth"
+        }
       },
       "event": [
         {
@@ -369,7 +399,10 @@
             "value": "Bearer {{residentToken}}"
           }
         ],
-        "url": "{{baseUrl}}/notifications/read-all"
+        "url": "{{baseUrl}}/notifications/read-all",
+        "auth": {
+          "type": "noauth"
+        }
       },
       "event": [
         {
@@ -404,6 +437,256 @@
           }
         }
       ]
+    },
+    {
+      "name": "List users (admin)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/users",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns user list', () => pm.response.to.have.status(200))",
+              "const users = pm.response.json()",
+              "pm.test('returns array without password', () => { pm.expect(users).to.be.an('array'); pm.expect(JSON.stringify(users)).to.not.include('password') })",
+              "pm.test('user list exposes residentId for cư dân', () => { const resident = users.find((u) => u.username === 'cudan'); pm.expect(resident.residentId).to.eql(1) })"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create QA resident account",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('accountUsername', 'qa_' + Date.now())"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('creates account with 201', () => pm.response.to.have.status(201))",
+              "const body = pm.response.json()",
+              "pm.collectionVariables.set('accountId', body.id)",
+              "pm.test('role is RESIDENT and password is not returned', () => { pm.expect(body.role).to.eql('RESIDENT'); pm.expect(JSON.stringify(body)).to.not.include('password') })"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{accountUsername}}\",\n  \"password\": \"123456\",\n  \"fullName\": \"Tài khoản QA\",\n  \"email\": \"{{accountUsername}}@example.com\",\n  \"phone\": \"0900000000\",\n  \"role\": \"RESIDENT\",\n  \"status\": \"ACTIVE\",\n  \"residentId\": null\n}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Link QA account to resident 2 via PUT /users/{id}",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{accountId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{accountUsername}}\",\n  \"fullName\": \"Tài khoản QA đã liên kết\",\n  \"email\": \"{{accountUsername}}@example.com\",\n  \"phone\": \"0900000000\",\n  \"role\": \"RESIDENT\",\n  \"status\": \"ACTIVE\",\n  \"residentId\": 2\n}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('links resident with 200', () => pm.response.to.have.status(200))",
+              "pm.test('residentId is saved', () => pm.expect(pm.response.json().residentId).to.eql(2))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lock QA account",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{accountId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"LOCKED\"\n}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('locks account with 200', () => pm.response.to.have.status(200))",
+              "pm.test('status is LOCKED', () => pm.expect(pm.response.json().status).to.eql('LOCKED'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Locked QA account cannot log in (403)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{accountUsername}}\",\n  \"password\": \"123456\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('returns ACCOUNT_LOCKED', () => { pm.response.to.have.status(403); pm.expect(pm.response.json().code).to.eql('ACCOUNT_LOCKED') })"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unlock QA account",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{accountId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"ACTIVE\"\n}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('unlocks account', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('ACTIVE') })"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unlink QA account from resident 2",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{accountId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{accountUsername}}\",\n  \"fullName\": \"Tài khoản QA\",\n  \"email\": \"{{accountUsername}}@example.com\",\n  \"phone\": \"0900000000\",\n  \"role\": \"RESIDENT\",\n  \"status\": \"ACTIVE\",\n  \"residentId\": null\n}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('clears resident link', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().residentId).to.be.null })"
+            ]
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -429,6 +712,16 @@
     },
     {
       "key": "notificationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "accountId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "accountUsername",
       "value": "",
       "type": "string"
     }

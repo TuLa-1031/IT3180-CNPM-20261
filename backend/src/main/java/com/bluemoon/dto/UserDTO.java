@@ -18,6 +18,6 @@ public class UserDTO {
     private String phone;
     private String role;
     private String status;
+    private Integer residentId;
     private LocalDateTime createdAt;
 }
-

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useApp } from '../../../App'
 import { Badge, Empty, FormGrid, PageHead, SelectField, StatusBadge, TableFoot, TextArea } from '../../../components/ui'
-import { date, datetime } from '../../../lib/format'
+import { date, datetime, enumLabel } from '../../../lib/format'
 import { feedbacksApi } from '../api'
 import { CATEGORY, PRIORITY, categoryOptions, priorityOptions } from '../constants'
 
@@ -80,7 +80,7 @@ export default function MyFeedbacks() {
                 <tr key={r.id}>
                   <td className="cell-main">PA-{String(r.id).padStart(4, '0')}</td>
                   <td>
-                    {CATEGORY[r.category] || r.category}
+                    {enumLabel(CATEGORY, r.category)}
                     <div><Badge text={(PRIORITY[r.priority] || [r.priority])[0]} tone={(PRIORITY[r.priority] || [])[1]} /></div>
                   </td>
                   <td style={{ maxWidth: 320, whiteSpace: 'normal' }}>{r.content}</td>

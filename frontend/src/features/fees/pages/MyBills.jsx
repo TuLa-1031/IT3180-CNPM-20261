@@ -17,6 +17,7 @@ export default function MyBills() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [modal, setModal] = useState(null)
+  const [receipt, setReceipt] = useState(null)
   const [transactions, setTransactions] = useState([])
   const [busy, setBusy] = useState(false)
 
@@ -199,7 +200,8 @@ export default function MyBills() {
             <div className="table-wrap">
               <table className="data">
                 <thead><tr>
-                  <th>Ngày</th><th className="num">Số tiền</th><th>Phương thức</th><th>Trạng thái</th><th>Mã giao dịch</th>
+                  <th>Ngày</th><th className="num">Số tiền</th><th>Phương thức</th><th>Trạng thái</th>
+                  <th>Mã giao dịch</th><th className="num">Biên lai</th>
                 </tr></thead>
                 <tbody>
                   {transactions.map((txn) => (
@@ -209,12 +211,40 @@ export default function MyBills() {
                       <td>{txn.method === 'BANK_TRANSFER' ? 'Chuyển khoản' : 'Tiền mặt'}</td>
                       <td><StatusBadge value={txn.status} /></td>
                       <td className="cell-sub">{txn.transactionCode || '—'}</td>
+                      <td>
+                        <button className="mini-btn" type="button"
+                          onClick={() => { setReceipt({ txn, payment: selected }); setModal(null) }}>
+                          Xem biên lai
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           ) : <div className="hint">Chưa có giao dịch nào.</div>}
+        </Modal>
+      )}
+
+      {receipt && (
+        <Modal title="Biên lai thanh toán" confirmText="Đóng"
+          onClose={() => setReceipt(null)} onConfirm={() => setReceipt(null)}>
+          <div style={{ textAlign: 'center', marginBottom: 14 }}>
+            <div className="hero-eyebrow">BLUEMOON · BIÊN LAI THANH TOÁN</div>
+            <h3 style={{ margin: '6px 0 0' }}>{receipt.txn.transactionCode || `Giao dịch #${receipt.txn.id}`}</h3>
+          </div>
+          <KV pairs={[
+            ['Hộ gia đình', household ? `${household.householdCode} · ${household.apartmentNumber}` : '—'],
+            ['Khoản thu', receipt.payment?.feeName || '—'],
+            ['Số tiền', money(receipt.txn.amount)],
+            ['Phương thức', receipt.txn.method === 'BANK_TRANSFER' ? 'Chuyển khoản' : 'Tiền mặt'],
+            ['Ngày nộp', datetime(receipt.txn.paidAt)],
+            ['Trạng thái', <StatusBadge value={receipt.txn.status} />],
+            ['Người ghi nhận', receipt.txn.recordedBy ? `Người dùng #${receipt.txn.recordedBy}` : '—'],
+            ['Người duyệt', receipt.txn.approvedBy ? `Người dùng #${receipt.txn.approvedBy}` : '—'],
+            ['Thời điểm duyệt', datetime(receipt.txn.approvedAt)],
+            ['Ghi chú', receipt.txn.note || '—']
+          ]} />
         </Modal>
       )}
     </>

@@ -2,6 +2,7 @@ package com.bluemoon.controller;
 
 import com.bluemoon.dto.VehicleRequest;
 import com.bluemoon.dto.VehicleResponse;
+import com.bluemoon.dto.VehicleStatusRequest;
 import com.bluemoon.service.VehicleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -48,6 +50,13 @@ public class VehicleController {
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     public VehicleResponse update(@PathVariable Integer id, @Valid @RequestBody VehicleRequest request) {
         return vehicleService.update(id, request);
+    }
+
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public VehicleResponse updateStatus(@PathVariable Integer id,
+                                        @Valid @RequestBody VehicleStatusRequest request) {
+        return vehicleService.updateStatus(id, request.status());
     }
 
     @DeleteMapping("/{id}")

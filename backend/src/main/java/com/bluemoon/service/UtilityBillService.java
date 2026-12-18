@@ -1,6 +1,7 @@
 package com.bluemoon.service;
 
 import com.bluemoon.dto.ErrorResponse;
+import com.bluemoon.dto.PageResponse;
 import com.bluemoon.dto.utility.UtilityBillRequest;
 import com.bluemoon.dto.utility.UtilityBillResponse;
 import com.bluemoon.entity.HouseholdEntity;
@@ -34,8 +35,8 @@ public class UtilityBillService {
     private final ResidentRepository residentRepository;
 
     @Transactional(readOnly = true)
-    public List<UtilityBillResponse> findAll(Integer householdId, Integer month, Integer year, String status,
-                                             String username) {
+    public PageResponse<UtilityBillResponse> findAll(Integer householdId, Integer month, Integer year, String status,
+                                                      String username, int page, int size) {
         Integer ownHouseholdId = residentHouseholdId(username);
         if (ownHouseholdId != null) {
             if (householdId != null && !ownHouseholdId.equals(householdId)) {
@@ -46,7 +47,8 @@ public class UtilityBillService {
         List<UtilityBillEntity> bills = utilityBillRepository.search(householdId, month, year, normalize(status));
         Map<Integer, HouseholdEntity> households = householdRepository.findAll().stream()
                 .collect(Collectors.toMap(HouseholdEntity::getId, Function.identity()));
-        return bills.stream().map(bill -> toResponse(bill, households)).toList();
+        List<UtilityBillResponse> all = bills.stream().map(bill -> toResponse(bill, households)).toList();
+        return PageResponse.slice(all, page, size);
     }
 
     @Transactional(readOnly = true)

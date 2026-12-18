@@ -25,6 +25,14 @@ Thư mục này là nơi tra cứu chung của nhóm. `README.md` ở gốc đ�
 | [`AGENTS.md`](../AGENTS.md) | **Cách làm** — 8 bước, SCOPE, file ownership, review, AI | Trước mọi task |
 | [`README.md`](../README.md) | **Cài đặt** — MySQL, backend, frontend, tài khoản demo | Lần đầu và khi dựng máy |
 | [`frontend/README.md`](../frontend/README.md) | **Frontend** — cách chạy, cấu trúc, lớp gọi API | Khi sửa giao diện |
+| [`demo-script.md`](demo-script.md) | **Demo** — kịch bản 5 luồng, tài khoản, phương án dự phòng | Trước buổi demo |
+| [`user-guide.md`](user-guide.md) | **Hướng dẫn sử dụng** — theo vai trò, lỗi thường gặp | Khi dùng thử, nộp bài |
+| [`slides.md`](slides.md) | **Slide** — dàn ý thuyết trình (Marp) | Khi báo cáo/demo |
+| [Tài liệu thiết kế phần mềm (SDD)](<Tai lieu thiet ke phan mem SDD.docx>) | **Thiết kế** — kiến trúc, dữ liệu, lớp, API, giao diện | Khi cần tra cứu thiết kế |
+| [Tài liệu kiểm thử phần mềm](<05 - Kiem thu/Tai lieu kiem thu phan mem.docx>) | **Kiểm thử** — kế hoạch, test case, kết quả | Khi kiểm thử, nộp bài |
+| [Hướng dẫn cài đặt và quản trị](<05 - Kiem thu/Tai lieu huong dan cai dat.docx>) | **Cài đặt** — môi trường, sao lưu, xử lý sự cố | Khi dựng máy, bàn giao |
+| [Bộ dữ liệu kiểm thử](<05 - Kiem thu/BlueMoon_TestItem.xlsx>) | **Test data** — test item, dữ liệu vào và kết quả mong đợi (kèm hai file `BlueMoon_TestData_*.xlsx`) | Khi chạy test case |
+| [Checklist nộp bài](20261_IT3180_Nhom_XX_Checklist_Template.xlsx) | **Checklist** — thành viên & đóng góp, commits/PRs, đầu mục giao nộp | Trước khi nộp bài |
 
 ## Khi tài liệu lệch nhau
 
@@ -33,6 +41,13 @@ Thư mục này là nơi tra cứu chung của nhóm. `README.md` ở gốc đ�
 - **Kế hoạch/chi tiết** quyết định ai làm gì, khi nào, file nào.
 - **AGENTS.md** quyết định cách phối hợp: SCOPE, nhánh, PR, review.
 - Chỉ đạo trực tiếp của Lâm thắng các tài liệu; nếu vẫn mâu thuẫn, hỏi Lâm trước khi sửa.
+
+## Demo và nộp bài
+
+- Kịch bản demo 5 luồng: [`demo-script.md`](demo-script.md) (kèm Postman dự phòng trong `tests/postman/`).
+- Hướng dẫn theo vai trò: [`user-guide.md`](user-guide.md).
+- Dàn ý slide: [`slides.md`](slides.md) — xuất PDF bằng `npx @marp-team/marp-cli docs/slides.md -o docs/slides.pdf`.
+- Báo cáo đầy đủ: [`report/report.pdf`](report/report.pdf).
 
 ## Cập nhật tài liệu
 

@@ -90,22 +90,40 @@ class ControllerSmokeTest {
     @Test
     void testAllFindAllEndpoints() throws Exception {
         String token = bearerToken();
-        String[] endpoints = {
+        String[] arrayEndpoints = {
                 "/api/households",
                 "/api/residents",
                 "/api/residence-changes",
+                "/api/vehicles"
+        };
+
+        for (String endpoint : arrayEndpoints) {
+            mockMvc.perform(get(endpoint).header(HttpHeaders.AUTHORIZATION, token))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$").isArray());
+        }
+
+        String[] pagedEndpoints = {
                 "/api/fees",
                 "/api/payments",
-                "/api/vehicles",
                 "/api/utility-bills"
         };
 
-        for (String endpoint : endpoints) {
+        for (String endpoint : pagedEndpoints) {
             mockMvc.perform(get(endpoint).header(HttpHeaders.AUTHORIZATION, token))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$").isArray())
-                    .andExpect(jsonPath("$.length()").value(org.hamcrest.Matchers.greaterThan(0)));
+                    .andExpect(jsonPath("$.content").isArray())
+                    .andExpect(jsonPath("$.content.length()").value(org.hamcrest.Matchers.greaterThan(0)))
+                    .andExpect(jsonPath("$.page").value(0))
+                    .andExpect(jsonPath("$.size").value(20))
+                    .andExpect(jsonPath("$.totalElements").value(org.hamcrest.Matchers.greaterThan(0)))
+                    .andExpect(jsonPath("$.totalPages").value(org.hamcrest.Matchers.greaterThan(0)));
         }
+
+        mockMvc.perform(get("/api/fees?page=1&size=2").header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.size").value(2));
     }
 }
-

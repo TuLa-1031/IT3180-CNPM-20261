@@ -503,7 +503,7 @@ Mã HTTP: `200` đọc/cập nhật, `201` tạo, `204` xóa, `400` dữ liệu 
 |---|---|---|
 | Auth | `POST /api/auth/login`, `POST /api/auth/register`, `GET /api/auth/me`, `PUT /api/auth/password` | Công khai / đã đăng nhập |
 | Người dùng | `GET/POST /api/users`, `PUT /api/users/{id}`, `PATCH /api/users/{id}/status` | ADMIN |
-| Hộ gia đình | `GET /api/households` (q, status, page), `GET/PUT/DELETE /api/households/{id}`, `POST /api/households`, `GET /api/households/{id}/residents` | ADMIN, MANAGER; ACCOUNTANT đọc; cư dân xem hộ mình |
+| Hộ gia đình | `GET /api/households` (q, status, page), `GET/PUT/DELETE /api/households/{id}`, `POST /api/households`, `GET /api/households/{id}/residents`, `GET /api/households/me`, `GET /api/households/me/residents` | ADMIN, MANAGER; ACCOUNTANT đọc; cư dân xem hộ và nhân khẩu hộ mình |
 | Nhân khẩu | `GET /api/residents` (householdId, q, status), `POST /api/residents`, `PUT/DELETE /api/residents/{id}`, `GET /api/residents/{id}/changes` | ADMIN, MANAGER; ACCOUNTANT đọc |
 | Biến động | `GET /api/residence-changes` (householdId, changeType, q), `POST /api/residence-changes`, `PUT/DELETE /api/residence-changes/{id}` | ADMIN, MANAGER; ACCOUNTANT đọc |
 | Khoản thu | `GET /api/fees` (year, month, status), `POST /api/fees`, `PUT/DELETE /api/fees/{id}`, `POST /api/fees/{id}/generate`, `POST /api/fees/{id}/close`, `GET /api/fees/{id}/debts` | ADMIN, ACCOUNTANT; MANAGER, cư dân đọc |
@@ -586,6 +586,10 @@ Cột quyền tóm tắt; ma trận đầy đủ ở §2.2. Quyền sở hữu d
 - Không có 2FA (ngoài phạm vi 4 giai đoạn); ghi vào phần hạn chế của sản phẩm.
 - Không mã hóa dữ liệu tại chỗ; dựa vào quyền truy cập CSDL.
 - Token lưu `localStorage` có rủi ro XSS; giảm thiểu bằng thời hạn ngắn và không render HTML từ dữ liệu người dùng.
+- Phản ánh chưa liên kết với công việc bảo trì (không có cột khóa ngoại), nên vai trò **kỹ thuật đọc
+  toàn bộ phản ánh** (chỉ đọc, không sửa); ma trận §2.2 ghi "việc liên quan" là đích đến khi có liên kết.
+- Thông báo được đồng bộ theo dữ liệu nghiệp vụ khi gọi API, chưa có cơ chế đẩy thời gian thực.
+- Danh sách phương tiện tính cả tên chủ hộ trong một truy vấn; các bảng lớn khác dùng phân trang thay vì tải hết.
 
 ---
 

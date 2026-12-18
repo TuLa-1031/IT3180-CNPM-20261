@@ -5,6 +5,7 @@ import com.bluemoon.dto.fee.FeeRequest;
 import com.bluemoon.dto.fee.FeeResponse;
 import com.bluemoon.dto.payment.PaymentResponse;
 import com.bluemoon.dto.ErrorResponse;
+import com.bluemoon.dto.PageResponse;
 import com.bluemoon.entity.FeeEntity;
 import com.bluemoon.entity.HouseholdEntity;
 import com.bluemoon.entity.PaymentEntity;
@@ -46,10 +47,11 @@ public class FeeService {
     private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
-    public List<FeeResponse> findAll(String status, Integer year, Integer month) {
-        return feeRepository.search(normalize(status), year, month).stream()
+    public PageResponse<FeeResponse> findAll(String status, Integer year, Integer month, int page, int size) {
+        List<FeeResponse> all = feeRepository.search(normalize(status), year, month).stream()
                 .map(this::toResponse)
                 .toList();
+        return PageResponse.slice(all, page, size);
     }
 
     @Transactional(readOnly = true)

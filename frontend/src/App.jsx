@@ -1,7 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { defaultUsers, loadData } from './lib/data'
-import { applyMutation } from './lib/mutations'
 import { apiClient } from './lib/apiClient'
 import { canStaffAccess, clearToken, getToken, isResidentRole, isStaffRole, isTokenExpired, roleHome, setToken } from './lib/auth'
 import { ToastHost } from './components/Toast'
@@ -19,6 +17,7 @@ import Vehicles from './pages/Vehicles'
 import Bills from './pages/Bills'
 import Statistics from './pages/Statistics'
 import Account from './pages/Account'
+import Users from './pages/Users'
 import ResidentHome from './app/ResidentHome'
 import NotificationsPage from './features/notifications/pages/NotificationsPage'
 import FeedbackList from './features/feedbacks/pages/FeedbackList'
@@ -34,27 +33,12 @@ import MyBills from './features/fees/pages/MyBills'
 import VehicleRegistrations from './features/vehicles/pages/VehicleRegistrations'
 import ParkingCards from './features/vehicles/pages/ParkingCards'
 import MyRegistration from './features/vehicles/pages/MyRegistration'
-import { resourceKeys } from './lib/resources'
 
 const AppCtx = createContext(null)
 export const useApp = () => useContext(AppCtx)
 
-// Kỹ thuật/cư dân không tải dữ liệu tài chính cũ; trang của họ dùng API riêng ở GĐ sau.
-const DATA_KEYS_BY_ROLE = {
-  ADMIN: resourceKeys,
-  MANAGER: resourceKeys,
-  ACCOUNTANT: resourceKeys,
-  TECHNICIAN: [],
-  RESIDENT: []
-}
-
 function AppProvider({ children }) {
-  const [data, setData] = useState(null)
-  const [users, setUsers] = useState([])
   const [user, setUser] = useState(null)
-  const [source, setSource] = useState('demo')
-  const [apiError, setApiError] = useState(null)
-  const [ready, setReady] = useState(false)
   const [authReady, setAuthReady] = useState(false)
   const [toasts, setToasts] = useState([])
   const [globalSearch, setGlobalSearch] = useState('')
@@ -87,8 +71,6 @@ function AppProvider({ children }) {
   const sessionExpired = useCallback(() => {
     clearToken()
     setUser(null)
-    setData(null)
-    setReady(false)
     setAuthReady(true)
     navigate('/login', { replace: true })
   }, [navigate])
@@ -97,31 +79,6 @@ function AppProvider({ children }) {
     window.addEventListener('bluemoon:unauthorized', sessionExpired)
     return () => window.removeEventListener('bluemoon:unauthorized', sessionExpired)
   }, [sessionExpired])
-
-  const userId = user?.id
-  const userRole = user?.role
-
-  // Dữ liệu nghiệp vụ: nạp sau khi đăng nhập, chỉ các resource vai trò được đọc.
-  // Trang cũ dùng chung context này cho tới khi chuyển sang features/<domain>/api.js.
-  useEffect(() => {
-    if (!userId) {
-      setData(null)
-      setUsers([])
-      setReady(false)
-      return undefined
-    }
-    let alive = true
-    setReady(false)
-    loadData(DATA_KEYS_BY_ROLE[userRole] || []).then(({ data: loaded, source: from, error }) => {
-      if (!alive) return
-      setData(loaded)
-      setUsers(defaultUsers())
-      setSource(from)
-      setApiError(error)
-      setReady(true)
-    })
-    return () => { alive = false }
-  }, [userId, userRole])
 
   const login = async (username, password) => {
     const result = await apiClient.request('/auth/login', {
@@ -137,8 +94,6 @@ function AppProvider({ children }) {
   const logout = () => {
     clearToken()
     setUser(null)
-    setData(null)
-    setReady(false)
     notify('Đã đăng xuất', 'info')
     navigate('/login', { replace: true })
   }
@@ -161,26 +116,17 @@ function AppProvider({ children }) {
     }
   }
 
-  const updateProfile = (form) => {
-    setUser((prev) => ({ ...prev, fullName: form.fullName, email: form.email, phone: form.phone }))
-    notify('Đã cập nhật thông tin hiển thị')
-  }
-
-  // Các trang cũ vẫn ghi tạm vào state cho tới khi API ghi của từng UC sẵn sàng.
-  const commit = (resource, mutation) => setData((prev) => applyMutation(prev, resource, mutation))
-  const nextId = (list) => list.reduce((max, row) => Math.max(max, Number(row.id) || 0), 0) + 1
-
   const value = {
-    data, users, user, source, apiError, ready, authReady, toasts,
+    user, authReady, toasts,
     globalSearch, setGlobalSearch, paymentFeeFilter, setPaymentFeeFilter,
-    notify, commit, nextId, login, logout, sessionExpired, updateProfile, changePassword
+    notify, login, logout, sessionExpired, changePassword
   }
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>
 }
 
 function Protected({ role, children }) {
-  const { user, authReady, ready, sessionExpired } = useApp()
+  const { user, authReady, sessionExpired } = useApp()
   const location = useLocation()
   const token = getToken()
   const validSession = Boolean(token) && !isTokenExpired(token)
@@ -196,7 +142,6 @@ function Protected({ role, children }) {
     return <Navigate to={roleHome(user.role)} replace />
   }
   if (role === 'resident' && !isResidentRole(user.role)) return <Navigate to="/admin" replace />
-  if (!ready) return <div className="loading">Đang tải dữ liệu…</div>
   return children
 }
 
@@ -251,6 +196,7 @@ function AppRoutes() {
           <Route path="/account" element={<Account />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/template" element={<TemplatePage />} />
+          <Route path="/users" element={<Users />} />
         </Route>
 
         <Route path="/resident" element={<Protected role="resident"><ResidentLayout /></Protected>}>

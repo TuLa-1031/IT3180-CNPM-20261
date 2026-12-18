@@ -3,8 +3,11 @@
 import { apiClient } from '../../lib/apiClient'
 import { actionMethod, actionPath, entityPath, listPath, normalizeMany, normalizeOne } from '../../lib/resources'
 
+// Ba danh sách UC02 trả PageResponse; màn hình hiện chưa có phân trang riêng nên lấy tối đa 100 dòng.
+const pageParams = (params) => ({ page: 0, size: 100, ...params })
+
 export const feesApi = {
-  list: (params) => apiClient.request(listPath('fees', params)).then((payload) => normalizeMany('fees', payload)),
+  list: (params) => apiClient.request(listPath('fees', pageParams(params))).then((payload) => normalizeMany('fees', payload)),
   get: (id) => apiClient.request(entityPath('fees', id)).then((payload) => normalizeOne('fees', payload)),
   create: (body) => apiClient.request(entityPath('fees'), { method: 'POST', body })
     .then((payload) => normalizeOne('fees', payload)),
@@ -18,7 +21,7 @@ export const feesApi = {
 }
 
 export const paymentsApi = {
-  list: (params) => apiClient.request(listPath('payments', params))
+  list: (params) => apiClient.request(listPath('payments', pageParams(params)))
     .then((payload) => normalizeMany('payments', payload)),
   get: (id) => apiClient.request(entityPath('payments', id)).then((payload) => normalizeOne('payments', payload)),
   transactions: (id) => apiClient.request(actionPath('payments', 'transactions', id))
@@ -39,7 +42,7 @@ export const transactionsApi = {
 }
 
 export const utilityBillsApi = {
-  list: (params) => apiClient.request(listPath('utilityBills', params))
+  list: (params) => apiClient.request(listPath('utilityBills', pageParams(params)))
     .then((payload) => normalizeMany('utilityBills', payload)),
   get: (id) => apiClient.request(entityPath('utilityBills', id))
     .then((payload) => normalizeOne('utilityBills', payload)),

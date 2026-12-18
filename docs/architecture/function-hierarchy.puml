@@ -1,0 +1,97 @@
+@startwbs
+' ============================================================================
+'  BlueMoon — Sơ đồ phân cấp chức năng (Work Breakdown Structure)
+'  3 cấp: Hệ thống (0) → 8 nhóm (1) → 42 chức năng (2)
+'  Tác nhân: ADM · BQL · KT · KTV · CD · HT
+'  Render: java -jar plantuml.jar -tpng -scale 2 function-hierarchy.puml
+' ============================================================================
+<style>
+wbsDiagram {
+  BackgroundColor #F7F9FC
+  LineColor #8FA2B8
+  FontName Arial
+  FontSize 13
+  node {
+    BackgroundColor #FFFFFF
+    LineColor #14304F
+    FontColor #17233A
+    RoundCorner 8
+    Padding 10
+    Margin 7
+  }
+  rootNode {
+    BackgroundColor #14304F
+    FontColor #FFFFFF
+    LineColor #14304F
+    FontSize 16
+    FontStyle bold
+    Padding 14
+  }
+}
+</style>
+
+title **SƠ ĐỒ KIẾN TRÚC PHÂN CẤP CHỨC NĂNG — BLUEMOON**
+caption 8 nhóm chức năng · 42 chức năng · Tác nhân: ADM · BQL · KT · KTV · CD · HT
+
+* Hệ thống Quản lý Chung cư BlueMoon\nAdmin Portal + Resident WebApp
+
+**[#3B5B7E] G1 · Xác thực & tài khoản\nNền tảng truy cập
+***[#E8EEF5] 1.1 Đăng nhập & cấp JWT\nTất cả · BCrypt · token 8 giờ
+***[#E8EEF5] 1.2 Đăng ký cư dân\nCD · tài khoản RESIDENT
+***[#E8EEF5] 1.3 Khôi phục phiên & đăng xuất\nTất cả · /auth/me · xóa token khi 401
+***[#E8EEF5] 1.4 Đổi mật khẩu\nTất cả · kiểm tra mật khẩu cũ
+***[#E8EEF5] 1.5 Quản lý tài khoản nhân viên\nADM · danh sách · khóa/mở
+
+**[#0F766E] UC01 · Cư dân & căn hộ\nHộ, nhân khẩu, biến động
+***[#E6F4F1] 2.1 Quản lý hộ gia đình\nBQL/ADM · CRUD · tìm kiếm · lọc
+***[#E6F4F1] 2.2 Quản lý nhân khẩu\nBQL/ADM · CRUD · lọc theo hộ
+***[#E6F4F1] 2.3 Biến động nhân khẩu\nBQL/ADM · tạm trú · tạm vắng
+***[#E6F4F1] 2.4 Tra cứu hộ của tôi\nCD · hộ · nhân khẩu · biến động
+
+**[#B45309] UC02 · Thu phí & công nợ\nKhoản thu, giao dịch, công nợ
+***[#FDF1E3] 3.1 Quản lý khoản thu\nKT/ADM · CRUD · đơn giá · kỳ thu
+***[#FDF1E3] 3.2 Sinh hóa đơn hàng loạt\nKT/ADM · quét hộ ACTIVE
+***[#FDF1E3] 3.3 Ghi nhận thanh toán\nKT/CD · tiền mặt/chuyển khoản
+***[#FDF1E3] 3.4 Duyệt / từ chối giao dịch\nKT · duyệt · chặn vượt dư nợ
+***[#FDF1E3] 3.5 Công nợ & biên lai\nKT/BQL/CD · dư nợ · biên lai
+***[#FDF1E3] 3.6 Thu hộ điện, nước, internet\nKT/ADM · chỉ số · sản lượng
+***[#FDF1E3] 3.7 Hóa đơn của tôi\nCD · xem · nộp tiền · theo dõi
+
+**[#BE123C] UC03 · Phản ánh & dịch vụ\nYêu cầu của cư dân
+***[#FCE8ED] 4.1 Gửi phản ánh\nCD · loại · ưu tiên · NEW
+***[#FCE8ED] 4.2 Tiếp nhận & phân loại\nBQL/ADM · lọc · IN_PROGRESS
+***[#FCE8ED] 4.3 Phản hồi & xử lý\nBQL/ADM · trả lời · RESOLVED
+***[#FCE8ED] 4.4 Gộp phản ánh trùng\nBQL/ADM · gộp phản ánh trùng
+***[#FCE8ED] 4.5 Thống kê phản ánh\nBQL/KT · đếm theo quý
+***[#FCE8ED] 4.6 Theo dõi phản ánh của tôi\nCD · danh sách · trạng thái
+
+**[#4C1D95] UC04 · Bảo trì & vận hành\nThiết bị, lịch, công việc
+***[#EFEBFA] 5.1 Quản lý thiết bị\nBQL/ADM · CRUD · trạng thái
+***[#EFEBFA] 5.2 Lịch bảo trì định kỳ\nBQL/ADM · ngày · tần suất
+***[#EFEBFA] 5.3 Công việc bảo trì\nBQL/KTV · giao việc · nghiệm thu
+***[#EFEBFA] 5.4 Quản lý kỹ thuật viên\nBQL/ADM · hồ sơ · tài khoản
+***[#EFEBFA] 5.5 Lịch sử bảo trì\nBQL/KTV · việc đã xong
+***[#EFEBFA] 5.6 Việc của tôi\nKTV · việc được giao · DONE
+
+**[#0E7490] UC05 · Gửi xe & thẻ xe\nPhương tiện, thẻ gửi xe
+***[#E3F2F6] 6.1 Quản lý phương tiện\nBQL/ADM · CRUD · biển số · phí
+***[#E3F2F6] 6.2 Đăng ký gửi xe\nCD · PENDING · kiểm tra biển số
+***[#E3F2F6] 6.3 Duyệt / từ chối đăng ký\nBQL/ADM · tạo xe + thẻ
+***[#E3F2F6] 6.4 Cấp & quản lý thẻ\nBQL/ADM · mã thẻ · ACTIVE
+***[#E3F2F6] 6.5 Khóa & cấp lại thẻ\nBQL/ADM · khóa · REPLACED
+***[#E3F2F6] 6.6 Đăng ký & thẻ của tôi\nCD · yêu cầu · mã thẻ
+
+**[#6D28D9] G7 · Thông báo\nHộp thư trong ứng dụng
+***[#F1EAFB] 7.1 Xem thông báo\nTất cả · chuông · lọc chưa đọc
+***[#F1EAFB] 7.2 Đánh dấu đã đọc\nTất cả · một hoặc tất cả
+***[#F1EAFB] 7.3 Sinh thông báo tự động\nHT · hóa đơn · phản ánh · việc
+
+**[#15803D] G8 · Báo cáo & thống kê\nSố liệu vận hành
+***[#E8F4EC] 8.1 Tổng quan\nBQL/KT/ADM · hộ · thu/chi
+***[#E8F4EC] 8.2 Doanh thu\nBQL/KT · 12 tháng
+***[#E8F4EC] 8.3 Công nợ\nBQL/KT · theo khoản thu
+***[#E8F4EC] 8.4 Phản ánh\nBQL/KT · quý · trạng thái
+***[#E8F4EC] 8.5 Bảo trì\nBQL/ADM · thiết bị · việc
+***[#E8F4EC] 8.6 Cư dân\nBQL/ADM · hộ · nhân khẩu
+
+@endwbs

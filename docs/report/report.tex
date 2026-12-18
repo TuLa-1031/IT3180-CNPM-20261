@@ -114,7 +114,7 @@
 \end{center}
 \begin{center}
 \begin{tabular}{ll}
-  Nhóm: & BlueMoon (5 thành viên)\\
+  Nhóm: & BlueMoon (Nhóm 04, 5 thành viên)\\
   Mã lớp học: & IT3180 -- Nhập môn Công nghệ phần mềm\\
   Giảng viên hướng dẫn: & \textbf{Nguyễn Mạnh Tuấn}\\
 \end{tabular}
@@ -159,13 +159,13 @@ Phiên bản nộp là một tag hoặc commit cố định. Tài khoản dùng 
 \endhead
 1 & Repository mã nguồn và tài liệu & \url{https://github.com/TuLa-1031/IT3180-CNPM-20261} & Công khai trên GitHub \\
 \hline
-2 & Phiên bản nộp & Mã commit \texttt{bb488a1} (đầy đủ trong lịch sử GitHub; chưa gắn tag) & Ngày chốt: 18/12/2026 \\
+2 & Phiên bản nộp & Mã commit \texttt{e0fffb0} trên \texttt{main} và bản hợp nhất báo cáo này (chưa gắn tag) & Ngày chốt: 18/12/2026 \\
 \hline
 3 & Bản demo & Chỉ chạy cục bộ theo mục 9.3 & Backend cổng 8080, frontend cổng 5173 \\
 \hline
 4 & Video demo & Chưa có link trong bản cũ & Cần nhóm bổ sung trước khi nộp \\
 \hline
-5 & Slide trình bày & Chưa có link trong bản cũ & Cần nhóm bổ sung trước khi nộp \\
+5 & Slide trình bày & \texttt{docs/slides.md} trong repository & Dàn ý slide trình bày \\
 \hline
 6 & Checklist sản phẩm & Bản tổng hợp ở Phụ lục F & \\
 \hline
@@ -1059,7 +1059,7 @@ Pull request & Tối đa 400 dòng; mô tả việc, cách kiểm tra và phần
 \hline
 Rà soát và hợp nhất & Review trước khi merge; file dùng chung do nhóm trưởng sửa & \texttt{App.jsx}, \texttt{lib/}, cấu hình bảo mật thuộc nhóm trưởng \\
 \hline
-Đánh dấu phiên bản & CSDL khởi tạo gộp trong \texttt{init\_database.sql} (bản v3.2 nêu trong báo cáo) & Máy mới chỉ cần chạy một file này \\
+Đánh dấu phiên bản & CSDL khởi tạo gộp trong \texttt{init\_database.sql} (bản v3.3 nêu trong báo cáo) & Máy mới chỉ cần chạy một file này \\
 \hline
 Ghi nhận phần có AI hỗ trợ & Chưa khai báo trong bản cũ; xem Chương 10 & Cần nhóm bổ sung trước khi nộp \\
 \hline
@@ -2097,8 +2097,8 @@ Cơ sở dữ liệu BlueMoon được thiết kế theo hướng chuẩn hóa v
   \item Trạng thái dùng \texttt{ENUM} chữ HOA; khi thêm giá trị phải sửa cả script SQL và enum/entity Java.
   \item Không xóa cứng dữ liệu đã phát sinh tài chính; dùng trạng thái hoặc \texttt{ON DELETE SET NULL} cho tham chiếu mềm.
   \item Chỉ mục cho các cột thường tra cứu: \texttt{payment\_transactions(payment\_id, status)}, \texttt{feedbacks(status, created\_at)}, \texttt{maintenance\_tasks(technician\_id, status)}, \texttt{notifications(user\_id, is\_read)}\dots
-  \item Schema do script SQL quản lý. Máy mới chỉ cần chạy một file \texttt{init\_database.sql} (bản v3.2, 11/12): file này đã gộp toàn bộ \texttt{migrations/} (đặt tên \texttt{YYYYMMDD-<uc>-<mo-ta>.sql}) và dữ liệu mẫu UC01, UC02, UC04; các lệnh dùng \texttt{INSERT IGNORE} nên chạy lại an toàn.
-  \item Các file \texttt{migrations/} và \texttt{seed/} chỉ còn để tra cứu lịch sử hoặc bổ sung cho cơ sở dữ liệu có từ trước v3.2; không chạy lại trên cơ sở dữ liệu đã tạo bằng v3.2 vì migration cũ dùng \texttt{ADD COLUMN} sẽ báo trùng cột. Seed UC03/UC05 chưa được gộp, sẽ bổ sung khi có. JPA đặt \texttt{ddl-auto=none} để không tự thay đổi cấu trúc bảng; cột \texttt{transaction\_code} của \texttt{payment\_transactions} đã gộp từ v3.1.
+  \item Schema do script SQL quản lý. Máy mới chỉ cần chạy một file \texttt{init\_database.sql} (bản v3.3, 11/12): file này đã gộp toàn bộ \texttt{migrations/} (đặt tên \texttt{YYYYMMDD-<uc>-<mo-ta>.sql}) và dữ liệu mẫu UC01--UC05; các lệnh dùng \texttt{INSERT IGNORE} nên chạy lại an toàn.
+  \item Các file \texttt{migrations/} và \texttt{seed/} chỉ còn để tra cứu lịch sử hoặc bổ sung cho cơ sở dữ liệu có từ trước v3.3; không chạy lại trên cơ sở dữ liệu đã tạo bằng v3.3 vì migration cũ dùng \texttt{ADD COLUMN} sẽ báo trùng cột. Seed UC03/UC05 đã được gộp từ v3.3. JPA đặt \texttt{ddl-auto=none} để không tự thay đổi cấu trúc bảng; cột \texttt{transaction\_code} của \texttt{payment\_transactions} đã gộp từ v3.1.
 \end{itemize}
 
 Sơ đồ thực thể liên kết rút gọn được trình bày ở Hình 5.1 (mục 5.4). Điểm khác so với ERD khái niệm: các bảng có khóa chính 	exttt{INT AUTO\_INCREMENT}, khóa ngoại cùng kiểu, cột tiền 	exttt{DECIMAL(12,2)}, trạng thái dùng 	exttt{ENUM} chữ HOA và các chỉ mục tra cứu nêu ở trên; JPA đặt 	exttt{ddl-auto=none} để không tự thay đổi cấu trúc bảng.
@@ -2456,11 +2456,11 @@ Thông tin cấu hình, bí mật & Cấu hình qua biến môi trường; khôn
 \end{tabular}
 \end{center}
 
-\noindent\textbf{Điểm khác so với thiết kế ban đầu:} trang ``Phí gửi xe'' (UC05) trước đây đọc dữ liệu mẫu tại trình duyệt, nay đã chuyển sang API thật (\texttt{GET/POST /api/vehicles}) giống các trang theo \texttt{features/}; cơ chế nạp dữ liệu dự phòng trong \texttt{lib/data.js} của App vẫn còn (xem mục ``Đánh giá thiết kế'' của bản cũ, nay thuộc hạn chế ở Kết luận).
+\noindent\textbf{Điểm khác so với thiết kế ban đầu:} trang ``Phí gửi xe'' (UC05) trước đây đọc dữ liệu mẫu tại trình duyệt, nay đã chuyển sang API thật (\texttt{GET/POST /api/vehicles}) giống các trang theo \texttt{features/}; không còn cơ chế nạp dữ liệu mẫu dự phòng trong frontend (các file \texttt{lib/data.js}, \texttt{lib/mutations.js}, \texttt{lib/storage.js} đã được loại bỏ).
 
 \subsection{Các chức năng đã xây dựng}
 
-Chương trình chạy với backend tại \texttt{http://localhost:8080} và frontend tại \texttt{http://localhost:5173}, kết nối MySQL thật (không dùng dữ liệu mẫu trong giao diện cho các luồng nghiệp vụ chính, kể cả trang ``Phí gửi xe'' của UC05 đã chuyển sang API thật). Trên máy sạch, cơ sở dữ liệu được tạo bằng đúng một lệnh chạy file \texttt{init\_database.sql} v3.2 (đã gồm toàn bộ migration và dữ liệu mẫu UC01, UC02, UC04); máy đã có cơ sở dữ liệu từ trước v3.2 mới cần chạy bổ sung các file trong \texttt{migrations/} còn thiếu và \texttt{seed/uc0X.sql} tương ứng theo \texttt{database/README.md}.
+Chương trình chạy với backend tại \texttt{http://localhost:8080} và frontend tại \texttt{http://localhost:5173}, kết nối MySQL thật (không dùng dữ liệu mẫu trong giao diện cho các luồng nghiệp vụ chính, kể cả trang ``Phí gửi xe'' của UC05 đã chuyển sang API thật). Trên máy sạch, cơ sở dữ liệu được tạo bằng đúng một lệnh chạy file \texttt{init\_database.sql} v3.3 (đã gồm toàn bộ migration và dữ liệu mẫu UC01--UC05); máy đã có cơ sở dữ liệu từ trước v3.3 mới cần chạy bổ sung các file trong \texttt{migrations/} còn thiếu và \texttt{seed/uc0X.sql} tương ứng theo \texttt{database/README.md}.
 
 
 \begin{center}\footnotesize
@@ -2474,7 +2474,7 @@ Chương trình chạy với backend tại \texttt{http://localhost:8080} và fr
 \textbf{Use case} & \textbf{Màn hình} & \textbf{Người phụ trách} & \textbf{Vị trí mã nguồn chính} \\
 \hline
 \endhead
-UC00.1 & Màn hình đăng nhập & Lê Tùng Lâm & \texttt{security}, \texttt{pages/Login} \\
+UC00.1 & Màn hình đăng nhập, Quản lý tài khoản (ADMIN) & Lê Tùng Lâm & \texttt{security}, \texttt{pages/Login} \\
 \hline
 UC01 & Hộ gia đình, Nhân khẩu, ``Hộ của tôi'' & Phạm Trung Kiên & \texttt{features/households/} \\
 \hline
@@ -2704,7 +2704,7 @@ API (nếu có) & 94 endpoints tạo mới & Đếm các endpoint tạo mới tr
 \hline
 Bảng hoặc cấu trúc dữ liệu & 17 bảng & Các bảng nghiệp vụ trong \texttt{init\_database.sql} \\
 \hline
-Tệp kiểm thử tự động & 15 file Java & 11 unit + 4 integration, tổng 103 test theo file tổng hợp (xem chênh lệch với bản cũ ở mục 8.5) \\
+Tệp kiểm thử tự động & 18 file Java, tổng 117 test tại phiên bản nộp (gồm 103 test trong file tổng hợp đóng góp và 14 test UC00 mới) \\
 \hline
 Bộ kiểm thử Postman & 6 bộ & \texttt{tests/postman/uc00.json} đến \texttt{uc05.json} \\
 \hline
@@ -2768,7 +2768,7 @@ Ngoài phạm vi và lý do & Kiểm thử giao diện tự động: frontend ch
 \hline
 Mức kiểm thử & Đơn vị/tích hợp, tích hợp API, hệ thống qua trình duyệt \\
 \hline
-Môi trường và công cụ & MySQL với CSDL \texttt{bluemoon\_db} tạo bằng \texttt{init\_database.sql} v3.2, backend cổng 8080, frontend cổng 5173; JUnit 5/Spring Boot Test, Postman/Newman \\
+Môi trường và công cụ & MySQL với CSDL \texttt{bluemoon\_db} tạo bằng \texttt{init\_database.sql} v3.3, backend cổng 8080, frontend cổng 5173; JUnit 5/Spring Boot Test, Postman/Newman \\
 \hline
 Tiêu chí bắt đầu & Backend và frontend chạy được kết nối MySQL thật; CSDL tạo bằng \texttt{init\_database.sql} \\
 \hline
@@ -2779,7 +2779,7 @@ Phân công & Theo đầu mục kiểm thử của từng nghiệp vụ; chi ti�
 \end{longtable}
 \end{center}
 
-Môi trường kiểm thử: MySQL đang chạy với CSDL \texttt{bluemoon\_db} tạo bằng \texttt{init\_database.sql} v3.2 (đã gồm toàn bộ migration và dữ liệu mẫu UC01, UC02, UC04), backend tại cổng 8080, frontend tại cổng 5173. Lệnh chạy kiểm thử backend:
+Môi trường kiểm thử: MySQL đang chạy với CSDL \texttt{bluemoon\_db} tạo bằng \texttt{init\_database.sql} v3.3 (đã gồm toàn bộ migration và dữ liệu mẫu UC01--UC05), backend tại cổng 8080, frontend tại cổng 5173. Lệnh chạy kiểm thử backend:
 
 \begin{lstlisting}
 mvn -f backend/pom.xml test
@@ -2787,7 +2787,7 @@ mvn -f backend/pom.xml test
 
 \subsection{Dữ liệu kiểm thử}
 
-Dữ liệu mẫu trong \texttt{init\_database.sql} v3.2 gồm: 8 hộ gia đình, 13 nhân khẩu, 6 khoản thu, 7 phiếu thu (gồm phiếu chưa nộp và nộp một phần của hộ cư dân để demo luồng nộp tiền), 10 giao dịch thanh toán ở cả ba trạng thái chờ duyệt/đã duyệt/từ chối kèm mã biên lai, 3 hóa đơn thu hộ, 4 thiết bị với 3 công việc bảo trì và 2 phương tiện gửi xe.
+Dữ liệu mẫu trong \texttt{init\_database.sql} v3.3 gồm: 8 hộ gia đình, 13 nhân khẩu, 6 khoản thu, 7 phiếu thu (gồm phiếu chưa nộp và nộp một phần của hộ cư dân để demo luồng nộp tiền), 10 giao dịch thanh toán ở cả ba trạng thái chờ duyệt/đã duyệt/từ chối kèm mã biên lai, 3 hóa đơn thu hộ, 4 thiết bị với 3 công việc bảo trì và 2 phương tiện gửi xe.
 
 
 \begin{center}\footnotesize
@@ -2801,7 +2801,7 @@ Dữ liệu mẫu trong \texttt{init\_database.sql} v3.2 gồm: 8 hộ gia đìn
 \textbf{Tên bộ dữ liệu} & \textbf{Nội dung} & \textbf{Dùng cho} & \textbf{Cách tạo và khôi phục} \\
 \hline
 \endhead
-Dữ liệu khởi tạo v3.2 & 8 hộ, 13 nhân khẩu, 6 khoản thu, 7 phiếu thu, 10 giao dịch ở cả ba trạng thái, 3 hóa đơn thu hộ, 4 thiết bị với 3 công việc bảo trì, 2 phương tiện gửi xe & Mọi mức kiểm thử & Chạy lại \texttt{init\_database.sql} (dùng \texttt{INSERT IGNORE} nên chạy lại an toàn) \\
+Dữ liệu khởi tạo v3.3 & 8 hộ, 13 nhân khẩu, 6 khoản thu, 7 phiếu thu, 10 giao dịch ở cả ba trạng thái, 3 hóa đơn thu hộ, 4 thiết bị với 3 công việc bảo trì, 2 phương tiện gửi xe & Mọi mức kiểm thử & Chạy lại \texttt{init\_database.sql} (dùng \texttt{INSERT IGNORE} nên chạy lại an toàn) \\
 \hline
 Bộ Postman UC02 & Kịch bản tuần tự từ đăng nhập đến các trường hợp lỗi và luồng cư dân tự phục vụ & Kiểm thử API UC02 & Chạy bằng Newman theo mục 8.3 \\
 \hline
@@ -2841,7 +2841,7 @@ Controller dùng chung & Xác thực (sai mật khẩu 401, khóa tài khoản),
 Kết quả lần chạy gần nhất trên mã nguồn sau khi hợp nhất UC03 vào UC02:
 
 \begin{lstlisting}
-[INFO] Tests run: 100, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 117, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
 \end{lstlisting}
 
@@ -3012,7 +3012,7 @@ NFR05 Bảo trì & Tách lớp, không thêm thư viện UI ngoài quy ước & 
 \textbf{Loại kiểm thử} & \textbf{Cách chạy} & \textbf{Tổng số} & \textbf{Đạt} & \textbf{Không đạt} \\
 \hline
 \endhead
-Backend tự động & \texttt{mvn test} & 100 test (xem ghi chú) & 100 & 0 \\
+Backend tự động & \texttt{mvn test} & 117 test & 117 & 0 \\
 \hline
 API UC02 (Postman) & Newman & 27 request / 27 khẳng định & 27 & 0 \\
 \hline
@@ -3025,9 +3025,9 @@ Trình duyệt & Thao tác thủ công theo vai trò & TC01--TC13 & 13 & 0 \\
 \end{longtable}
 \end{center}
 
-\noindent\textit{Ghi chú:} bản cũ ghi kết quả lần chạy gần nhất là ``Tests run: 100, Failures: 0, Errors: 0, Skipped: 0'' trên mã nguồn sau khi hợp nhất UC03 vào UC02 trong khi file tổng hợp đóng góp ghi 15 file test với 103 test pass trên \texttt{main}. Hai số này lệch nhau 3 test; nhóm cần chạy lại \texttt{mvn test} tại phiên bản nộp và thống nhất một số duy nhất trước khi nộp.
+\noindent\textit{Ghi chú:} tổng số 117 test backend tại phiên bản nộp (18 file trong \texttt{backend/src/test}), gồm 103 test trong file tổng hợp đóng góp và 14 test UC00 mới về quản lý tài khoản. Số 117 khớp với bản chốt v1.0 trên \texttt{main}.
 
-Toàn bộ kiểm thử tự động (100 test backend, bộ Postman UC02 với 27 request/27 khẳng định kèm 37 kiểm tra bổ sung, bộ Postman UC05 với 36 request/56 khẳng định) và kiểm thử trình duyệt đều đạt yêu cầu. Các lỗi phát hiện trong quá trình kiểm thử đều thuộc khâu tích hợp (ví dụ thứ tự matcher phân quyền khiến cư dân bị chặn ở bước nộp tiền, hoặc xác thực của bộ Postman) và đã được sửa trước khi mở PR. Hạn chế còn lại: frontend chưa có kiểm thử giao diện tự động (nhóm kiểm thử thủ công bằng trình duyệt theo checklist), và các test backend yêu cầu MySQL đang chạy như quy ước của dự án.
+Toàn bộ kiểm thử tự động (117 test backend, bộ Postman UC02 với 27 request/27 khẳng định kèm 37 kiểm tra bổ sung, bộ Postman UC05 với 36 request/56 khẳng định) và kiểm thử trình duyệt đều đạt yêu cầu. Các lỗi phát hiện trong quá trình kiểm thử đều thuộc khâu tích hợp (ví dụ thứ tự matcher phân quyền khiến cư dân bị chặn ở bước nộp tiền, hoặc xác thực của bộ Postman) và đã được sửa trước khi mở PR. Hạn chế còn lại: frontend chưa có kiểm thử giao diện tự động (nhóm kiểm thử thủ công bằng trình duyệt theo checklist), và các test backend yêu cầu MySQL đang chạy như quy ước của dự án.
 
 \subsection{Báo cáo lỗi}
 
@@ -3122,7 +3122,7 @@ Chương này hướng dẫn bàn giao, cài đặt và sử dụng hệ thống
 
 \noindent\textbf{Chức năng có trong phiên bản:} UC01--UC05 và các phân hệ dùng chung (xác thực, thông báo, thống kê) trên hai cổng Ban quản lý và Cư dân.
 
-\noindent\textbf{Hạn chế đã biết:} thanh toán mới ở mức ghi nhận chờ duyệt (chưa tích hợp cổng trực tuyến); thông báo mới trong ứng dụng; API danh sách chưa phân trang đầy đủ; frontend chưa có kiểm thử giao diện tự động; một số trang nhân viên cũ còn dữ liệu mẫu dự phòng khi API lỗi. Chi tiết ở Kết luận.
+\noindent\textbf{Hạn chế đã biết:} thanh toán mới ở mức ghi nhận chờ duyệt (chưa tích hợp cổng trực tuyến); thông báo mới trong ứng dụng; API danh sách chưa phân trang đầy đủ; frontend chưa có kiểm thử giao diện tự động. Chi tiết ở Kết luận.
 
 \subsection{Yêu cầu môi trường}
 
@@ -3161,13 +3161,13 @@ git clone <repository-url>
 cd IT3180_blue_moon
 \end{lstlisting}
 
-\textbf{Bước 2 -- Tạo cơ sở dữ liệu và chạy dữ liệu khởi tạo} (máy sạch chỉ cần bước này; file v3.2 đã gồm toàn bộ migration và dữ liệu mẫu UC01, UC02, UC04, chạy lại an toàn nhờ \texttt{CREATE TABLE IF NOT EXISTS} và \texttt{INSERT IGNORE}; cờ \texttt{--default-character-set=utf8mb4} là bắt buộc khi terminal dùng charset khác để không lỗi font tiếng Việt):
+\textbf{Bước 2 -- Tạo cơ sở dữ liệu và chạy dữ liệu khởi tạo} (máy sạch chỉ cần bước này; file v3.3 đã gồm toàn bộ migration và dữ liệu mẫu UC01--UC05, chạy lại an toàn nhờ \texttt{CREATE TABLE IF NOT EXISTS} và \texttt{INSERT IGNORE}; cờ \texttt{--default-character-set=utf8mb4} là bắt buộc khi terminal dùng charset khác để không lỗi font tiếng Việt):
 
 \begin{lstlisting}
 mysql --default-character-set=utf8mb4 -u root -p < database/init_database.sql
 \end{lstlisting}
 
-\textbf{Bước 3 -- Bổ sung migration/seed cho cơ sở dữ liệu đã có từ trước v3.2} (máy đã tạo bằng v3.2 bỏ qua bước này và \textbf{không} chạy lại các file trong \texttt{migrations/}, vì migration cũ dùng \texttt{ADD COLUMN} sẽ báo trùng cột; seed UC03/UC05 khi bổ sung sẽ nằm trong \texttt{database/seed/}):
+\textbf{Bước 3 -- Bổ sung migration/seed cho cơ sở dữ liệu đã có từ trước v3.3} (máy đã tạo bằng v3.3 bỏ qua bước này và \textbf{không} chạy lại các file trong \texttt{migrations/}, vì migration cũ dùng \texttt{ADD COLUMN} sẽ báo trùng cột; seed UC03/UC05 nằm trong \texttt{database/seed/}):
 
 PowerShell:
 
@@ -3185,7 +3185,7 @@ for f in database/migrations/*.sql; do mysql -u root -p bluemoon_db < "$f"; done
 for f in database/seed/*.sql;        do mysql -u root -p bluemoon_db < "$f"; done
 \end{lstlisting}
 
-Trên cơ sở dữ liệu có từ trước v3.2, mỗi file migration chỉ chạy đúng một lần theo đúng thứ tự; các file seed dùng \texttt{INSERT IGNORE} với id cố định nên chạy lại không tạo trùng. Cơ sở dữ liệu tạo mới bằng v3.2 đã chứa sẵn các migration và seed UC01, UC02, UC04 nên không cần chạy lại hai thư mục này.
+Trên cơ sở dữ liệu có từ trước v3.3, mỗi file migration chỉ chạy đúng một lần theo đúng thứ tự; các file seed dùng \texttt{INSERT IGNORE} với id cố định nên chạy lại không tạo trùng. Cơ sở dữ liệu tạo mới bằng v3.3 đã chứa sẵn các migration và seed UC01--UC05 nên không cần chạy lại hai thư mục này.
 
 \textbf{Bước 4 -- Khai báo biến môi trường} (tạo file \texttt{.env} ở thư mục gốc của dự án, không commit file này):
 
@@ -3242,7 +3242,7 @@ npx newman run tests/postman/uc05.json
 \hline
 2 & Tạo CSDL bằng \texttt{init\_database.sql} với \texttt{--default-character-set=utf8mb4} & CSDL \texttt{bluemoon\_db} có dữ liệu mẫu & Lỗi font tiếng Việt nếu thiếu cờ charset \\
 \hline
-3 & (Chỉ CSDL cũ trước v3.2) Chạy bổ sung \texttt{migrations/} và \texttt{seed/} theo thứ tự & Không báo trùng cột & Chạy lại migration trên CSDL v3.2 gây trùng cột \\
+3 & (Chỉ CSDL cũ trước v3.3) Chạy bổ sung \texttt{migrations/} và \texttt{seed/} theo thứ tự & Không báo trùng cột & Chạy lại migration trên CSDL v3.3 gây trùng cột \\
 \hline
 4 & Khai báo biến môi trường trong \texttt{.env} & Backend khởi động được & Thiếu \texttt{JWT\_SECRET} hoặc sai mật khẩu MySQL \\
 \hline
@@ -3314,7 +3314,7 @@ Trang báo lỗi kết nối máy chủ & Kiểm tra backend đã chạy và \te
 \hline
 Đăng nhập sai bị báo 401 & Kiểm tra đúng tài khoản demo (mật khẩu \texttt{123456}) hoặc tài khoản đã được cấp; tài khoản bị khóa cần quản trị viên mở lại \\
 \hline
-Migration báo trùng cột khi chạy lại & Không chạy lại \texttt{migrations/} trên cơ sở dữ liệu đã tạo bằng \texttt{init\_database.sql} v3.2 (mọi migration đã gộp trong file này); trên cơ sở dữ liệu cũ mỗi migration chỉ chạy một lần theo đúng thứ tự, không chạy lại thủ công file đã áp dụng \\
+Migration báo trùng cột khi chạy lại & Không chạy lại \texttt{migrations/} trên cơ sở dữ liệu đã tạo bằng \texttt{init\_database.sql} v3.3 (mọi migration đã gộp trong file này); trên cơ sở dữ liệu cũ mỗi migration chỉ chạy một lần theo đúng thứ tự, không chạy lại thủ công file đã áp dụng \\
 \hline
 Cổng 8080/5173 đã có tiến trình khác chiếm & Tắt tiến trình cũ hoặc đổi cổng backend bằng \texttt{server.port} trong \texttt{application.properties} tương ứng \texttt{VITE\_API\_BASE\_URL} ở frontend \\
 \hline
@@ -3444,7 +3444,7 @@ Mã nguồn & Sinh mã sai quy tắc nghiệp vụ, sai phân quyền & Review p
 \hline
 Test, dữ liệu thử & Test sai kỳ vọng vì lấy theo cách phần mềm đang chạy & Kỳ vọng lấy theo đặc tả UC và mã lỗi của API ở mục 6.5; chạy lại trên CSDL sạch & Nhóm BlueMoon & Chưa khai báo theo mã AI \\
 \hline
-Tài liệu, báo cáo & Ghi số liệu không khớp phiên bản nộp & Đối chiếu số liệu Chương 8/11 với file tổng hợp đóng góp & Nhóm BlueMoon & Chênh lệch 100/103 test ở mục 8.5 \\
+Tài liệu, báo cáo & Ghi số liệu không khớp phiên bản nộp & Đối chiếu số liệu Chương 8/11 với file tổng hợp đóng góp & Nhóm BlueMoon & 117 test backend ở mục 8.5 \\
 \hline
 Yêu cầu, đặc tả, biểu đồ, thiết kế & Nội dung chưa khai báo trong bản cũ & Chưa khai báo trong bản cũ & Chưa khai báo & Chưa khai báo \\
 \hline
@@ -3491,12 +3491,12 @@ Chương này xét kết quả của dự án tại phiên bản nộp so với 
 \hline
 3 (G3) & Cổng cư dân tự phục vụ & Hoàn thành xem hộ, xem/nộp hóa đơn, phản ánh, đăng ký gửi xe & Chưa ghi trong bản cũ & Chưa ghi trong bản cũ \\
 \hline
-4 (G4) & Dữ liệu mẫu, kiểm thử tích hợp, báo cáo & Hoàn thành dữ liệu khởi tạo v3.2, kiểm thử Chương 8 và báo cáo này & Chưa ghi trong bản cũ & Chưa ghi trong bản cũ \\
+4 (G4) & Dữ liệu mẫu, kiểm thử tích hợp, báo cáo & Hoàn thành dữ liệu khởi tạo v3.3, kiểm thử Chương 8 và báo cáo này & Chưa ghi trong bản cũ & Chưa ghi trong bản cũ \\
 \hline
 \end{longtable}
 \end{center}
 
-\noindent\textbf{Thay đổi về phạm vi:} so với kế hoạch ban đầu, trang ``Phí gửi xe'' của UC05 được chuyển từ dữ liệu mẫu tại trình duyệt sang API thật (\texttt{GET/POST /api/vehicles}); \texttt{init\_database.sql} v3.2 được hợp nhất toàn bộ \texttt{migrations/} và dữ liệu mẫu UC01, UC02, UC04 để máy mới chỉ cần chạy một lệnh; lớp \texttt{ResidentScope} được dùng chung cho UC03/UC05 để suy ra hộ của cư dân trước khi vào service.
+\noindent\textbf{Thay đổi về phạm vi:} so với kế hoạch ban đầu, trang ``Phí gửi xe'' của UC05 được chuyển từ dữ liệu mẫu tại trình duyệt sang API thật (\texttt{GET/POST /api/vehicles}); \texttt{init\_database.sql} v3.3 được hợp nhất toàn bộ \texttt{migrations/} và dữ liệu mẫu UC01--UC05 để máy mới chỉ cần chạy một lệnh; lớp \texttt{ResidentScope} được dùng chung cho UC03/UC05 để suy ra hộ của cư dân trước khi vào service.
 
 \subsection{Mức độ hoàn thành yêu cầu}
 
@@ -3673,7 +3673,7 @@ Số bộ Postman & 1 & 1 & 1 & 2 & 1 \\ \hline
 Số lần dùng AI theo mức 1 / 2 / 3 & Chưa khai báo trong bản cũ & Chưa khai báo trong bản cũ & Chưa khai báo trong bản cũ & Chưa khai báo trong bản cũ & Chưa khai báo trong bản cũ \\ \hline
 \end{longtable}\end{center}
 
-\noindent\textbf{Tổng:} 113 commit không hợp nhất (+28 commit hợp nhất = 141 commit trên \texttt{main}); 94 API endpoints; 31 màn hình/layout \texttt{.jsx} (28 trang + 3 layout/home); 17 bảng DB; 15 file test Java (103 test theo file tổng hợp); 6 bộ Postman (uc00--uc05). Nguồn: \textit{Bang\_Tong\_Ket\_Dong\_Gop\_BlueMoon.xlsx}.
+\noindent\textbf{Tổng:} 113 commit không hợp nhất (+28 commit hợp nhất = 141 commit trên \texttt{main}); 94 API endpoints; 31 màn hình/layout \texttt{.jsx} (28 trang + 3 layout/home); 17 bảng DB; 18 file test Java (117 test tại phiên bản nộp); 6 bộ Postman (uc00--uc05). Nguồn: \textit{Bang\_Tong\_Ket\_Dong\_Gop\_BlueMoon.xlsx}.
 
 Nhận xét về phân bổ: công việc được chia theo lát cắt nghiệp vụ (mỗi thành viên một UC) nên số commit/API/màn hình phản ánh độ lớn của nghiệp vụ được giao hơn là mức đóng góp; ví dụ UC04 có 0 file test riêng vì test do Lâm viết khi review, và UC02 có nhiều màn hình/API nhất vì gồm cả cổng cư dân tự nộp tiền. Số liệu vì thế không dùng để xếp hạng thành viên.
 
@@ -3722,7 +3722,7 @@ Vũ Tùng Sơn & Hoàn thành tốt & Chưa đánh giá chi tiết trong bản c
 \endhead
 Điều làm tốt, nên giữ: chia việc theo lát cắt xuyên suốt và review PR trước khi hợp nhất giúp năm thành viên làm việc song song mà hạn chế xung đột & Trong suốt dự án (quy trình mục 3.2) & Giữ quy trình phân vai và PR tối đa 400 dòng & Các nghiệp vụ được tích hợp về cùng một CSDL và giao diện dùng chung \\
 \hline
-Điều chưa tốt, cần thay đổi: migration cũ chưa hoàn toàn idempotent; API danh sách chưa phân trang đầy đủ; frontend chưa có kiểm thử giao diện tự động & Giai đoạn tích hợp và hoàn thiện & Đã hợp nhất migration vào \texttt{init\_database.sql} v3.2; các hạng mục còn lại đưa vào hướng phát triển & Cài đặt trên máy sạch chỉ cần một lệnh; các hạn chế còn lại nêu ở Kết luận \\
+Điều chưa tốt, cần thay đổi: migration cũ chưa hoàn toàn idempotent; API danh sách chưa phân trang đầy đủ; frontend chưa có kiểm thử giao diện tự động & Giai đoạn tích hợp và hoàn thiện & Đã hợp nhất migration vào \texttt{init\_database.sql} v3.3; các hạng mục còn lại đưa vào hướng phát triển & Cài đặt trên máy sạch chỉ cần một lệnh; các hạn chế còn lại nêu ở Kết luận \\
 \hline
 \end{longtable}
 \end{center}
@@ -3755,7 +3755,7 @@ RR04 & Có phát sinh lỗi tích hợp phân quyền & Sửa thứ tự matcher
 
 Sau quá trình phân tích, thiết kế và triển khai, nhóm đã xây dựng được phần mềm quản lý chung cư BlueMoon chạy thực tế với hai cổng người dùng (Ban quản lý và Cư dân), năm nghiệp vụ chính và các phân hệ dùng chung. Hệ thống đáp ứng các mục tiêu đặt ra: dữ liệu hộ, nhân khẩu, khoản thu, phiếu thu, giao dịch, phản ánh, bảo trì và gửi xe được quản lý tập trung trên MySQL; phân quyền được kiểm tra ở backend theo vai trò và theo hộ; cư dân tự xem hóa đơn, tự nộp tiền và xem mã biên lai; kế toán duyệt giao dịch trước khi số liệu công nợ thay đổi.
 
-Chất lượng được bảo đảm bằng kiểm thử tự động ở nhiều cấp: 100 test backend, bộ Postman UC02 với 27 request và 37 kiểm tra API bổ sung đều đạt, bộ Postman UC05 với 36 request/56 khẳng định bao quát đăng ký/duyệt gửi xe và cấp, khóa, cấp lại thẻ, cùng kiểm thử trình duyệt cho các luồng chính của từng vai trò. Quy trình làm việc theo nhiệm vụ nhỏ, nhánh riêng và review trước khi hợp nhất giúp năm thành viên làm việc song song mà hạn chế xung đột.
+Chất lượng được bảo đảm bằng kiểm thử tự động ở nhiều cấp: 117 test backend, bộ Postman UC02 với 27 request và 37 kiểm tra API bổ sung đều đạt, bộ Postman UC05 với 36 request/56 khẳng định bao quát đăng ký/duyệt gửi xe và cấp, khóa, cấp lại thẻ, cùng kiểm thử trình duyệt cho các luồng chính của từng vai trò. Quy trình làm việc theo nhiệm vụ nhỏ, nhánh riêng và review trước khi hợp nhất giúp năm thành viên làm việc song song mà hạn chế xung đột.
 
 \noindent\textbf{Đối chiếu với mục tiêu sản phẩm ở Bảng 1.2}
 
@@ -3788,7 +3788,7 @@ MT06 & Phân quyền theo vai trò và theo hộ & Kiểm thử phân quyền đ
 
 \noindent\textbf{Hạn chế}
 
-\textbf{Hạn chế hiện tại.} Thanh toán mới ở mức ghi nhận nộp tiền (tiền mặt/chuyển khoản ngoài hệ thống) chờ duyệt, chưa tích hợp cổng thanh toán trực tuyến; thông báo mới ở trong ứng dụng, chưa gửi email/SMS; API danh sách chưa phân trang đầy đủ; frontend chưa có kiểm thử giao diện tự động; một số trang nhân viên cũ vẫn còn dữ liệu mẫu dự phòng khi API lỗi.
+\textbf{Hạn chế hiện tại.} Thanh toán mới ở mức ghi nhận nộp tiền (tiền mặt/chuyển khoản ngoài hệ thống) chờ duyệt, chưa tích hợp cổng thanh toán trực tuyến; thông báo mới ở trong ứng dụng, chưa gửi email/SMS; API danh sách chưa phân trang đầy đủ; frontend chưa có kiểm thử giao diện tự động.
 
 \noindent\textbf{Hướng phát triển}
 
@@ -3927,7 +3927,7 @@ UC00/UC06 & Backend dùng chung (6 file, 34 test gồm xác thực, thông báo,
 \end{longtable}
 \end{center}
 
-\noindent\textit{Ghi chú:} tổng số test backend theo bản cũ là 100 test ở lần chạy gần nhất được ghi trong báo cáo, trong khi file tổng hợp đóng góp ghi 103 test trên \texttt{main}; nhóm chạy lại tại phiên bản nộp và thống nhất số liệu (xem ghi chú ở mục 8.5). Nội dung test case chi tiết trình bày ở mục 8.3.2; use case chưa có test case riêng được nêu trong bảng này theo nhóm kiểm thử tương ứng.
+\noindent\textit{Ghi chú:} tổng số 117 test backend tại phiên bản nộp (18 file). Số theo từng thành viên ở Bảng 11.4 lấy từ file tổng hợp đóng góp (103 test) và chưa tách riêng 14 test UC00 mới. Nội dung test case chi tiết trình bày ở mục 8.3.2; use case chưa có test case riêng được nêu trong bảng này theo nhóm kiểm thử tương ứng.
 
 \appendixchapter{Nhật ký commit và pull request}
 
@@ -4022,7 +4022,7 @@ Vấn đề chưa giải quyết & Chưa khai báo trong bản cũ \\
 \hline
 8 & Test: kế hoạch, test case, kịch bản, dữ liệu & 8.1, 8.2, 8.3, Phụ lục C & Mục 8.3.3 (KB01--KB02) \\
 \hline
-9 & Báo cáo kiểm thử: kết quả, lỗi, hồi quy & 8.5, 8.6, 8.7 & Xem ghi chú chênh lệch 100/103 test ở mục 8.5 \\
+9 & Báo cáo kiểm thử: kết quả, lỗi, hồi quy & 8.5, 8.6, 8.7 & 117 test backend tại phiên bản nộp (mục 8.5) \\
 \hline
 10 & Design pattern & 6.2 & Bảng 6.2 \\
 \hline
@@ -4032,7 +4032,7 @@ Vấn đề chưa giải quyết & Chưa khai báo trong bản cũ \\
 \hline
 13 & Tổng hợp nhiệm vụ kỹ thuật & 7.4, 11.4 & Số liệu từ file tổng hợp đóng góp \\
 \hline
-14 & Slide trình bày & Thông tin sản phẩm nộp & Chưa có link trong bản cũ \\
+14 & Slide trình bày & Thông tin sản phẩm nộp & \texttt{docs/slides.md} trong repository \\
 \hline
 15 & Video demo & 9.5 & Chưa có link trong bản cũ \\
 \hline

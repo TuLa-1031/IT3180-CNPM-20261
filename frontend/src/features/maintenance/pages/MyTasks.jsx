@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useApp } from '../../../App'
 import { Modal } from '../../../components/Modal'
 import { Badge, Empty, FilterSelect, FormGrid, PageHead, StatusBadge, TableFoot, TextArea, Toolbar } from '../../../components/ui'
-import { date } from '../../../lib/format'
+import { date, PRIORITY } from '../../../lib/format'
 import { equipmentApi, taskApi } from '../api'
 
 const STATUS_OPTIONS = [
@@ -11,13 +11,6 @@ const STATUS_OPTIONS = [
   ['IN_PROGRESS', 'Đang xử lý'],
   ['DONE', 'Hoàn thành']
 ]
-
-const PRIORITY_META = {
-  LOW: ['Thấp', 'gray'],
-  MEDIUM: ['Trung bình', 'blue'],
-  HIGH: ['Cao', 'gold'],
-  URGENT: ['Khẩn cấp', 'red']
-}
 
 export default function MyTasks() {
   const { notify } = useApp()
@@ -164,7 +157,7 @@ export default function MyTasks() {
                 <tbody>
                   {filtered.length ? filtered.map((item) => {
                     const eq = equipmentMap.get(item.equipmentId)
-                    const [prioLabel, prioTone] = PRIORITY_META[item.priority] || [item.priority || '—', 'gray']
+                    const [prioLabel, prioTone] = PRIORITY[item.priority] || [item.priority || '—', 'gray']
                     return (
                       <tr key={item.id}>
                         <td className="cell-main">

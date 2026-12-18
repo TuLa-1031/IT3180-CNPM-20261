@@ -40,7 +40,7 @@ Quy ước GĐ1:
 - Kỹ thuật viên `INACTIVE` không nhận việc mới (409 `TECHNICIAN_INACTIVE`); task đang làm giữ nguyên.
 - Ngày 27/11: Lâm merge G1-L2 (CORS, `apiClient`, proxy) trước; G1-A3 (Đức Anh) và G1-K2 (Kiên) chỉ nối trang sau khi có `apiClient`/proxy. Nếu G1-L2 chưa merge, dời hai task sang 28/11 và dùng ngày dự phòng 29/11.
 - Postman dùng `tests/postman/<uc>.json` (khớp spec §11.3).
-- Quản lý tài khoản (`POST/PUT /api/users`, `PATCH /api/users/{id}/status`, màn hình Hệ thống) chưa giao trong GĐ1; đề xuất thêm task ở GĐ2 (tạm gọi G2-L4).
+- Quản lý tài khoản (`POST/PUT /api/users`, `PATCH /api/users/{id}/status`, màn hình Hệ thống) đã chốt bổ sung thành **G2-L4** (16/12) — xem mục Lâm.
 
 ## Chốt đợt (chung)
 
@@ -147,6 +147,17 @@ Cụ thể: Chạy luồng thêm hộ/nhân khẩu và tạo khoản thu/sinh h�
 File: `docs/api-conventions.md`.
 
 Xong khi: luồng của Đức Anh và Kiên chạy được từ đầu đến cuối.
+
+
+**G2-L4 · bổ sung 16/12 — Quản lý tài khoản (spec §7.4).**
+
+Việc: bổ sung API tài khoản và màn hình quản trị tài khoản còn thiếu trong GĐ1.
+
+Cụ thể: `GET/POST /api/users`, `PUT /api/users/{id}`, `PATCH /api/users/{id}/status` (ADMIN); không trả `password`; `residentId` chỉ gán cho tài khoản `RESIDENT` và duy nhất; màn hình `/users` (thêm, sửa, khóa/mở, gán nhân khẩu).
+
+File: `UserController`, `UserService`, `dto/user/*`, `UserDTO`, `UserRepository`, `frontend/src/pages/Users.jsx`, `features/users/api.js`, `App.jsx`, `AdminLayout.jsx`, `tests/postman/uc00.json`.
+
+Xong khi: ADMIN tạo được tài khoản, gán nhân khẩu, khóa/mở; vai trò khác nhận 403; test và Postman pass.
 
 ### Đợt 3 · 04–07/12
 

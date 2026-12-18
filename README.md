@@ -65,6 +65,7 @@ Bắt đầu ở [`docs/README.md`](docs/README.md). Các file chính:
   npm install
   npm run dev
   ```
-- Truy cập `http://localhost:5173`; build bản production bằng `npm run build`.
-- Mặc định dùng dữ liệu mẫu. Khi backend chạy ở cổng `8080` hoặc thêm `?api=1`,
-  giao diện tự gọi các API `/api/...`. Xem chi tiết trong `frontend/README.md`.
+ - Truy cập `http://localhost:5173`; build bản production bằng `npm run build`.
+ - Giao diện luôn gọi API thật qua `/api` (Vite proxy về backend cổng 8080); cần chạy backend và
+   MySQL. Không còn chế độ dữ liệu mẫu hay `localStorage` nghiệp vụ. Xem chi tiết trong
+   `frontend/README.md`.

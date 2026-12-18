@@ -149,4 +149,41 @@ class VehicleServiceTest {
 
         verify(vehicleRepository).delete(v);
     }
+
+    @Test
+    void findAll_loadsHouseholdsInOneQueryAndReturnsOwnerName() {
+        VehicleEntity v = existing(5, 1, "29A-12345");
+        when(vehicleRepository.findAll()).thenReturn(List.of(v));
+        HouseholdEntity owner = new HouseholdEntity();
+        owner.setId(1);
+        owner.setHouseholdCode("BM-0601");
+        owner.setOwnerName("Phạm Văn Thái");
+        owner.setStatus("ACTIVE");
+        when(householdRepository.findAllById(any())).thenReturn(List.of(owner));
+
+        List<VehicleResponse> rows = service.findAll();
+
+        assertEquals(1, rows.size());
+        assertEquals("BM-0601", rows.get(0).householdCode());
+        assertEquals("Phạm Văn Thái", rows.get(0).ownerName());
+        verify(householdRepository).findAllById(any());
+    }
+
+    @Test
+    void updateStatus_inactive_setsStatus() {
+        VehicleEntity v = existing(5, 1, "29A-12345");
+
+        VehicleResponse updated = service.updateStatus(5, "inactive");
+
+        assertEquals("INACTIVE", updated.status());
+        assertEquals("INACTIVE", v.getStatus());
+    }
+
+    @Test
+    void updateStatus_invalid_throws400() {
+        existing(5, 1, "29A-12345");
+
+        BusinessException ex = assertThrows(BusinessException.class, () -> service.updateStatus(5, "DELETED"));
+        assertEquals("VALIDATION_ERROR", ex.getCode());
+    }
 }

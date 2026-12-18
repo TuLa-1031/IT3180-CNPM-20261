@@ -6,16 +6,18 @@ import { date } from '../../../lib/format'
 export default function MyHousehold() {
   const [household, setHousehold] = useState(null)
   const [resident, setResident] = useState(null)
+  const [members, setMembers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
     let active = true
-    Promise.all([householdsApi.me(), residentsApi.me()])
-      .then(([householdRow, residentRow]) => {
+    Promise.all([householdsApi.me(), residentsApi.me(), householdsApi.residentsMe()])
+      .then(([householdRow, residentRow, memberRows]) => {
         if (active) {
           setHousehold(householdRow)
           setResident(residentRow)
+          setMembers(memberRows || [])
         }
       })
       .catch((requestError) => {
@@ -59,6 +61,32 @@ export default function MyHousehold() {
                 ['Quê quán', resident.hometown || '—'],
                 ['Trạng thái', <StatusBadge value={resident.residenceStatus} />]
               ]} />
+            </>
+          )}
+
+          {members.length > 0 && (
+            <>
+              <h3 style={{ margin: '24px 0 12px' }}>Thành viên trong hộ ({members.length})</h3>
+              <div className="table-wrap">
+                <table className="data">
+                  <thead><tr><th>Họ tên</th><th>Quan hệ</th><th>Ngày sinh</th><th>Trạng thái</th></tr></thead>
+                  <tbody>
+                    {members.map((member) => (
+                      <tr key={member.id}>
+                        <td className="cell-main">
+                          {member.fullName}
+                          {member.id === resident?.id && (
+                            <span style={{ color: 'var(--text-muted)', fontSize: 12 }}> · Bạn</span>
+                          )}
+                        </td>
+                        <td>{member.relationshipToOwner}</td>
+                        <td>{date(member.dateOfBirth)}</td>
+                        <td><StatusBadge value={member.residenceStatus} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </>
           )}
         </section>

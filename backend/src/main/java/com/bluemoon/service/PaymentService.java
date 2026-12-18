@@ -1,6 +1,7 @@
 package com.bluemoon.service;
 
 import com.bluemoon.dto.ErrorResponse;
+import com.bluemoon.dto.PageResponse;
 import com.bluemoon.dto.payment.PaymentResponse;
 import com.bluemoon.dto.payment.PaymentTransactionRequest;
 import com.bluemoon.dto.payment.PaymentTransactionResponse;
@@ -46,7 +47,8 @@ public class PaymentService {
     private final ResidentRepository residentRepository;
 
     @Transactional(readOnly = true)
-    public List<PaymentResponse> findAll(Integer feeId, Integer householdId, String status, String username) {
+    public PageResponse<PaymentResponse> findAll(Integer feeId, Integer householdId, String status, String username,
+                                                  int page, int size) {
         Integer ownHouseholdId = residentHouseholdId(username);
         if (ownHouseholdId != null) {
             if (householdId != null && !ownHouseholdId.equals(householdId)) {
@@ -55,7 +57,7 @@ public class PaymentService {
             householdId = ownHouseholdId;
         }
         List<PaymentEntity> payments = paymentRepository.search(feeId, householdId, normalize(status));
-        return toResponses(payments);
+        return PageResponse.slice(toResponses(payments), page, size);
     }
 
     @Transactional(readOnly = true)

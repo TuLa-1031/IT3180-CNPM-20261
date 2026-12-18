@@ -1,7 +1,9 @@
 package com.bluemoon.controller;
 
+import com.bluemoon.dto.change.ResidenceChangeResponse;
 import com.bluemoon.dto.resident.ResidentResponse;
 import com.bluemoon.dto.resident.ResidentRequest;
+import com.bluemoon.service.ResidenceChangeService;
 import com.bluemoon.service.ResidentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -10,7 +12,6 @@ import com.bluemoon.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,12 +25,12 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @RequiredArgsConstructor
 @RequestMapping("/api/residents")
 public class ResidentController {
 
     private final ResidentService residentService;
+    private final ResidenceChangeService residenceChangeService;
     private final UserRepository userRepository;
 
     @GetMapping("/me")
@@ -56,6 +57,12 @@ public class ResidentController {
         return ResponseEntity.ok(residentService.findById(id));
     }
 
+    @GetMapping("/{id}/changes")
+    public ResponseEntity<List<ResidenceChangeResponse>> getChanges(@PathVariable Integer id) {
+        residentService.findById(id);
+        return ResponseEntity.ok(residenceChangeService.findByResidentId(id));
+    }
+
     @PostMapping
     public ResponseEntity<ResidentResponse> create(@Valid @RequestBody ResidentRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(residentService.create(request));
@@ -73,4 +80,3 @@ public class ResidentController {
         return ResponseEntity.noContent().build();
     }
 }
-

@@ -17,7 +17,7 @@ const NAV = [
   },
   {
     label: 'Thu phí',
-    items: [['/fees', 'Khoản thu', 'receipt'], ['/payments', 'Thu phí', 'wallet', 'pending'], ['/bills', 'Thu hộ điện, nước', 'bolt']]
+    items: [['/fees', 'Khoản thu', 'receipt'], ['/payments', 'Thu phí', 'wallet'], ['/bills', 'Thu hộ điện, nước', 'bolt']]
   },
   {
     label: 'Phản ánh',
@@ -33,12 +33,12 @@ const NAV = [
   },
   {
     label: 'Hệ thống',
-    items: [['/notifications', 'Thông báo', 'bell'], ['/account', 'Tài khoản', 'user'], ['/template', 'Trang mẫu', 'dashboard']]
+    items: [['/users', 'Người dùng', 'users'], ['/notifications', 'Thông báo', 'bell'], ['/account', 'Tài khoản', 'user'], ['/template', 'Trang mẫu', 'dashboard']]
   }
 ]
 
 export default function AdminLayout() {
-  const { user, data, source, apiError, logout, setGlobalSearch } = useApp()
+  const { user, logout, setGlobalSearch } = useApp()
   const [open, setOpen] = useState(false)
   const [term, setTerm] = useState('')
   const location = useLocation()
@@ -59,9 +59,10 @@ export default function AdminLayout() {
   )
   const canSearchHouseholds = canStaffAccess(user?.role, '/households')
   const showPeriod = user?.role !== 'TECHNICIAN'
-  const pending = data?.payments?.filter((p) => p.status !== 'PAID').length || 0
   const initials = (user?.fullName || user?.username || '?')
     .split(' ').filter(Boolean).slice(-2).map((word) => word[0]).join('').toUpperCase()
+  const now = new Date()
+  const currentPeriod = `${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`
 
   const onSearch = (event) => {
     if (event.key !== 'Enter') return
@@ -82,25 +83,18 @@ export default function AdminLayout() {
           {visibleNav.map((group) => (
             <div className="nav-group" key={group.label}>
               <div className="nav-label">{group.label}</div>
-              {group.items.map(([to, label, icon, badge]) => (
+              {group.items.map(([to, label, icon]) => (
                 <NavLink key={to} to={to} end={to === '/admin'}
                   className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
                   onClick={() => setOpen(false)}>
                   <Icon name={icon} size={18} />
                   <span>{label}</span>
-                  {badge === 'pending' && pending > 0 && <span className="nav-count">{pending}</span>}
                 </NavLink>
               ))}
             </div>
           ))}
         </nav>
         <div className="sidebar-foot">
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
-            <span className={`badge ${source === 'api' ? 'green' : 'gold'}`}
-              title={apiError ? Object.entries(apiError).map(([key, value]) => `${key}: ${value}`).join('\n') : undefined}>
-              {source === 'api' ? 'Kết nối máy chủ' : 'Dữ liệu mẫu'}
-            </span>
-          </div>
           <div className="user-chip">
             <div className="avatar">{initials}</div>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -126,7 +120,7 @@ export default function AdminLayout() {
             </label>
           )}
           {showPeriod && (
-            <div className="period-pill"><Icon name="calendar" size={15} />Tháng <strong>10/2026</strong></div>
+            <div className="period-pill"><Icon name="calendar" size={15} />Tháng <strong>{currentPeriod}</strong></div>
           )}
           <NotificationBell />
           <div className="avatar" style={{ width: 32, height: 32, flex: '0 0 32px' }}>{initials}</div>

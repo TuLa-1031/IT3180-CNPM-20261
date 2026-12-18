@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useApp } from '../../../App'
 import { Modal } from '../../../components/Modal'
 import { Badge, Empty, FormGrid, KV, PageHead, StatusBadge, TextArea } from '../../../components/ui'
-import { datetime } from '../../../lib/format'
+import { datetime, enumLabel } from '../../../lib/format'
 import { feedbacksApi } from '../api'
 import { CATEGORY, PRIORITY } from '../constants'
 
@@ -46,7 +46,7 @@ export default function FeedbackDetail({ id, onBack }) {
 
   return (
     <>
-      <PageHead title={`Phản ánh PA-${String(item.id).padStart(4, '0')}`} sub={CATEGORY[item.category] || item.category}>
+      <PageHead title={`Phản ánh PA-${String(item.id).padStart(4, '0')}`} sub={enumLabel(CATEGORY, item.category)}>
         {back}
         {!merged && item.status === 'NEW' && (
           <button className="btn btn-primary" onClick={() => setStatus('IN_PROGRESS', 'Đã nhận xử lý')}>Nhận xử lý</button>

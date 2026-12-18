@@ -32,6 +32,17 @@ public class ResidenceChangeService {
                 .toList();
     }
 
+    /** Toàn bộ biến động của một nhân khẩu, dùng cho GET /api/residents/{id}/changes. */
+    @Transactional(readOnly = true)
+    public List<ResidenceChangeResponse> findByResidentId(Integer residentId) {
+        if (!residentRepository.existsById(residentId)) {
+            throw new ResourceNotFoundException("Không tìm thấy nhân khẩu với id = " + residentId);
+        }
+        return residenceChangeRepository.findByResidentId(residentId).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
     @Transactional(readOnly = true)
     public ResidenceChangeResponse findById(Integer id) {
         return toResponse(findEntity(id));
@@ -147,4 +158,3 @@ public class ResidenceChangeService {
         return value == null || value.isBlank() ? null : value.trim();
     }
 }
-
